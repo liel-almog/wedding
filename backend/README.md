@@ -1,0 +1,15 @@
+# Wedding API
+
+Apply the numbered SQL migrations in order to a provisioned PostgreSQL database before starting the service. Provision both Clerk user IDs in `admins`; the API verifies a Clerk bearer session and the database allowlist on every admin request. Back up the database and invitation encryption key together.
+
+The migrations are plain SQL, not an automatic migration runner: apply each file exactly once, in numerical order, using your deployment's migration process. Serve the frontend and `/api` behind the same HTTPS origin. The example configuration in `.env.example` lists the required settings; supply real values through your deployment's secret manager rather than committing them.
+
+Set `DATABASE_URL`, `WEDDING_START` (RFC3339 including offset), `CLERK_SECRET_KEY`, `CLERK_ISSUER`, and `INVITATION_ENCRYPTION_KEY` (base64 encoding of 32 random bytes). `WEDDING_EVENT_JSON` is returned as `event` on guest responses. It requires an IANA `timeZone`, `en` and `he` objects each containing nonempty `title`, `description`, and `address`, plus HTTPS `calendarUrl` and `directionsUrl`. Replace the example values with the actual event details and links before deployment. `LISTEN_ADDR` defaults to `127.0.0.1:8080`.
+
+The sender requires `PUBLIC_BASE_URL` (HTTPS), `WHATSAPP_GRAPH_VERSION` (for example `v21.0`), `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_BUSINESS_ACCOUNT_ID`, `WHATSAPP_TEMPLATE_EN`, `WHATSAPP_TEMPLATE_HE`, `WHATSAPP_DEFAULT_MESSAGE_EN`, `WHATSAPP_DEFAULT_MESSAGE_HE`, `WHATSAPP_APP_SECRET`, and `WHATSAPP_VERIFY_TOKEN`. The token must have `whatsapp_business_management` permission to read templates. Startup checks approved templates with a BODY containing exactly `{{1}}`, `{{2}}`, and `{{3}}` in order and an optional static FOOTER. Configure the three body parameters as: recipient name, reviewed message, invitation URL. Register `/api/webhooks/whatsapp` as the provider callback. Verify template approval, language codes and parameter compatibility with the provider before sending. Run one process, since startup marks interrupted sends as unknown for reconciliation.
+
+Run `go run ./cmd/api` from this directory. Guest endpoints use the unpadded base64url invitation token as a bearer credential: `GET /api/guest/invitation` and `PUT /api/guest/rsvp`. Admin endpoints use a Clerk bearer session under `/api/admin`: invitations, RSVP, reports, and reviewed batches. The batches endpoints create a draft, inspect it, confirm it, retry definite failures, and reconcile unknown dispatches. Confirmation does not mean delivery; inspect recipient states and reconcile unknowns before retrying. Personal contact links are available from the invitation contact endpoint.
+
+See [API.md](API.md) for request formats, routes, and response behavior.
+
+Before production, rehearse with test recipients, check database and key restore, verify provider callbacks and approved templates, and reconcile the attendee export. Compilation alone does not verify database transactions or delivery.
