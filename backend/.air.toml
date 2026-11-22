@@ -1,0 +1,10 @@
+root = "."
+tmp_dir = "tmp"
+
+[build]
+cmd = "go build -mod=readonly -o ./tmp/wedding ./cmd/api"
+bin = "./tmp/wedding"
+entrypoint = ["./tmp/wedding"]
+include_ext = ["go", "mod", "sum"]
+exclude_dir = ["tmp", "bin", ".agents"]
+stop_on_error = true
