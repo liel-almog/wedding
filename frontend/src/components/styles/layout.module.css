@@ -1,0 +1,22 @@
+.shell {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+.container {
+  width: min(100%, 70rem);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+.main {
+  overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
+  scroll-padding-block: 1rem;
+}
+/* Reserve the same inline space in all three rows on classic-scrollbar platforms. */
+.edge {
+  overflow: hidden;
+  scrollbar-gutter: stable both-edges;
+}

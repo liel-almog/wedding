@@ -1,62 +1,60 @@
 import { ClerkProvider, useAuth } from '@clerk/react'
-import { useEffect, useRef, useState } from 'react'
-import ReactDOM from 'react-dom/client'
+import { useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
 import { RouterProvider } from '@tanstack/react-router'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { getRouter } from './router'
 
-const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
-if (!publishableKey) {
-  throw new Error('Set VITE_CLERK_PUBLISHABLE_KEY in frontend/.env.local')
-}
-
-const router = getRouter()
-
-function navigateFromClerk(to: string, replace: boolean) {
-  const url = new URL(to, window.location.href)
-  const href =
-    url.protocol === window.location.protocol &&
-    url.origin === window.location.origin
-      ? `${url.pathname}${url.search}${url.hash}`
-      : url.href
-
-  return router.navigate({ href, replace })
-}
-
-function ClerkRouter() {
-  const { isLoaded, isSignedIn } = useAuth()
-  const [hasLoaded, setHasLoaded] = useState(isLoaded)
-  const previousSignedIn = useRef<boolean | undefined>(undefined)
-
-  useEffect(() => {
-    if (!isLoaded) return
-
-    const previous = previousSignedIn.current
-    previousSignedIn.current = isSignedIn
-    if (previous !== undefined && previous !== isSignedIn) {
-      void router.invalidate()
-    }
-  }, [isLoaded, isSignedIn])
-
-  if (isLoaded && !hasLoaded) setHasLoaded(true)
-  if (!hasLoaded) return <p className="p-8">Loading your session…</p>
-
+const key = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
+function Session({ signedIn, ready }: { signedIn: boolean; ready: boolean }) {
+  const [client] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: { queries: { staleTime: 30_000, retry: false } },
+      }),
+  )
+  const [router] = useState(() => getRouter({ isSignedIn: signedIn, ready }))
+  useEffect(() => () => client.clear(), [client])
   return (
-    <RouterProvider router={router} context={{ isSignedIn: !!isSignedIn }} />
+    <QueryClientProvider client={client}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
   )
 }
-
-const rootElement = document.getElementById('app')!
-
-if (!rootElement.innerHTML) {
-  const root = ReactDOM.createRoot(rootElement)
-  root.render(
+function ConnectedApp() {
+  const { isSignedIn, isLoaded, sessionId } = useAuth()
+  return (
+    <Session
+      key={isLoaded ? (sessionId ?? 'public') : 'loading'}
+      signedIn={!!isSignedIn}
+      ready={isLoaded}
+    />
+  )
+}
+createRoot(document.getElementById('app')!).render(
+  key ? (
     <ClerkProvider
-      publishableKey={publishableKey}
+      publishableKey={key}
+      signInUrl="/login"
       afterSignOutUrl="/"
-      routerPush={(to) => navigateFromClerk(to, false)}
-      routerReplace={(to) => navigateFromClerk(to, true)}
+      appearance={{
+        elements: {
+          logoBox: 'hidden',
+          rootBox: 'w-full',
+          cardBox: 'w-full max-w-full',
+        },
+        variables: {
+          colorPrimary: '#654239',
+          colorForeground: '#302a25',
+          colorBackground: '#fffcf5',
+          borderRadius: '0.45rem',
+          fontFamily: 'Geist Variable, sans-serif',
+        },
+      }}
     >
-      <ClerkRouter />
-    </ClerkProvider>,
-  )
-}
+      <ConnectedApp />
+    </ClerkProvider>
+  ) : (
+    <Session signedIn={false} ready />
+  ),
+)

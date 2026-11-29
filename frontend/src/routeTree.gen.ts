@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteRouteImport } from './routes/_auth/route'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as authIndexRouteImport } from './routes/(auth)/index'
 import { Route as AuthAdminRouteImport } from './routes/_auth/admin'
 
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/_auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const authIndexRoute = authIndexRouteImport.update({
@@ -30,28 +36,32 @@ const AuthAdminRoute = AuthAdminRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof authIndexRoute
+  '/login': typeof LoginRoute
   '/admin': typeof AuthAdminRoute
 }
 export interface FileRoutesByTo {
   '/': typeof authIndexRoute
+  '/login': typeof LoginRoute
   '/admin': typeof AuthAdminRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_auth': typeof AuthRouteRouteWithChildren
+  '/login': typeof LoginRoute
   '/_auth/admin': typeof AuthAdminRoute
   '/(auth)/': typeof authIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin'
+  fullPaths: '/' | '/login' | '/admin'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin'
-  id: '__root__' | '/_auth' | '/_auth/admin' | '/(auth)/'
+  to: '/' | '/login' | '/admin'
+  id: '__root__' | '/_auth' | '/login' | '/_auth/admin' | '/(auth)/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
+  LoginRoute: typeof LoginRoute
   authIndexRoute: typeof authIndexRoute
 }
 
@@ -62,6 +72,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(auth)/': {
@@ -95,6 +112,7 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   AuthRouteRoute: AuthRouteRouteWithChildren,
+  LoginRoute: LoginRoute,
   authIndexRoute: authIndexRoute,
 }
 export const routeTree = rootRouteImport
