@@ -5,6 +5,8 @@ import (
 	"strings"
 )
 
+var ErrUnavailable = errors.New("database temporarily unavailable")
+
 var ErrInvalidEnv = errors.New("invalid environment")
 
 type MissingEnvError struct {

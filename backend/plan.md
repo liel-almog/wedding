@@ -58,21 +58,22 @@ Count one for each attending recipient and one more for each accompanying person
 
 | Stage | Code ownership | Completion check |
 | --- | --- | --- |
-| 1. Guest RSVP | `cmd/api` loads configuration and owns the HTTP server and pgx pool. `internal/guest` owns private invitation reads, response validation and transactional writes. `migrations/001_invitations.sql` creates admins, invitations, and RSVPs. | Two editors reading the same revision can produce only one successful update. A companion-only cancellation preserves the main guest’s place. |
+| 1. Guest RSVP | `cmd/api` loads configuration and owns the HTTP server and pgx pool. `cmd/internal/routes`, `controllers`, `models`, `services`, and `repositories` implement the guest API. `migrations/001_invitations.sql` creates admins, invitations, and RSVPs. | Two editors reading the same revision can produce only one successful update. A companion-only cancellation preserves the main guest’s place. |
 | 2. Admin and invitations | Add Clerk verification to the admin route group, then check membership in `admins`. Add manual invitation creation, guest settings, secure link generation and rotation. Add encrypted token storage with the issuance migration. Share the RSVP rules when implementing phone responses. | A signed-in outsider cannot list guests. Each partner can issue an invitation, and rotating it invalidates the old link. |
 | 3. Reporting | Add read queries for dashboard counts, filters, duplicate-name review and spreadsheet export. Define a single query for attending people that yields the recipient and any named companion. | A guest with a companion yields two export rows. Cancelling the companion removes exactly one row. |
 | 4. Messaging | Add batch and recipient migrations, admin preview and confirm handlers, a PostgreSQL-backed worker, and a provider webhook. Keep provider credentials in the server. | Confirming twice dispatches one batch. A guest who answers before reminder dispatch is skipped. Interrupted sends are visible for reconciliation. |
 | 5. Release | Configure event content, Clerk identities, sender templates and credentials. Point the frontend and API at the same origin. Apply migrations once per database before deploying the binary. | Rehearse the complete flow with test recipients, check a restore, and reconcile the attendee export before sending real invitations. |
 
-### Guest API contract implemented in stage 1
+### Stage 1 guest API contract
 
 The frontend reads the token from its private invitation link and sends it as an HTTP bearer credential on API requests. The credential is the unpadded base64url encoding of 32 random bytes. The database lookup hashes the decoded bytes with SHA-256. Treat this as a separate credential from the Clerk session used on admin routes.
 
-- `GET /api/guest/invitation` returns the recipient name, language, companion allowance, revision, cutoff, and current answer. Event content is still a frontend/configuration integration task.
-- `PUT /api/guest/rsvp` accepts the revision from the last read. Use `{"revision":1,"action":"respond","answer":{"status":"attending","companionName":"Alex"}}` to respond. The other actions are `cancel` and `cancelCompanion` and take only the action and revision.
-- A successful write returns the updated invitation. HTTP 409 returns the current invitation for review after a concurrent edit. HTTP 403 means the full-edit window closed, 422 means the requested change is invalid, and 404 means the credential cannot open an invitation.
+- `GET /api/guest/invitation` returns the recipient name, language, companion allowance, revision, cutoff, allowed actions, and current answer. Event content is still a frontend/configuration integration task.
+- `PUT /api/guest/rsvp` accepts a JSON body with the revision from the last read. Set `Content-Type: application/json`. The maximum body size is 64 KiB. Use `{"revision":1,"action":"respond","answer":{"status":"attending","companionName":"Alex"}}` to respond. The other actions are `cancel` and `cancelCompanion` and take only the action and revision.
+- A successful write returns the updated invitation. HTTP 409 returns the current invitation for review after a concurrent edit. HTTP 400 indicates malformed JSON, 413 means the body exceeds the size limit, and 415 means the request needs a JSON media type. HTTP 403 means the full-edit window closed, 422 means the requested change is invalid, and 404 means the credential cannot open an invitation.
+- HTTP 503 means the database was unavailable or the operation timed out or hit temporary contention. After an interrupted write, read the invitation again before submitting another change. An unexpected schema or database failure returns HTTP 500; server logs identify the operation and the PostgreSQL error code when available.
 
-The executable reads `DATABASE_URL`, `WEDDING_START` (RFC3339 with offset), and optional `LISTEN_ADDR` (default `127.0.0.1:8080`). From `backend/`, `go test ./...` runs the database-independent checks. With an already provisioned database and the migration applied, `go run ./cmd/api` serves the guest endpoints. The current first slice expects an existing invitation row.
+The executable reads `DATABASE_URL`, `WEDDING_START` (RFC3339 with offset), and optional `LISTEN_ADDR` (default `127.0.0.1:8080`). From `backend/`, `go test ./...` runs the database-independent checks. With an already provisioned database and all numbered migrations applied, `go run ./cmd/api` serves the guest endpoints. The current first slice expects an existing invitation row.
 
 ## Planning conversation
 

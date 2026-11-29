@@ -1,63 +1,24 @@
 package configs
 
 import (
+	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
-	"sync"
+	"time"
 
 	"github.com/joho/godotenv"
-	"github.com/liel-almog/wedding/cmd/internal/apperrors"
+	"github.com/liel-almog/wedding/cmd/internal/errors/apperrors"
 )
 
 type Env struct {
 	Port               string
-	ClerkAPIKey        string
+	ClerkSecretKey     string
 	DatabaseURL        string
 	CORSAllowedOrigins []string
-}
-
-var loadEnv = sync.OnceValues(initEnv)
-
-func intKey(key string, fallback int) (int, bool) {
-	value, ok := os.LookupEnv(key)
-	if ok {
-		parsed, err := strconv.Atoi(value)
-		if err != nil {
-			return fallback, false
-		}
-
-		return parsed, true
-	}
-
-	return fallback, false
-}
-
-func strListKey(key string, fallback ...string) ([]string, bool) {
-	value, ok := os.LookupEnv(key)
-	if ok {
-		return strings.Split(value, ","), true
-	}
-
-	if len(fallback) > 0 {
-		return fallback, true
-	}
-
-	return nil, false
-}
-
-func strKey(key string, fallback string) (string, bool) {
-	value, ok := os.LookupEnv(key)
-	if ok {
-		return value, true
-	}
-
-	if fallback != "" {
-		return fallback, true
-	}
-
-	return key, false
+	WeddingStart       time.Time
 }
 
 type envReader struct {
@@ -66,14 +27,12 @@ type envReader struct {
 }
 
 func (r *envReader) lookup(key string, fallback []string) (string, bool) {
-	if value, ok := os.LookupEnv(key); ok {
+	if value := strings.TrimSpace(os.Getenv(key)); value != "" {
 		return value, true
 	}
-
 	if len(fallback) > 0 {
 		return fallback[0], true
 	}
-
 	r.missing = append(r.missing, key)
 	return "", false
 }
@@ -88,55 +47,61 @@ func (r *envReader) getInt(key string, fallback ...string) int {
 	if !ok {
 		return 0
 	}
-
-	value, err := strconv.Atoi(strings.TrimSpace(raw))
+	value, err := strconv.Atoi(raw)
 	if err != nil && r.invalid == nil {
 		r.invalid = fmt.Errorf("%w: %s must be an integer", apperrors.ErrInvalidEnv, key)
 	}
-
 	return value
 }
 
 func (r *envReader) getStrings(key string, fallback ...string) []string {
-	raw, _ := r.lookup(key, fallback)
+	raw, ok := r.lookup(key, fallback)
+	if !ok {
+		return nil
+	}
 	var values []string
 	for value := range strings.SplitSeq(raw, ",") {
-		if value = strings.TrimSpace(value); value != "" {
-			values = append(values, value)
+		value = strings.TrimSpace(value)
+		u, err := url.Parse(value)
+		if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Hostname() == "" ||
+			u.User != nil || value != u.Scheme+"://"+u.Host || strings.Contains(value, "*") {
+			if r.invalid == nil {
+				r.invalid = fmt.Errorf("%w: specify exact frontend origins", apperrors.ErrInvalidEnv)
+			}
+			continue
 		}
+		values = append(values, value)
 	}
-
 	return values
 }
 
-// Load returns a copy of the validated configuration or the cached loading error.
+// Load reads and validates the configuration from the environment.
 func Load() (Env, error) {
-	env, err := loadEnv()
-	if err != nil {
-		return Env{}, err
-	}
-
-	return env, nil
+	return initEnv()
 }
 
 func initEnv() (Env, error) {
-	_ = godotenv.Load()
+	if err := godotenv.Load(); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return Env{}, fmt.Errorf("%w: could not load .env", apperrors.ErrInvalidEnv)
+	}
 
 	var reader envReader
 	env := Env{
 		Port:               reader.getString("PORT", "8080"),
-		ClerkAPIKey:        reader.getString("CLERK_API_KEY"),
+		ClerkSecretKey:     reader.getString("CLERK_SECRET_KEY"),
 		DatabaseURL:        reader.getString("DATABASE_URL"),
-		CORSAllowedOrigins: reader.getStrings("CORS_ALLOWED_ORIGINS", "http://localhost:3000"),
+		CORSAllowedOrigins: reader.getStrings("CORS_ALLOWED_ORIGINS"),
+		WeddingStart:       time.Date(2027, 03, 9, 19, 30, 0, 0, time.Now().Local().Location()),
 	}
 
 	if len(reader.missing) > 0 {
 		return Env{}, &apperrors.MissingEnvError{Env: reader.missing}
 	}
-
+	if !strings.HasPrefix(env.ClerkSecretKey, "sk_test_") {
+		return Env{}, fmt.Errorf("%w: set CLERK_SECRET_KEY to a development secret key", apperrors.ErrInvalidEnv)
+	}
 	if reader.invalid != nil {
 		return Env{}, reader.invalid
 	}
-
 	return env, nil
 }

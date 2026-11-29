@@ -7,48 +7,38 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
 	"github.com/liel-almog/wedding/cmd/internal/configs"
+	"github.com/liel-almog/wedding/cmd/internal/repositories"
+	"github.com/liel-almog/wedding/cmd/internal/routes"
 )
 
 const (
 	gracefulTimeout   = 10 * time.Second
+	requestTimeout    = 8 * time.Second
 	readHeaderTimeout = 5 * time.Second
 	readTimeout       = 15 * time.Second
 	writeTimeout      = 10 * time.Second
 	idleTimeout       = 60 * time.Second
 	maxHeaderBytes    = 16 << 10
-	defaultAddr       = "127.0.0.1:8080"
-	defaultOrigin     = "http://localhost:3000"
 )
-
-func registerRoutes(app *echo.Echo) {
-
-}
 
 // Server owns an HTTP server and its Echo router.
 type Server struct {
 	httpServer *http.Server
 }
 
-// New creates a server. registerRoutes is called before the server starts.
-// Configuration is passed explicitly so the executable owns environment loading.
-func New() (*Server, error) {
-	env, err := configs.Load()
-	if err != nil {
-		return nil, fmt.Errorf("load env: %w", err)
-	}
-
+// New builds the router with the shared database pool.
+func New(env configs.Env, pool *pgxpool.Pool) *Server {
 	app := echo.New()
-	app.Use(middleware.Recover())
-	app.Use(cors())
+	app.Use(middleware.Recover(), cors(env.CORSAllowedOrigins), middleware.ContextTimeout(requestTimeout))
 
-	if err != nil {
-		return nil, fmt.Errorf("configure CORS: %w", err)
-	}
-	registerRoutes(app)
-
+	public := app.Group("/api")
+	protected := app.Group("/api")
+	routes.RegisterGuest(app, pool, env.WeddingStart)
+	routes.RegisterAdmin(app, repositories.Admins{Pool: pool}, env.ClerkSecretKey, env.CORSAllowedOrigins)
 	return &Server{httpServer: &http.Server{
 		Addr:              ":" + env.Port,
 		Handler:           app,
@@ -57,7 +47,7 @@ func New() (*Server, error) {
 		WriteTimeout:      writeTimeout,
 		IdleTimeout:       idleTimeout,
 		MaxHeaderBytes:    maxHeaderBytes,
-	}}, nil
+	}}
 }
 
 // Serve listens until shutdown or an error. A normal shutdown returns nil.
@@ -74,6 +64,7 @@ func (s *Server) Shutdown(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, gracefulTimeout)
 	defer cancel()
 	if err := s.httpServer.Shutdown(ctx); err != nil {
+		_ = s.httpServer.Close()
 		return fmt.Errorf("shutdown HTTP server: %w", err)
 	}
 	return nil
