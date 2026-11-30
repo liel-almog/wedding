@@ -35,6 +35,7 @@ type Server struct {
 // New builds the router.
 func New(env configs.Env) *Server {
 	app := echo.New()
+	app.JSONSerializer = V2JSONSerializer{}
 
 	app.Logger = slog.Default()
 

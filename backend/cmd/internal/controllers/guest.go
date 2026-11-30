@@ -11,7 +11,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/labstack/echo/v5"
-	"github.com/liel-almog/wedding/cmd/internal/auth"
 	"github.com/liel-almog/wedding/cmd/internal/errors/apperrors"
 	"github.com/liel-almog/wedding/cmd/internal/models"
 	"github.com/liel-almog/wedding/cmd/internal/services"
@@ -40,46 +39,19 @@ func renderInvitation(c *echo.Context, i models.Invitation, err error) error {
 }
 
 func (g Guest) Get(c *echo.Context) error {
-	hash := guestHash(c)
-	if hash == nil {
-		return renderInvitation(c, models.Invitation{}, models.ErrMissing)
-	}
-	i, err := g.Service.Get(c.Request().Context(), hash)
-	return renderInvitation(c, i, err)
+	return nil
 }
 
 func (g Guest) Put(c *echo.Context) error {
-	hash := guestHash(c)
-	if hash == nil {
-		return renderInvitation(c, models.Invitation{}, models.ErrMissing)
-	}
-	var req models.RSVPRequest
-	if err := decodeRSVP(c, &req); err != nil {
-		return err
-	}
-	i, err := g.Service.Update(c.Request().Context(), hash, req)
-	return renderInvitation(c, i, err)
+	return nil
 }
 
 func (g Guest) List(c *echo.Context) error {
-	guests, err := g.Service.List(c.Request().Context())
-	if err != nil {
-		return err
-	}
-	return c.JSON(http.StatusOK, guests)
+	return nil
 }
 
 func (g Guest) PutBatch(c *echo.Context) error {
-	var req models.BatchRSVPRequest
-	if err := decodeRSVP(c, &req); err != nil {
-		return err
-	}
-	ctx := c.Request().Context()
-	guests, err := g.Service.BatchUpdate(ctx, auth.UserID(ctx), req)
-	if err != nil {
-		return err
-	}
-	return c.JSON(http.StatusOK, guests)
+	return nil
 }
 
 func decodeRSVP(c *echo.Context, dest any) error {
@@ -105,5 +77,6 @@ func decodeRSVP(c *echo.Context, dest any) error {
 	if err := dec.Decode(dest); err != nil {
 		return apperrors.ErrInvalidRequest.Wrap(err)
 	}
+
 	return nil
 }
