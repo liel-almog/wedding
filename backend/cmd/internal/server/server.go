@@ -7,11 +7,10 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
+	"github.com/liel-almog/wedding/cmd/internal/auth"
 	"github.com/liel-almog/wedding/cmd/internal/configs"
-	"github.com/liel-almog/wedding/cmd/internal/repositories"
 	"github.com/liel-almog/wedding/cmd/internal/routes"
 )
 
@@ -30,15 +29,28 @@ type Server struct {
 	httpServer *http.Server
 }
 
-// New builds the router with the shared database pool.
-func New(env configs.Env, pool *pgxpool.Pool) *Server {
+// New builds the router.
+func New(env configs.Env) *Server {
 	app := echo.New()
 	app.Use(middleware.Recover(), cors(env.CORSAllowedOrigins), middleware.ContextTimeout(requestTimeout))
 
-	public := app.Group("/api")
-	protected := app.Group("/api")
-	routes.RegisterGuest(app, pool, env.WeddingStart)
-	routes.RegisterAdmin(app, repositories.Admins{Pool: pool}, env.ClerkSecretKey, env.CORSAllowedOrigins)
+	api := app.Group("/api")
+
+	api.GET("/health", func(c *echo.Context) error {
+		return c.String(http.StatusOK, "OK\n")
+	})
+
+	api.Use(auth.RequireClerk())
+
+	api.GET("/me", routes.Profile)
+
+	// requireAdmin := auth.ClerkAdmin(env.ClerkSecretKey, env.CORSAllowedOrigins)
+	// guests := controllers.Guest{Service: services.Guest{
+	// 	Store:  repositories.NewGuest(),
+	// 	Cutoff: env.WeddingStart.Add(-72 * time.Hour),
+	// }}
+	// routes.RegisterGuest(api, guests, requireAdmin)
+	// routes.RegisterAdmin(api, requireAdmin)
 	return &Server{httpServer: &http.Server{
 		Addr:              ":" + env.Port,
 		Handler:           app,

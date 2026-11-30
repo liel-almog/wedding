@@ -2,15 +2,13 @@ package main
 
 import (
 	"context"
-	"errors"
 	"log"
 	"os"
 	"os/signal"
 	"syscall"
-	"time"
 
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/liel-almog/wedding/cmd/internal/configs"
+	"github.com/liel-almog/wedding/cmd/internal/database"
 	"github.com/liel-almog/wedding/cmd/internal/server"
 )
 
@@ -19,18 +17,13 @@ func run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	pool, err := pgxpool.New(ctx, env.DatabaseURL)
-	if err != nil {
-		return errors.New("invalid DATABASE_URL")
+
+	if err := database.Init(ctx, env.DatabaseURL); err != nil {
+		return err
 	}
-	defer pool.Close()
-	ready, cancel := context.WithTimeout(ctx, 5*time.Second)
-	err = pool.Ping(ready)
-	cancel()
-	if err != nil {
-		return errors.New("cannot connect to configured PostgreSQL database")
-	}
-	srv := server.New(env, pool)
+	defer database.Close()
+
+	srv := server.New(env)
 	done := make(chan error, 1)
 	go func() { done <- srv.Serve() }()
 	select {

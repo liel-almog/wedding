@@ -35,3 +35,26 @@ type RSVPRequest struct {
 	Action   string  `json:"action"`
 	Answer   *Answer `json:"answer,omitempty"`
 }
+
+type GuestRecord struct {
+	Invitation
+	InvitationID int64 `json:"invitationId"`
+}
+
+type BatchRSVPRequest struct {
+	Updates []BatchRSVPUpdate `json:"updates"`
+}
+
+type BatchRSVPUpdate struct {
+	InvitationID int64   `json:"invitationId"`
+	Revision     int64   `json:"revision"`
+	Answer       *Answer `json:"answer"`
+}
+
+type InvitationError struct {
+	InvitationID int64
+	Err          error
+}
+
+func (e *InvitationError) Error() string { return e.Err.Error() }
+func (e *InvitationError) Unwrap() error { return e.Err }

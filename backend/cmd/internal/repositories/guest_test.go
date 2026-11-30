@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/liel-almog/wedding/cmd/internal/models"
+	"github.com/liel-almog/wedding/cmd/internal/services"
 )
 
 func testPool(t *testing.T) *pgxpool.Pool {
@@ -70,7 +71,7 @@ func TestConcurrentRSVP(t *testing.T) {
 	defer cancel()
 	const revision = 1
 	_, hash := testInvitation(t, ctx, pool, true, revision)
-	store := Guest{Pool: pool, Cutoff: time.Now().Add(time.Hour)}
+	store := services.Guest{Store: Guest{Pool: pool}, Cutoff: time.Now().Add(time.Hour)}
 	type result struct {
 		inv models.Invitation
 		err error
@@ -112,7 +113,7 @@ func TestDatabaseCompanionIntegrity(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
 	defer cancel()
 	id, hash := testInvitation(t, ctx, pool, false, 1)
-	store := Guest{Pool: pool, Cutoff: time.Now().Add(time.Hour)}
+	store := services.Guest{Store: Guest{Pool: pool}, Cutoff: time.Now().Add(time.Hour)}
 	const addCompanion = `INSERT INTO rsvps(invitation_id, status, companion_name, last_editor)
 		VALUES ($1, 'attending', $2, 'guest')`
 	_, err := pool.Exec(ctx, addCompanion, id, "Alex")
@@ -158,7 +159,7 @@ func TestFailedRevisionUpdateRollsBackAnswer(t *testing.T) {
 	// The second write reaches its AFTER trigger and fails there. Both the
 	// previously saved answer and its revision must survive the aborted write.
 	_, hash := testInvitation(t, ctx, pool, true, math.MaxInt64-1)
-	store := Guest{Pool: pool, Cutoff: time.Now().Add(time.Hour)}
+	store := services.Guest{Store: Guest{Pool: pool}, Cutoff: time.Now().Add(time.Hour)}
 	original := models.Answer{Status: "attending", CompanionName: "Alex"}
 	_, err := store.Update(ctx, hash, models.RSVPRequest{Revision: math.MaxInt64 - 1, Action: "respond", Answer: &original})
 	if err != nil {

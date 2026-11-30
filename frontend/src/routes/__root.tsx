@@ -43,8 +43,9 @@ function Layout() {
           <Link
             to="/"
             aria-label="Wedding Register home"
-            className="inline-flex min-h-11 items-center font-serif text-lg tracking-tight sm:text-xl"
+            className="inline-flex min-h-11 items-center gap-2 font-serif text-lg tracking-tight sm:text-xl"
           >
+            <img src="/logo.svg" alt="" className="h-10 w-auto" />
             Wedding Register
           </Link>
           <nav

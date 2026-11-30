@@ -10,26 +10,26 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/liel-almog/wedding/cmd/internal/database"
 	"github.com/liel-almog/wedding/cmd/internal/models"
-	"github.com/liel-almog/wedding/cmd/internal/services"
 )
 
-type Guest struct {
-	Pool   *pgxpool.Pool
-	Cutoff time.Time
+type Guest struct{ Pool *pgxpool.Pool }
+
+// NewGuest creates a repository using the shared database pool.
+func NewGuest() Guest {
+	return Guest{Pool: database.Pool()}
 }
 
-const selectInvitation = `
+const selectInvitations = `
 	SELECT i.id, i.recipient_name, i.language, i.plus_one_allowed, i.revision,
 	       COALESCE(r.status, ''), COALESCE(r.dietary_needs, ''),
 	       COALESCE(r.companion_name, ''), COALESCE(r.companion_dietary_needs, ''), COALESCE(r.note, '')
 	FROM invitations i
-	LEFT JOIN rsvps r ON r.invitation_id = i.id
-	WHERE i.token_hash = $1`
+	LEFT JOIN rsvps r ON r.invitation_id = i.id`
 
 const saveAnswer = `
 	INSERT INTO rsvps (invitation_id, status, dietary_needs, companion_name,
 	                   companion_dietary_needs, note, updated_at, last_editor)
-	VALUES ($1, $2, NULLIF($3, ''), NULLIF($4, ''), NULLIF($5, ''), NULLIF($6, ''), clock_timestamp(), 'guest')
+	VALUES ($1, $2, NULLIF($3, ''), NULLIF($4, ''), NULLIF($5, ''), NULLIF($6, ''), clock_timestamp(), $7)
 	ON CONFLICT (invitation_id) DO UPDATE SET
 	    status = excluded.status,
 	    dietary_needs = excluded.dietary_needs,
@@ -39,18 +39,19 @@ const saveAnswer = `
 	    updated_at = excluded.updated_at,
 	    last_editor = excluded.last_editor`
 
-func (g Guest) read(ctx context.Context, row pgx.Row) (models.Invitation, error) {
-	invitation := models.Invitation{Cutoff: g.Cutoff}
+type invitationQuerier interface {
+	Query(context.Context, string, ...any) (pgx.Rows, error)
+}
+
+func scanInvitation(row pgx.CollectableRow) (models.Invitation, error) {
+	var invitation models.Invitation
 	var answer models.Answer
 	err := row.Scan(
 		&invitation.ID, &invitation.RecipientName, &invitation.Language, &invitation.PlusOneAllowed, &invitation.Revision,
 		&answer.Status, &answer.DietaryNeeds, &answer.CompanionName, &answer.CompanionDietaryNeeds, &answer.Note,
 	)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return models.Invitation{}, models.ErrMissing
-	}
 	if err != nil {
-		return models.Invitation{}, database.Failure(ctx, "read invitation", err)
+		return models.Invitation{}, err
 	}
 	if answer.Status != "" {
 		invitation.Answer = &answer
@@ -58,14 +59,85 @@ func (g Guest) read(ctx context.Context, row pgx.Row) (models.Invitation, error)
 	return invitation, nil
 }
 
-func (g Guest) Get(ctx context.Context, hash []byte) (models.Invitation, error) {
-	return g.read(ctx, g.Pool.QueryRow(ctx, selectInvitation, hash))
+func readInvitations(ctx context.Context, db invitationQuerier, query string, args ...any) ([]models.Invitation, error) {
+	rows, err := db.Query(ctx, query, args...)
+	if err != nil {
+		return nil, database.Failure(ctx, "read invitations", err)
+	}
+	invitations, err := pgx.CollectRows(rows, scanInvitation)
+	if err != nil {
+		return nil, database.Failure(ctx, "read invitations", err)
+	}
+	return invitations, nil
 }
 
-func (g Guest) Update(ctx context.Context, hash []byte, req models.RSVPRequest) (models.Invitation, error) {
+func (g Guest) GetByTokenHash(ctx context.Context, hash []byte) (models.Invitation, error) {
+	invitations, err := readInvitations(ctx, g.Pool, selectInvitations+` WHERE i.token_hash = $1`, hash)
+	if err != nil {
+		return models.Invitation{}, err
+	}
+	if len(invitations) == 0 {
+		return models.Invitation{}, models.ErrMissing
+	}
+	return invitations[0], nil
+}
+
+func (g Guest) List(ctx context.Context) ([]models.Invitation, error) {
+	return readInvitations(ctx, g.Pool, selectInvitations+` ORDER BY i.id`)
+}
+
+func (g Guest) UpdateByTokenHash(ctx context.Context, hash []byte, editor string, resolve func(models.Invitation) (models.Answer, error)) (models.Invitation, error) {
+	invitations, err := g.updateRSVPs(ctx, editor, resolve, func(tx pgx.Tx) ([]int64, error) {
+		var id int64
+		err := tx.QueryRow(ctx, `SELECT id FROM invitations WHERE token_hash = $1 FOR NO KEY UPDATE`, hash).Scan(&id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, models.ErrMissing
+		}
+		if err != nil {
+			return nil, database.Failure(ctx, "lock invitation", err)
+		}
+		return []int64{id}, nil
+	})
+	var invitationErr *models.InvitationError
+	if errors.As(err, &invitationErr) {
+		err = invitationErr.Err
+	}
+	if len(invitations) == 0 {
+		return models.Invitation{}, err
+	}
+	return invitations[0], err
+}
+
+func (g Guest) UpdateByIDs(ctx context.Context, ids []int64, editor string, resolve func(models.Invitation) (models.Answer, error)) ([]models.Invitation, error) {
+	return g.updateRSVPs(ctx, editor, resolve, func(tx pgx.Tx) ([]int64, error) {
+		// Overlapping batches acquire invitation locks in the same order.
+		rows, err := tx.Query(ctx, `SELECT id FROM invitations WHERE id = ANY($1) ORDER BY id FOR NO KEY UPDATE`, ids)
+		if err != nil {
+			return nil, database.Failure(ctx, "lock invitations", err)
+		}
+		locked, err := pgx.CollectRows(rows, pgx.RowTo[int64])
+		if err != nil {
+			return nil, database.Failure(ctx, "lock invitations", err)
+		}
+		if len(locked) != len(ids) {
+			found := make(map[int64]bool, len(locked))
+			for _, id := range locked {
+				found[id] = true
+			}
+			for _, id := range ids {
+				if !found[id] {
+					return nil, &models.InvitationError{InvitationID: id, Err: models.ErrMissing}
+				}
+			}
+		}
+		return locked, nil
+	})
+}
+
+func (g Guest) updateRSVPs(ctx context.Context, editor string, resolve func(models.Invitation) (models.Answer, error), lock func(pgx.Tx) ([]int64, error)) ([]models.Invitation, error) {
 	tx, err := g.Pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.ReadCommitted})
 	if err != nil {
-		return models.Invitation{}, database.Failure(ctx, "begin RSVP transaction", err)
+		return nil, database.Failure(ctx, "begin RSVP transaction", err)
 	}
 	defer func() {
 		// Client cancellation must not prevent returning the connection to the pool.
@@ -75,43 +147,69 @@ func (g Guest) Update(ctx context.Context, hash []byte, req models.RSVPRequest) 
 			database.Failure(cleanup, "roll back RSVP transaction", err)
 		}
 	}()
+
+	ids, err := lock(tx)
+	if err != nil {
+		return nil, err
+	}
+	const byIDs = selectInvitations + ` WHERE i.id = ANY($1) ORDER BY i.id`
 	// Read the RSVP in a fresh statement after any concurrent writer releases the lock.
-	var id int64
-	err = tx.QueryRow(ctx, `SELECT id FROM invitations WHERE token_hash = $1 FOR NO KEY UPDATE`, hash).Scan(&id)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return models.Invitation{}, models.ErrMissing
-	}
+	current, err := readInvitations(ctx, tx, byIDs, ids)
 	if err != nil {
-		return models.Invitation{}, database.Failure(ctx, "lock invitation", err)
+		return nil, err
 	}
-	invitation, err := g.read(ctx, tx.QueryRow(ctx, selectInvitation, hash))
+	if len(current) != len(ids) {
+		return nil, database.Failure(ctx, "read locked invitations", errors.New("unexpected invitation row count"))
+	}
+
+	batch := &pgx.Batch{}
+	for _, inv := range current {
+		answer, err := resolve(inv)
+		if err != nil {
+			return current, &models.InvitationError{InvitationID: inv.ID, Err: err}
+		}
+		batch.Queue(saveAnswer, inv.ID, answer.Status, answer.DietaryNeeds,
+			answer.CompanionName, answer.CompanionDietaryNeeds, answer.Note, editor)
+	}
+	if err := writeAnswers(ctx, tx, batch, current); err != nil {
+		return nil, err
+	}
+
+	saved, err := readInvitations(ctx, tx, byIDs, ids)
 	if err != nil {
-		return models.Invitation{}, err
+		return nil, err
 	}
-	answer, err := services.NextAnswer(invitation, req, time.Now())
-	if err != nil {
-		return invitation, err
+	// The database must invalidate every old invitation view before commit.
+	if len(saved) != len(current) {
+		return nil, database.Failure(ctx, "verify updated invitation revisions", errors.New("unexpected invitation row count"))
 	}
-	tag, err := tx.Exec(ctx, saveAnswer, id, answer.Status, answer.DietaryNeeds,
-		answer.CompanionName, answer.CompanionDietaryNeeds, answer.Note)
-	if err != nil {
-		return models.Invitation{}, saveAnswerError(ctx, err)
-	}
-	if tag.RowsAffected() != 1 {
-		return models.Invitation{}, database.Failure(ctx, "save RSVP (expected one row)", errors.New("unexpected RSVP row count"))
-	}
-	// The database advances the revision for every RSVP writer. Refuse to
-	// commit against an outdated schema that did not invalidate the old view.
-	err = tx.QueryRow(ctx, `SELECT revision FROM invitations WHERE id = $1 AND revision > $2`,
-		id, req.Revision).Scan(&invitation.Revision)
-	if err != nil {
-		return models.Invitation{}, database.Failure(ctx, "verify updated invitation revision", err)
+	for i, inv := range saved {
+		if inv.ID != current[i].ID || inv.Revision <= current[i].Revision {
+			return nil, database.Failure(ctx, "verify updated invitation revisions", errors.New("invitation revision did not advance"))
+		}
 	}
 	if err := tx.Commit(ctx); err != nil {
-		return models.Invitation{}, database.Failure(ctx, "commit RSVP transaction", err)
+		return nil, database.Failure(ctx, "commit RSVP transaction", err)
 	}
-	invitation.Answer = &answer
-	return invitation, nil
+	return saved, nil
+}
+
+func writeAnswers(ctx context.Context, tx pgx.Tx, batch *pgx.Batch, current []models.Invitation) error {
+	results := tx.SendBatch(ctx, batch)
+	defer results.Close()
+	for _, inv := range current {
+		tag, err := results.Exec()
+		if err != nil {
+			return &models.InvitationError{InvitationID: inv.ID, Err: saveAnswerError(ctx, err)}
+		}
+		if tag.RowsAffected() != 1 {
+			return database.Failure(ctx, "save RSVP", errors.New("unexpected RSVP row count"))
+		}
+	}
+	if err := results.Close(); err != nil {
+		return saveAnswerError(ctx, err)
+	}
+	return nil
 }
 
 func saveAnswerError(ctx context.Context, err error) error {

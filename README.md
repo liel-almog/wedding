@@ -1,6 +1,6 @@
 # Wedding Clerk authentication demo
 
-Use the existing Clerk application's **development instance**. In the Clerk Dashboard, copy its publishable key and secret key from **API keys**, and copy the two admins' `user_…` IDs from **Users** in that same instance. The admins need accounts that can sign in with one of the instance's enabled methods. The examples contain placeholders.
+Use the existing Clerk application's **development instance**. In the Clerk Dashboard, copy its publishable key and secret key from **API keys**, and configure Clerk for invitation-only sign-in. Every user with a valid Clerk session has admin access. The examples contain placeholders.
 
 ## Backend
 
@@ -22,13 +22,40 @@ psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f migrations/002_rsvp_integrity.sql
 
 Migration 002 validates existing RSVPs. If a companion is ineligible or has a blank name, the entire migration rolls back. Review the affected invitation with the couple before correcting it and rerunning the migration. PostgreSQL advances revisions for invitation updates and RSVP inserts, updates, and deletes. A companion must be removed or corrected before disabling that invitation’s plus-one allowance.
 
-Provision each partner in that database using their development Clerk user ID. Replace the two example IDs before executing.
+Run `go run ./cmd/api` from `backend/`. The default address is `127.0.0.1:8080`. `FRONTEND_ORIGIN` controls CORS and the permitted origin of admin session tokens. Clerk sessions are verified on each admin request; no database admin allowlist is required.
 
-```sql
-INSERT INTO admins (clerk_user_id) VALUES ('user_first_admin'), ('user_second_admin');
+## RSVP API
+
+Guests can read their invitation with `GET /api/guest/rsvp` and submit or update
+their response with `PUT /api/guest/rsvp`. Send the invitation token as
+`Authorization: Bearer INVITATION_TOKEN`. The original
+`GET /api/guest/invitation` also returns the invitation. Guest updates use the
+current `revision` and apply the 72-hour cutoff. After the cutoff, guests can
+only cancel their attendance or remove their companion.
+
+For either of the following routes, send a Clerk session token for an admin:
+
+- `GET /api/guest` returns invitations with their `invitationId`, current
+  `revision`, and saved `answer`.
+- `PUT /api/guest/rsvp/batch` records one or more RSVP answers using
+  `Content-Type: application/json`. Send the current revision for each
+  invitation and its complete replacement answer. Admin edits are allowed
+  after the guest cutoff.
+
+```json
+{
+  "updates": [
+    { "invitationId": 12, "revision": 3, "answer": { "status": "attending" } },
+    { "invitationId": 19, "revision": 1, "answer": { "status": "declined" } }
+  ]
+}
 ```
 
-Run `go run ./cmd/api` from `backend/`. The default address is `127.0.0.1:8080`. `FRONTEND_ORIGIN` controls CORS and the permitted origin of admin session tokens. Membership in the database's `admins` table is checked on each admin request.
+The batch returns the updated records with their new revisions in request order.
+If any invitation is unknown, stale, or invalid, the entire batch is rejected
+with `404`, `409`, or `422` respectively. The error includes `invitationId` when
+available. Use `GET /api/guest` to refresh revisions
+before retrying a stale batch.
 
 ## Frontend
 
@@ -40,9 +67,9 @@ npm ci
 cp -n .env.example .env.local
 ```
 
-Fill in `VITE_CLERK_PUBLISHABLE_KEY` in `frontend/.env.local`, run `npm run dev -- --strictPort` from `frontend/`, and open `http://localhost:3000`. Sign in, open **Open admin page**, and click **Call admin API**.
+Fill in `VITE_CLERK_PUBLISHABLE_KEY` in `frontend/.env.local`, run `npm run dev -- --strictPort` from `frontend/`, and open `http://localhost:3000`. Open **Sign in to the register** or visit `/login` and sign in with an invited Clerk account. The register at `/admin` lists invitations and offers **Edit reply** for each guest. **Check profile** reads `GET /api/me`.
 
-`GET /api/admin` returns `200` and `{"user_id":"user_…"}` for either configured admin, `403` for other signed-in users, and `401` for missing or invalid session tokens. Sign out from the home page.
+`GET /api/admin` returns `200` and `{"user_id":"user_…"}` for any signed-in user, and `401` for missing or invalid session tokens. Use **Sign out** in the navigation to end the session.
 
 Run `npm run build` in `frontend/` and `go test ./...` in `backend/` to verify the projects locally.
 
