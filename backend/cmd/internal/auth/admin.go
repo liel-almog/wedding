@@ -25,10 +25,30 @@ func RequireClerk() echo.MiddlewareFunc {
 	authorizedParry := clerkhttp.AuthorizedPartyMatches(env.CORSAllowedOrigins...)
 
 	customClaims := clerkhttp.CustomClaimsConstructor(func(context.Context) any {
-		return &models.SessionState{}
+		return &models.ClerkCustomClaims{}
 	})
 
 	return echo.WrapMiddleware(clerkhttp.RequireHeaderAuthorization(customClaims, authorizedParry))
+}
+
+// UserID returns the authenticated user ID from Clerk's session claims.
+// The handler must run behind RequireClerk or AdminMiddleware.
+func UserID(ctx context.Context) string {
+	claims, ok := clerk.SessionClaimsFromContext(ctx)
+	if !ok || claims == nil {
+		panic("auth: UserID called without an authenticated session")
+	}
+
+	return claims.Subject
+}
+
+func ClerkSession(ctx context.Context) *clerk.SessionClaims {
+	claims, ok := clerk.SessionClaimsFromContext(ctx)
+	if !ok || claims == nil {
+		panic("auth: ClerkSession called without an authenticated session")
+	}
+
+	return claims
 }
 
 // Keeping for reference
@@ -53,21 +73,13 @@ func AdminMiddleware(keySource clerkhttp.AuthorizationOption) echo.MiddlewareFun
 	}
 
 	verify := echo.WrapMiddleware(clerkhttp.RequireHeaderAuthorization(keySource,
-		clerkhttp.CustomClaimsConstructor(func(context.Context) any { return &models.SessionState{} }),
+		clerkhttp.CustomClaimsConstructor(func(context.Context) any { return &models.ClerkCustomClaims{} }),
 		clerkhttp.AuthorizationFailureHandler(http.HandlerFunc(unauthorized)),
 	))
 
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return verify(requireSession(next))
 	}
-}
-
-func UserID(ctx context.Context) string {
-	if claims, ok := clerk.SessionClaimsFromContext(ctx); ok && claims != nil {
-		return claims.Subject
-	}
-
-	return ""
 }
 
 // unauthorized responds identically to verification failures and missing sessions.
@@ -88,7 +100,7 @@ func requireSession(next echo.HandlerFunc) echo.HandlerFunc {
 			unauthorized(c.Response(), c.Request())
 			return nil
 		}
-		if state, ok := claims.Custom.(*models.SessionState); ok && state.Status == "pending" {
+		if state, ok := claims.Custom.(*models.ClerkCustomClaims); ok && state.Status == "pending" {
 			unauthorized(c.Response(), c.Request())
 			return nil
 		}

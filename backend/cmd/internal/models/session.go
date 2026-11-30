@@ -1,7 +1,7 @@
 package models
 
-// SessionState holds the status in Clerk v2 session tokens.
-type SessionState struct {
+// ClerkCustomClaims holds the status in Clerk v2 session tokens.
+type ClerkCustomClaims struct {
 	Status   string `json:"sts"`
 	FullName string `json:"userFullName"`
 }
