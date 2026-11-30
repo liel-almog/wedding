@@ -2,10 +2,12 @@ package services
 
 import (
 	"context"
-	"errors"
+
+	"github.com/liel-almog/wedding/cmd/internal/errors/apperrors"
 )
 
-var ErrAdminRequired = errors.New("admin access required")
+// ErrAdminRequired is retained for existing callers; apperrors owns the value.
+var ErrAdminRequired = apperrors.ErrAdminRequired
 
 type AdminRepository interface {
 	Contains(context.Context, string) (bool, error)

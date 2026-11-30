@@ -82,7 +82,7 @@ func Load() (Env, error) {
 
 func initEnv() (Env, error) {
 	if err := godotenv.Load(); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return Env{}, fmt.Errorf("%w: could not load .env", apperrors.ErrInvalidEnv)
+		return Env{}, fmt.Errorf("load environment: %w", errors.Join(apperrors.ErrInvalidEnv, err))
 	}
 
 	var reader envReader

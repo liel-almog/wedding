@@ -2,7 +2,6 @@ package database
 
 import (
 	"context"
-	"errors"
 	"sync"
 	"time"
 
@@ -26,12 +25,12 @@ func Init(ctx context.Context, dsn string) error {
 
 		p, err := pgxpool.New(ready, dsn)
 		if err != nil {
-			initErr = errors.New("invalid DATABASE_URL")
+			initErr = Failure("configure database", err)
 			return
 		}
 		if err := p.Ping(ready); err != nil {
 			p.Close()
-			initErr = errors.New("cannot connect to configured PostgreSQL database")
+			initErr = Failure("connect database", err)
 			return
 		}
 		poolMu.Lock()

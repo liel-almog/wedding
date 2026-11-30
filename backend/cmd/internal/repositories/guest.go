@@ -9,6 +9,8 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/liel-almog/wedding/cmd/internal/database"
+	"github.com/liel-almog/wedding/cmd/internal/errors/apperrors"
+	"github.com/liel-almog/wedding/cmd/internal/errors/pgerrors"
 	"github.com/liel-almog/wedding/cmd/internal/models"
 )
 
@@ -62,11 +64,11 @@ func scanInvitation(row pgx.CollectableRow) (models.Invitation, error) {
 func readInvitations(ctx context.Context, db invitationQuerier, query string, args ...any) ([]models.Invitation, error) {
 	rows, err := db.Query(ctx, query, args...)
 	if err != nil {
-		return nil, database.Failure(ctx, "read invitations", err)
+		return nil, database.Failure("read invitations", err)
 	}
 	invitations, err := pgx.CollectRows(rows, scanInvitation)
 	if err != nil {
-		return nil, database.Failure(ctx, "read invitations", err)
+		return nil, database.Failure("read invitations", err)
 	}
 	return invitations, nil
 }
@@ -94,7 +96,7 @@ func (g Guest) UpdateByTokenHash(ctx context.Context, hash []byte, editor string
 			return nil, models.ErrMissing
 		}
 		if err != nil {
-			return nil, database.Failure(ctx, "lock invitation", err)
+			return nil, database.Failure("lock invitation", err)
 		}
 		return []int64{id}, nil
 	})
@@ -113,11 +115,11 @@ func (g Guest) UpdateByIDs(ctx context.Context, ids []int64, editor string, reso
 		// Overlapping batches acquire invitation locks in the same order.
 		rows, err := tx.Query(ctx, `SELECT id FROM invitations WHERE id = ANY($1) ORDER BY id FOR NO KEY UPDATE`, ids)
 		if err != nil {
-			return nil, database.Failure(ctx, "lock invitations", err)
+			return nil, database.Failure("lock invitations", err)
 		}
 		locked, err := pgx.CollectRows(rows, pgx.RowTo[int64])
 		if err != nil {
-			return nil, database.Failure(ctx, "lock invitations", err)
+			return nil, database.Failure("lock invitations", err)
 		}
 		if len(locked) != len(ids) {
 			found := make(map[int64]bool, len(locked))
@@ -137,14 +139,16 @@ func (g Guest) UpdateByIDs(ctx context.Context, ids []int64, editor string, reso
 func (g Guest) updateRSVPs(ctx context.Context, editor string, resolve func(models.Invitation) (models.Answer, error), lock func(pgx.Tx) ([]int64, error)) ([]models.Invitation, error) {
 	tx, err := g.Pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.ReadCommitted})
 	if err != nil {
-		return nil, database.Failure(ctx, "begin RSVP transaction", err)
+		return nil, database.Failure("begin RSVP transaction", err)
 	}
 	defer func() {
 		// Client cancellation must not prevent returning the connection to the pool.
 		cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
 		defer cancel()
 		if err := tx.Rollback(cleanup); err != nil && !errors.Is(err, pgx.ErrTxClosed) {
-			database.Failure(cleanup, "roll back RSVP transaction", err)
+			// This independent cleanup failure is handled here; returning it would
+			// obscure the original validation/write error and its response payload.
+			apperrors.Log(cleanup, "roll back RSVP transaction failed", database.Failure("roll back RSVP transaction", err))
 		}
 	}()
 
@@ -159,7 +163,7 @@ func (g Guest) updateRSVPs(ctx context.Context, editor string, resolve func(mode
 		return nil, err
 	}
 	if len(current) != len(ids) {
-		return nil, database.Failure(ctx, "read locked invitations", errors.New("unexpected invitation row count"))
+		return nil, database.Failure("read locked invitations", apperrors.ErrInvitationRowCount)
 	}
 
 	batch := &pgx.Batch{}
@@ -181,50 +185,54 @@ func (g Guest) updateRSVPs(ctx context.Context, editor string, resolve func(mode
 	}
 	// The database must invalidate every old invitation view before commit.
 	if len(saved) != len(current) {
-		return nil, database.Failure(ctx, "verify updated invitation revisions", errors.New("unexpected invitation row count"))
+		return nil, database.Failure("verify updated invitation revisions", apperrors.ErrInvitationRowCount)
 	}
 	for i, inv := range saved {
 		if inv.ID != current[i].ID || inv.Revision <= current[i].Revision {
-			return nil, database.Failure(ctx, "verify updated invitation revisions", errors.New("invitation revision did not advance"))
+			return nil, database.Failure("verify updated invitation revisions", apperrors.ErrInvitationRevisionNotAdvanced)
 		}
 	}
 	if err := tx.Commit(ctx); err != nil {
-		return nil, database.Failure(ctx, "commit RSVP transaction", err)
+		return nil, database.Failure("commit RSVP transaction", err)
 	}
 	return saved, nil
 }
 
-func writeAnswers(ctx context.Context, tx pgx.Tx, batch *pgx.Batch, current []models.Invitation) error {
+func writeAnswers(ctx context.Context, tx pgx.Tx, batch *pgx.Batch, current []models.Invitation) (resultErr error) {
 	results := tx.SendBatch(ctx, batch)
-	defer results.Close()
+	defer func() {
+		// pgx repeats an earlier batch error from Close; retain its invitation
+		// context. Otherwise report an error discovered while closing the batch.
+		if err := results.Close(); err != nil && resultErr == nil {
+			resultErr = saveAnswerError(err)
+		}
+	}()
 	for _, inv := range current {
 		tag, err := results.Exec()
 		if err != nil {
-			return &models.InvitationError{InvitationID: inv.ID, Err: saveAnswerError(ctx, err)}
+			return &models.InvitationError{InvitationID: inv.ID, Err: saveAnswerError(err)}
 		}
 		if tag.RowsAffected() != 1 {
-			return database.Failure(ctx, "save RSVP", errors.New("unexpected RSVP row count"))
+			return database.Failure("save RSVP", apperrors.ErrRSVPRowCount)
 		}
-	}
-	if err := results.Close(); err != nil {
-		return saveAnswerError(ctx, err)
 	}
 	return nil
 }
 
-func saveAnswerError(ctx context.Context, err error) error {
+func saveAnswerError(err error) error {
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) && pgErr.TableName == "rsvps" {
 		switch pgErr.Code {
-		case "23503":
+		case pgerrors.ForeignKeyViolation:
 			if pgErr.ConstraintName == "rsvps_companion_eligible" {
 				return models.ErrInvalid
 			}
-		case "23514":
+
+		case pgerrors.CheckViolation:
 			if pgErr.ConstraintName == "rsvps_companion_named" {
 				return models.ErrInvalid
 			}
 		}
 	}
-	return database.Failure(ctx, "save RSVP", err)
+	return database.Failure("save RSVP", err)
 }

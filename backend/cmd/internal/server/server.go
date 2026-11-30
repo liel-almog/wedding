@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 	"github.com/labstack/echo/v5/middleware"
 	"github.com/liel-almog/wedding/cmd/internal/auth"
 	"github.com/liel-almog/wedding/cmd/internal/configs"
+	"github.com/liel-almog/wedding/cmd/internal/errors/apperrors"
 	"github.com/liel-almog/wedding/cmd/internal/routes"
 )
 
@@ -22,6 +24,7 @@ const (
 	writeTimeout      = 10 * time.Second
 	idleTimeout       = 60 * time.Second
 	maxHeaderBytes    = 16 << 10
+	maxBodyBytes      = 2 << 20
 )
 
 // Server owns an HTTP server and its Echo router.
@@ -32,7 +35,17 @@ type Server struct {
 // New builds the router.
 func New(env configs.Env) *Server {
 	app := echo.New()
-	app.Use(middleware.Recover(), cors(env.CORSAllowedOrigins), middleware.ContextTimeout(requestTimeout))
+
+	app.Logger = slog.Default()
+
+	app.Use(
+		requestLogger(),
+		translateErrors(),
+		middleware.RecoverWithConfig(middleware.RecoverConfig{DisableStackAll: true}),
+		cors(env.CORSAllowedOrigins),
+		middleware.ContextTimeout(requestTimeout),
+		middleware.BodyLimit(maxBodyBytes),
+	)
 
 	api := app.Group("/api")
 
@@ -40,17 +53,10 @@ func New(env configs.Env) *Server {
 		return c.String(http.StatusOK, "OK\n")
 	})
 
-	api.Use(auth.RequireClerk())
+	api.Use(auth.RequireClerk(env))
 
 	api.GET("/me", routes.Profile)
 
-	// requireAdmin := auth.ClerkAdmin(env.ClerkSecretKey, env.CORSAllowedOrigins)
-	// guests := controllers.Guest{Service: services.Guest{
-	// 	Store:  repositories.NewGuest(),
-	// 	Cutoff: env.WeddingStart.Add(-72 * time.Hour),
-	// }}
-	// routes.RegisterGuest(api, guests, requireAdmin)
-	// routes.RegisterAdmin(api, requireAdmin)
 	return &Server{httpServer: &http.Server{
 		Addr:              ":" + env.Port,
 		Handler:           app,
@@ -63,7 +69,13 @@ func New(env configs.Env) *Server {
 }
 
 // Serve listens until shutdown or an error. A normal shutdown returns nil.
-func (s *Server) Serve() error {
+func (s *Server) Serve() (err error) {
+	// Serve runs in its own goroutine; its failures are reported by main.
+	defer func() {
+		if value := recover(); value != nil {
+			err = apperrors.NewPanicError(value)
+		}
+	}()
 	if err := s.httpServer.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		return fmt.Errorf("serve HTTP: %w", err)
 	}
@@ -76,8 +88,11 @@ func (s *Server) Shutdown(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, gracefulTimeout)
 	defer cancel()
 	if err := s.httpServer.Shutdown(ctx); err != nil {
-		_ = s.httpServer.Close()
-		return fmt.Errorf("shutdown HTTP server: %w", err)
+		shutdownErr := fmt.Errorf("shutdown HTTP server: %w", err)
+		if closeErr := s.httpServer.Close(); closeErr != nil {
+			return errors.Join(shutdownErr, fmt.Errorf("close HTTP server: %w", closeErr))
+		}
+		return shutdownErr
 	}
 	return nil
 }

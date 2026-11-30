@@ -2,20 +2,22 @@ package main
 
 import (
 	"context"
-	"log"
+	"fmt"
+	"log/slog"
 	"os"
 	"os/signal"
 	"syscall"
 
 	"github.com/liel-almog/wedding/cmd/internal/configs"
 	"github.com/liel-almog/wedding/cmd/internal/database"
+	"github.com/liel-almog/wedding/cmd/internal/errors/apperrors"
 	"github.com/liel-almog/wedding/cmd/internal/server"
 )
 
 func run(ctx context.Context) error {
 	env, err := configs.Load()
 	if err != nil {
-		return err
+		return fmt.Errorf("load configuration: %w", err)
 	}
 
 	if err := database.Init(ctx, env.DatabaseURL); err != nil {
@@ -35,9 +37,12 @@ func run(ctx context.Context) error {
 }
 
 func main() {
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, nil)))
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-	if err := run(ctx); err != nil {
-		log.Fatal(err)
+	err := run(ctx)
+	stop()
+	if err != nil {
+		apperrors.Log(context.Background(), "backend stopped", err)
+		os.Exit(1)
 	}
 }

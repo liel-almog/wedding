@@ -1,15 +1,17 @@
 package models
 
 import (
-	"errors"
 	"time"
+
+	"github.com/liel-almog/wedding/cmd/internal/errors/apperrors"
 )
 
+// Existing names remain aliases so callers keep matching the central errors.
 var (
-	ErrMissing = errors.New("invitation unavailable")
-	ErrStale   = errors.New("revision conflict")
-	ErrClosed  = errors.New("response window closed")
-	ErrInvalid = errors.New("invalid response")
+	ErrMissing = apperrors.ErrInvitationMissing
+	ErrStale   = apperrors.ErrRevisionConflict
+	ErrClosed  = apperrors.ErrResponseClosed
+	ErrInvalid = apperrors.ErrInvalidResponse
 )
 
 type Answer struct {

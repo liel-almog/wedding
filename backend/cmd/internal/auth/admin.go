@@ -2,7 +2,6 @@ package auth
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 	"time"
 
@@ -11,35 +10,26 @@ import (
 	"github.com/clerk/clerk-sdk-go/v2/jwks"
 	"github.com/labstack/echo/v5"
 	"github.com/liel-almog/wedding/cmd/internal/configs"
+	"github.com/liel-almog/wedding/cmd/internal/errors/apperrors"
 	"github.com/liel-almog/wedding/cmd/internal/models"
 )
 
-func RequireClerk() echo.MiddlewareFunc {
-	env, err := configs.Load()
-	if err != nil {
-		panic(err)
-	}
-
+func RequireClerk(env configs.Env) echo.MiddlewareFunc {
 	clerk.SetKey(env.ClerkSecretKey)
 
-	authorizedParry := clerkhttp.AuthorizedPartyMatches(env.CORSAllowedOrigins...)
+	authorizedParty := clerkhttp.AuthorizedPartyMatches(env.CORSAllowedOrigins...)
 
 	customClaims := clerkhttp.CustomClaimsConstructor(func(context.Context) any {
 		return &models.ClerkCustomClaims{}
 	})
 
-	return echo.WrapMiddleware(clerkhttp.RequireHeaderAuthorization(customClaims, authorizedParry))
+	return headerAuthorization(customClaims, authorizedParty)
 }
 
 // UserID returns the authenticated user ID from Clerk's session claims.
 // The handler must run behind RequireClerk or AdminMiddleware.
 func UserID(ctx context.Context) string {
-	claims, ok := clerk.SessionClaimsFromContext(ctx)
-	if !ok || claims == nil {
-		panic("auth: UserID called without an authenticated session")
-	}
-
-	return claims.Subject
+	return ClerkSession(ctx).Subject
 }
 
 func ClerkSession(ctx context.Context) *clerk.SessionClaims {
@@ -53,12 +43,7 @@ func ClerkSession(ctx context.Context) *clerk.SessionClaims {
 
 // Keeping for reference
 
-func ClerkAdmin() echo.MiddlewareFunc {
-	env, err := configs.Load()
-	if err != nil {
-		panic(err)
-	}
-
+func ClerkAdmin(env configs.Env) echo.MiddlewareFunc {
 	client := jwks.NewClient(&clerk.ClientConfig{BackendConfig: clerk.BackendConfig{
 		Key: clerk.String(env.ClerkSecretKey), HTTPClient: &http.Client{Timeout: 4 * time.Second},
 	}})
@@ -67,28 +52,36 @@ func ClerkAdmin() echo.MiddlewareFunc {
 }
 
 func AdminMiddleware(keySource clerkhttp.AuthorizationOption) echo.MiddlewareFunc {
-	_, err := configs.Load()
-	if err != nil {
-		panic(err)
-	}
-
-	verify := echo.WrapMiddleware(clerkhttp.RequireHeaderAuthorization(keySource,
+	verify := headerAuthorization(keySource,
 		clerkhttp.CustomClaimsConstructor(func(context.Context) any { return &models.ClerkCustomClaims{} }),
-		clerkhttp.AuthorizationFailureHandler(http.HandlerFunc(unauthorized)),
-	))
-
+	)
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return verify(requireSession(next))
 	}
 }
 
-// unauthorized responds identically to verification failures and missing sessions.
-func unauthorized(w http.ResponseWriter, _ *http.Request) {
-	w.Header().Set("WWW-Authenticate", `Bearer realm="wedding-admin"`)
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusUnauthorized)
-	_ = json.NewEncoder(w).Encode(map[string]string{"error": "valid admin session required"})
+// headerAuthorization adapts Clerk's net/http failure callback into a returned
+// error so authentication uses the same HTTP boundary as the rest of the app.
+func headerAuthorization(options ...clerkhttp.AuthorizationOption) echo.MiddlewareFunc {
+	return func(next echo.HandlerFunc) echo.HandlerFunc {
+		return func(c *echo.Context) error {
+			c.Response().Header().Set("Cache-Control", "no-store")
+			result := error(apperrors.ErrUnauthenticated)
+			opts := append([]clerkhttp.AuthorizationOption(nil), options...)
+			opts = append(opts, clerkhttp.AuthorizationFailureHandler(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+				result = apperrors.ErrUnauthenticated
+			})))
+			clerkhttp.WithHeaderAuthorization(opts...)(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+				claims, ok := clerk.SessionClaimsFromContext(r.Context())
+				if !ok || claims == nil {
+					return
+				}
+				c.SetRequest(r)
+				result = next(c)
+			})).ServeHTTP(c.Response(), c.Request())
+			return result
+		}
+	}
 }
 
 func requireSession(next echo.HandlerFunc) echo.HandlerFunc {
@@ -97,12 +90,10 @@ func requireSession(next echo.HandlerFunc) echo.HandlerFunc {
 		ctx := c.Request().Context()
 		claims, ok := clerk.SessionClaimsFromContext(ctx)
 		if !ok || claims == nil || claims.SessionID == "" || claims.Subject == "" || claims.Expiry == nil || claims.NotBefore == nil {
-			unauthorized(c.Response(), c.Request())
-			return nil
+			return apperrors.ErrUnauthenticated
 		}
-		if state, ok := claims.Custom.(*models.ClerkCustomClaims); ok && state.Status == "pending" {
-			unauthorized(c.Response(), c.Request())
-			return nil
+		if state, ok := claims.Custom.(*models.ClerkCustomClaims); ok && state != nil && state.Status == "pending" {
+			return apperrors.ErrUnauthenticated
 		}
 		return next(c)
 	}

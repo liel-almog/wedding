@@ -3,17 +3,19 @@ package database
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net"
 	"strings"
 
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/puddle/v2"
 	"github.com/liel-almog/wedding/cmd/internal/errors/apperrors"
+	"github.com/liel-almog/wedding/cmd/internal/errors/pgerrors"
 )
 
-// failure retains the driver error for errors.As without formatting SQL, row
-// details, connection strings, or bound values into application logs.
+// failure retains the driver cause without exposing SQL, row values, or DSNs.
 type failure struct {
 	operation string
 	state     string
@@ -28,34 +30,54 @@ func (e *failure) Error() string {
 }
 
 func (e *failure) Unwrap() error { return e.cause }
-
 func (e *failure) Is(target error) bool {
-	if target != apperrors.ErrUnavailable {
-		return false
-	}
-	switch e.state {
-	case "40001", "40P01", "55P03", "53300", "57014", "57P01", "57P02", "57P03":
-		// Serialization, deadlock, lock contention, capacity, cancellation or shutdown.
-		return true
-	}
-	if e.state != "" {
-		return strings.HasPrefix(e.state, "08")
-	}
-	var networkError *net.OpError
-	return errors.As(e.cause, &networkError) || errors.Is(e.cause, io.EOF) ||
-		errors.Is(e.cause, io.ErrUnexpectedEOF) || errors.Is(e.cause, context.DeadlineExceeded) ||
-		pgconn.Timeout(e.cause)
+	return target == apperrors.ErrDatabseUnavailable && IsUnavailable(e.cause)
+}
+func (e *failure) LogValue() slog.Value {
+	return slog.GroupValue(slog.String("operation", e.operation), slog.String("sqlstate", e.state),
+		slog.String("cause_type", fmt.Sprintf("%T", e.cause)))
 }
 
-// Failure records a database failure using a fixed operation name supplied by the caller.
-func Failure(ctx context.Context, operation string, cause error) error {
-	err := &failure{operation: operation, cause: cause}
-	var pgErr *pgconn.PgError
-	if errors.As(cause, &pgErr) {
-		err.state = pgErr.Code
+// IsUnavailable recognizes both raw and wrapped driver failures. Returning a
+// pgx error directly is sufficient for the HTTP boundary to classify it.
+func IsUnavailable(err error) bool {
+	if errors.Is(err, apperrors.ErrDatabseUnavailable) {
+		return true
 	}
-	if !errors.Is(cause, context.Canceled) {
-		slog.ErrorContext(ctx, "database operation failed", "operation", operation, "sqlstate", err.state)
+	if joined, ok := errors.AsType[interface {
+		error
+		Unwrap() []error
+	}](err); ok {
+		for _, cause := range joined.Unwrap() {
+			if IsUnavailable(cause) {
+				return true
+			}
+		}
+		return false
+	}
+	if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok {
+		switch pgErr.Code {
+		case pgerrors.SerializationFailure, pgerrors.DeadlockDetected,
+			pgerrors.LockNotAvailable, pgerrors.TooManyConnections,
+			pgerrors.QueryCanceled, pgerrors.AdminShutdown,
+			pgerrors.CrashShutdown, pgerrors.CannotConnectNow:
+			return true
+		}
+		return strings.HasPrefix(pgErr.Code, "08")
+	}
+	_, connectFailure := errors.AsType[*pgconn.ConnectError](err)
+	_, networkFailure := errors.AsType[*net.OpError](err)
+	return connectFailure || networkFailure || errors.Is(err, net.ErrClosed) ||
+		errors.Is(err, pgconn.ErrConnClosed) || errors.Is(err, puddle.ErrClosedPool) || errors.Is(err, io.EOF) ||
+		errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, context.DeadlineExceeded) || pgconn.Timeout(err)
+}
+
+// Failure adds a fixed operation name without logging. The caller that handles
+// the error owns logging; callers may also return raw driver errors directly.
+func Failure(operation string, cause error) error {
+	err := &failure{operation: operation, cause: cause}
+	if pgErr, ok := errors.AsType[*pgconn.PgError](cause); ok {
+		err.state = pgErr.Code
 	}
 	return err
 }
