@@ -5,11 +5,9 @@ import (
 	"github.com/liel-almog/wedding/cmd/internal/controllers"
 )
 
-func RegisterGuest(api *echo.Group, guest controllers.GuestController, requireAdmin echo.MiddlewareFunc) {
+// RegisterGuest registers invitation reads authenticated by invitation token.
+func RegisterGuest(api *echo.Group, guest controllers.GuestController) {
 	group := api.Group("/guest")
 	group.GET("/invitation", guest.Get)
 	group.GET("/rsvp", guest.Get)
-	group.PUT("/rsvp", guest.Put)
-	group.GET("", guest.List, requireAdmin)
-	group.PUT("/rsvp/batch", guest.PutBatch, requireAdmin)
 }

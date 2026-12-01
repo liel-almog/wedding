@@ -5,14 +5,15 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
 	"github.com/liel-almog/wedding/cmd/internal/database"
 	"github.com/liel-almog/wedding/cmd/internal/errors/apperrors"
 )
 
-// translateErrors converts returned failures to native Echo errors. Echo's
-// default HTTP error handler remains responsible for writing the response.
+// translateErrors assigns HTTP status codes to application failures.
+// Standard status text is public; wrapped causes remain available to logging.
 func translateErrors() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c *echo.Context) error {
@@ -21,41 +22,44 @@ func translateErrors() echo.MiddlewareFunc {
 				return nil
 			}
 
-			// A recovered panic is an internal failure even if its cause carries
-			// a domain error or an HTTP status.
-			if _, ok := errors.AsType[*middleware.PanicStackError](err); ok {
-				return apperrors.ErrInternalServer.Wrap(err)
+			switch {
+			// Panics always produce 500, even when the panic wraps an HTTP error.
+			case hasType[*middleware.PanicStackError](err):
+				return echo.ErrInternalServerError
+			case hasType[*apperrors.PanicError](err):
+				return echo.ErrInternalServerError
+
+			case hasType[*pgconn.PgError](err):
+				return echo.ErrInternalServerError
+
+			case hasType[*echo.HTTPError](err):
+				return err
 			}
-			if _, ok := errors.AsType[*apperrors.PanicError](err); ok {
-				return apperrors.ErrInternalServer.Wrap(err)
-			}
+
 			if status := echo.StatusCode(err); status >= 400 && status <= 599 {
 				return err
 			}
 
-			var public *echo.HTTPError
+			status := http.StatusInternalServerError
 			switch {
-			case errors.Is(err, context.DeadlineExceeded):
-				public = apperrors.ErrRequestTimeout
-			case errors.Is(err, context.Canceled):
-				public = apperrors.ErrRequestCanceled
-			case database.IsUnavailable(err):
-				public = apperrors.ErrServiceUnavailable
-			case errors.Is(err, apperrors.ErrAdminRequired):
-				public = echo.NewHTTPError(http.StatusForbidden, apperrors.ErrAdminRequired.Error())
+			case errors.Is(err, context.DeadlineExceeded), errors.Is(err, context.Canceled), database.IsUnavailable(err):
+				status = http.StatusServiceUnavailable
+			case errors.Is(err, apperrors.ErrAdminRequired), errors.Is(err, apperrors.ErrResponseClosed):
+				status = http.StatusForbidden
 			case errors.Is(err, apperrors.ErrInvitationMissing):
-				public = echo.NewHTTPError(http.StatusNotFound, apperrors.ErrInvitationMissing.Error())
-			case errors.Is(err, apperrors.ErrResponseClosed):
-				public = echo.NewHTTPError(http.StatusForbidden, apperrors.ErrResponseClosed.Error())
+				status = http.StatusNotFound
 			case errors.Is(err, apperrors.ErrInvalidResponse):
-				public = echo.NewHTTPError(http.StatusUnprocessableEntity, apperrors.ErrInvalidResponse.Error())
+				status = http.StatusUnprocessableEntity
 			case errors.Is(err, apperrors.ErrRevisionConflict):
-				public = echo.NewHTTPError(http.StatusConflict, apperrors.ErrRevisionConflict.Error())
-			default:
-				public = apperrors.ErrInternalServer
+				status = http.StatusConflict
 			}
 
-			return public.Wrap(err)
+			return echo.NewHTTPError(status, http.StatusText(status)).Wrap(err)
 		}
 	}
+}
+
+func hasType[E error](err error) bool {
+	_, ok := errors.AsType[E](err)
+	return ok
 }

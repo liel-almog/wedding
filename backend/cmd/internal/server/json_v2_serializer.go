@@ -5,7 +5,6 @@ import (
 	json "encoding/json/v2"
 
 	"github.com/labstack/echo/v5"
-	"github.com/liel-almog/wedding/cmd/internal/errors/apperrors"
 )
 
 type V2JSONSerializer struct{}
@@ -31,7 +30,7 @@ func (V2JSONSerializer) Deserialize(c *echo.Context, v any) error {
 	)
 
 	if err != nil {
-		return apperrors.ErrInvalidJSON
+		return echo.ErrBadRequest
 	}
 
 	return nil

@@ -77,6 +77,7 @@ func (s *Server) Serve() (err error) {
 			err = apperrors.NewPanicError(value)
 		}
 	}()
+
 	if err := s.httpServer.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		return fmt.Errorf("serve HTTP: %w", err)
 	}

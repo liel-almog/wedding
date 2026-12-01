@@ -2,7 +2,9 @@ package apperrors
 
 import (
 	"errors"
+	"fmt"
 	"log/slog"
+	"math"
 	"strings"
 )
 
@@ -20,6 +22,15 @@ var (
 	ErrInvitationRevisionNotAdvanced = errors.New("invitation revision did not advance")
 	ErrRSVPRowCount                  = errors.New("unexpected RSVP row count")
 )
+
+type RateLimitError struct {
+	RetryAfter float64
+}
+
+func (e *RateLimitError) Error() string {
+	retryAfter := int(math.Ceil(e.RetryAfter))
+	return fmt.Sprintf("rate limit exceeded, retry after %d seconds", retryAfter)
+}
 
 type MissingEnvError struct {
 	Env []string
