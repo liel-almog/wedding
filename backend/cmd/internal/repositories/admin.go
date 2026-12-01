@@ -20,5 +20,6 @@ func (a Admins) Contains(ctx context.Context, userID string) (bool, error) {
 	if err != nil {
 		return false, database.Failure("look up admin", err)
 	}
+
 	return allowed, nil
 }
