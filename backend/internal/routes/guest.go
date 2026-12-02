@@ -1,0 +1,13 @@
+package routes
+
+import (
+	"github.com/labstack/echo/v5"
+	"github.com/liel-almog/wedding/internal/controllers"
+)
+
+// RegisterGuest registers invitation reads authenticated by invitation token.
+func RegisterGuest(api *echo.Group, guest controllers.GuestController) {
+	group := api.Group("/guest")
+	group.GET("/invitation", guest.Get)
+	group.GET("/rsvp", guest.Get)
+}

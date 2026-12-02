@@ -1,0 +1,5 @@
+- DO NOT start you own postgres
+- DO NOT modify go.mod OR go.sum, ask before installing packages
+- DO NOT create tests unless explicitly requested
+- follow the routes, controllers, models, services, and repositories - each one in its own package
+- DO NOT pass env to functions, a function can read the env it needs
