@@ -9,5 +9,10 @@ import (
 )
 
 func AdminIdentity(c *echo.Context) error {
-	return c.JSON(http.StatusOK, models.Admin{UserID: auth.UserID(c.Request().Context())})
+	userID, err := auth.UserID(c.Request().Context())
+	if err != nil {
+		return err
+	}
+
+	return c.JSON(http.StatusOK, models.Admin{UserID: userID})
 }

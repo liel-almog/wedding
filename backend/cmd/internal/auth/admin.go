@@ -36,17 +36,36 @@ func RequireClerk() echo.MiddlewareFunc {
 
 // UserID returns the authenticated user ID from Clerk's session claims.
 // The handler must run behind RequireClerk or AdminMiddleware.
-func UserID(ctx context.Context) string {
-	return ClerkSession(ctx).Subject
-}
-
-func ClerkSession(ctx context.Context) *clerk.SessionClaims {
-	claims, ok := clerk.SessionClaimsFromContext(ctx)
-	if !ok || claims == nil {
-		panic("auth: ClerkSession called without an authenticated session")
+func UserID(ctx context.Context) (string, error) {
+	claims, err := ClerkSession(ctx)
+	if err != nil {
+		return "", err
 	}
 
-	return claims
+	return claims.Subject, nil
+}
+
+func ClerkSession(ctx context.Context) (*clerk.SessionClaims, error) {
+	claims, ok := clerk.SessionClaimsFromContext(ctx)
+	if !ok || claims == nil {
+		return nil, echo.ErrUnauthorized
+	}
+
+	return claims, nil
+}
+
+func ClerkCustomClaims(ctx context.Context) (*models.ClerkCustomClaims, error) {
+	claims, err := ClerkSession(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	custom, ok := claims.Custom.(*models.ClerkCustomClaims)
+	if !ok || custom == nil {
+		return nil, echo.ErrInternalServerError
+	}
+
+	return custom, nil
 }
 
 // Keeping for reference
