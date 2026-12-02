@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -14,17 +13,18 @@ import (
 )
 
 func run(ctx context.Context) error {
-	env, err := configs.Load()
-	if err != nil {
-		return fmt.Errorf("load configuration: %w", err)
-	}
+	env := configs.GetEnv()
 
 	if err := database.Init(ctx, env.DatabaseURL); err != nil {
 		return err
 	}
 	defer database.Close()
 
-	srv := server.New(env)
+	srv, err := server.New()
+	if err != nil {
+		return err
+	}
+
 	done := make(chan error, 1)
 	go func() { done <- srv.Serve() }()
 	select {
@@ -38,10 +38,9 @@ func run(ctx context.Context) error {
 func main() {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stderr, nil)))
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	err := run(ctx)
-	stop()
-	if err != nil {
-		// apperrors.Log(context.Background(), "backend stopped", err)
-		os.Exit(1)
+	defer stop()
+
+	if err := run(ctx); err != nil {
+		slog.Log(ctx, slog.LevelError, "backend stopped", "error", err)
 	}
 }

@@ -26,13 +26,20 @@ type envReader struct {
 	invalid error
 }
 
+var (
+	env       Env
+	envLoaded bool = false
+)
+
 func (r *envReader) lookup(key string, fallback []string) (string, bool) {
 	if value := strings.TrimSpace(os.Getenv(key)); value != "" {
 		return value, true
 	}
+
 	if len(fallback) > 0 {
 		return fallback[0], true
 	}
+
 	r.missing = append(r.missing, key)
 	return "", false
 }
@@ -47,10 +54,12 @@ func (r *envReader) getInt(key string, fallback ...string) int {
 	if !ok {
 		return 0
 	}
+
 	value, err := strconv.Atoi(raw)
 	if err != nil && r.invalid == nil {
 		r.invalid = fmt.Errorf("%w: %s must be an integer", apperrors.ErrInvalidEnv, key)
 	}
+
 	return value
 }
 
@@ -59,6 +68,7 @@ func (r *envReader) getStrings(key string, fallback ...string) []string {
 	if !ok {
 		return nil
 	}
+
 	var values []string
 	for value := range strings.SplitSeq(raw, ",") {
 		value = strings.TrimSpace(value)
@@ -75,18 +85,26 @@ func (r *envReader) getStrings(key string, fallback ...string) []string {
 	return values
 }
 
-// Load reads and validates the configuration from the environment.
-func Load() (Env, error) {
+// LoadEnv reads and validates the configuration from the environment.
+func LoadEnv() error {
 	return initEnv()
 }
 
-func initEnv() (Env, error) {
+func GetEnv() *Env {
+	if !envLoaded {
+		panic("environment not loaded")
+	}
+
+	return &env
+}
+
+func initEnv() error {
 	if err := godotenv.Load(); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return Env{}, fmt.Errorf("load environment: %w", errors.Join(apperrors.ErrInvalidEnv, err))
+		return fmt.Errorf("load environment: %w", errors.Join(apperrors.ErrInvalidEnv, err))
 	}
 
 	var reader envReader
-	env := Env{
+	e := Env{
 		Port:               reader.getString("PORT", "8080"),
 		ClerkSecretKey:     reader.getString("CLERK_SECRET_KEY"),
 		DatabaseURL:        reader.getString("DATABASE_URL"),
@@ -95,14 +113,15 @@ func initEnv() (Env, error) {
 	}
 
 	if len(reader.missing) > 0 {
-		return Env{}, &apperrors.MissingEnvError{Env: reader.missing}
+		return &apperrors.MissingEnvError{Env: reader.missing}
 	}
 
-	if !strings.HasPrefix(env.ClerkSecretKey, "sk_test_") {
-		return Env{}, fmt.Errorf("%w: set CLERK_SECRET_KEY to a development secret key", apperrors.ErrInvalidEnv)
-	}
 	if reader.invalid != nil {
-		return Env{}, reader.invalid
+		return reader.invalid
 	}
-	return env, nil
+
+	env = e
+	envLoaded = true
+
+	return nil
 }

@@ -33,7 +33,14 @@ type Server struct {
 }
 
 // New builds the router.
-func New(env configs.Env) *Server {
+func New() (*Server, error) {
+	err := configs.LoadEnv()
+	if err != nil {
+		return nil, err
+	}
+
+	env := configs.GetEnv()
+
 	app := echo.New()
 	app.JSONSerializer = V2JSONSerializer{}
 
@@ -41,6 +48,7 @@ func New(env configs.Env) *Server {
 
 	app.Use(
 		requestLogger(),
+		rateLimit(),
 		translateErrors(),
 		middleware.RecoverWithConfig(middleware.RecoverConfig{DisableStackAll: true}),
 		cors(env.CORSAllowedOrigins),
@@ -54,7 +62,7 @@ func New(env configs.Env) *Server {
 		return c.String(http.StatusOK, "OK\n")
 	})
 
-	api.Use(auth.RequireClerk(env))
+	api.Use(auth.RequireClerk())
 
 	api.GET("/me", routes.Profile)
 
@@ -66,7 +74,7 @@ func New(env configs.Env) *Server {
 		WriteTimeout:      writeTimeout,
 		IdleTimeout:       idleTimeout,
 		MaxHeaderBytes:    maxHeaderBytes,
-	}}
+	}}, nil
 }
 
 // Serve listens until shutdown or an error. A normal shutdown returns nil.

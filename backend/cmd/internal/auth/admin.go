@@ -10,7 +10,9 @@ import (
 	"github.com/liel-almog/wedding/cmd/internal/models"
 )
 
-func RequireClerk(env configs.Env) echo.MiddlewareFunc {
+func RequireClerk() echo.MiddlewareFunc {
+	env := configs.GetEnv()
+
 	clerk.SetKey(env.ClerkSecretKey)
 
 	authorizedParty := clerkhttp.AuthorizedPartyMatches(env.CORSAllowedOrigins...)
