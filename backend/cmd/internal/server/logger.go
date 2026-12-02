@@ -30,6 +30,11 @@ func requestLogger() echo.MiddlewareFunc {
 				if panicErr, ok := errors.AsType[*middleware.PanicStackError](v.Error); ok {
 					attrs = append(attrs, slog.String("err", string(panicErr.Stack)))
 				}
+
+				attrs = append(attrs, slog.String("err", v.Error.Error()))
+
+				slog.LogAttrs(c.Request().Context(), slog.LevelError.Level(), "request failed", attrs...)
+
 				// apperrors.Log(c.Request().Context(), "request failed", v.Error, attrs...)
 				return nil
 			}

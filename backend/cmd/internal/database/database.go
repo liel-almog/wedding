@@ -29,6 +29,7 @@ func Init(ctx context.Context, dsn string) error {
 			initErr = apperrors.ErrDatabseUnavailable
 			return
 		}
+
 		if err := p.Ping(ready); err != nil {
 			p.Close()
 			initErr = apperrors.ErrDatabseUnavailable

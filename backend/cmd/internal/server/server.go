@@ -34,24 +34,20 @@ type Server struct {
 
 // New builds the router.
 func New() (*Server, error) {
-	err := configs.LoadEnv()
-	if err != nil {
-		return nil, err
-	}
-
 	env := configs.GetEnv()
 
 	app := echo.New()
-	app.JSONSerializer = V2JSONSerializer{}
 
+	app.IPExtractor = echo.ExtractIPFromRealIPHeader()
+	app.JSONSerializer = V2JSONSerializer{}
 	app.Logger = slog.Default()
 
 	app.Use(
 		requestLogger(),
-		rateLimit(),
 		translateErrors(),
 		middleware.RecoverWithConfig(middleware.RecoverConfig{DisableStackAll: true}),
 		cors(env.CORSAllowedOrigins),
+		rateLimit(),
 		middleware.ContextTimeout(requestTimeout),
 		middleware.BodyLimit(maxBodyBytes),
 	)

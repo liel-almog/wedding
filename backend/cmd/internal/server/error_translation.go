@@ -18,17 +18,17 @@ func translateErrors() echo.MiddlewareFunc {
 				return nil
 			}
 
+			// Panics always produce 500, even when the panic wraps an HTTP error.
+			// These must be checked before the status passthrough below.
+			if hasType[*middleware.PanicStackError](err) || hasType[*apperrors.PanicError](err) {
+				return echo.ErrInternalServerError.Wrap(err)
+			}
+
 			if status := echo.StatusCode(err); status >= 400 && status <= 599 {
 				return err
 			}
 
 			switch {
-			// Panics always produce 500, even when the panic wraps an HTTP error.
-			case hasType[*middleware.PanicStackError](err):
-				return echo.ErrInternalServerError
-			case hasType[*apperrors.PanicError](err):
-				return echo.ErrInternalServerError
-
 			case hasType[*echo.HTTPError](err):
 				return err
 

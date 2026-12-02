@@ -13,6 +13,11 @@ import (
 )
 
 func run(ctx context.Context) error {
+	err := configs.LoadEnv()
+	if err != nil {
+		return err
+	}
+
 	env := configs.GetEnv()
 
 	if err := database.Init(ctx, env.DatabaseURL); err != nil {
@@ -42,5 +47,6 @@ func main() {
 
 	if err := run(ctx); err != nil {
 		slog.Log(ctx, slog.LevelError, "backend stopped", "error", err)
+		os.Exit(1)
 	}
 }
