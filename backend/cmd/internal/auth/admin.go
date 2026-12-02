@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"net/http"
 
 	"github.com/clerk/clerk-sdk-go/v2"
 	clerkhttp "github.com/clerk/clerk-sdk-go/v2/http"
@@ -21,7 +22,16 @@ func RequireClerk() echo.MiddlewareFunc {
 		return &models.ClerkCustomClaims{}
 	})
 
-	return echo.WrapMiddleware(clerkhttp.RequireHeaderAuthorization(customClaims, authorizedParty))
+	onFail := clerkhttp.AuthorizationFailureHandler(http.HandlerFunc(
+		func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("Cache-Control", "no-store")
+			w.WriteHeader(http.StatusUnauthorized)
+			w.Write([]byte(`{"error":"unauthorized"}`))
+		},
+	))
+
+	return echo.WrapMiddleware(clerkhttp.RequireHeaderAuthorization(customClaims, authorizedParty, onFail))
 }
 
 // UserID returns the authenticated user ID from Clerk's session claims.

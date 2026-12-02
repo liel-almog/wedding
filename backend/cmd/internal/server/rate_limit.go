@@ -32,6 +32,8 @@ func rateLimit() echo.MiddlewareFunc {
 				RetryAfter: rateLimitExpiresIn.Seconds(),
 			}
 
+			c.Response().Header().Add("Retry-After", rateLimitExpiresIn.String())
+
 			return echo.HTTPError{
 				Code:    echo.ErrTooManyRequests.StatusCode(),
 				Message: err.Error(),
