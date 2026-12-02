@@ -2,10 +2,17 @@ package services
 
 import (
 	"context"
+
+	"github.com/liel-almog/wedding/cmd/internal/repositories"
 )
 
-type Admin struct{}
+type AdminService interface {
+}
 
-func (a Admin) Authorize(ctx context.Context, userID string) error {
+type adminServiceImpl struct {
+	adminRepository repositories.AdminRepository
+}
+
+func (a adminServiceImpl) Authorize(ctx context.Context, userID string) error {
 	return nil
 }
