@@ -10,24 +10,32 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-// Log reports a failure at the boundary that handles it. Arbitrary error strings
-// may contain SQL values, tokens, or credentials, so only approved structured
-// details and error types are logged.
+type ErrorLogger interface {
+	slog.LogValuer
+	error
+}
+
+// Log reports a failure at the boundary that handles it. Structured error
+// details take precedence over error text. Raw PostgreSQL errors expose only
+// their SQLSTATE because their messages can contain row values.
 func Log(ctx context.Context, message string, err error, attrs ...any) {
 	attrs = append(attrs, "error_type", fmt.Sprintf("%T", err))
-	if detail, ok := errors.AsType[interface {
-		error
-		slog.LogValuer
-	}](err); ok {
+	pgErr, isPostgresError := errors.AsType[*pgconn.PgError](err)
+	if detail, ok := errors.AsType[ErrorLogger](err); ok {
 		attrs = append(attrs, "error", detail.LogValue())
+	} else if !isPostgresError {
+		attrs = append(attrs, "error", err.Error())
 	}
-	if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok {
+
+	if isPostgresError {
 		attrs = append(attrs, "sqlstate", pgErr.Code)
 	}
+
 	cause := err
 	for errors.Unwrap(cause) != nil {
 		cause = errors.Unwrap(cause)
 	}
+
 	attrs = append(attrs, "cause_type", fmt.Sprintf("%T", cause))
 	slog.ErrorContext(ctx, message, attrs...)
 }

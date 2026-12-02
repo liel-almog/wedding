@@ -16,3 +16,26 @@ var (
 	ErrConflict            = toEchoError(http.StatusConflict)
 	ErrUnprocessableEntity = toEchoError(http.StatusUnprocessableEntity)
 )
+
+// Examples
+
+/**
+
+type dummyError struct{}
+
+func (*dummyError) Error() string {
+	return "dummy internal detail that must stay out of the response"
+}
+
+app.GET("/debug/custom-error", func(c *echo.Context) error {
+		return &dummyError{}
+	})
+
+app.GET("/debug/explicit-error", func(c *echo.Context) error {
+	return echo.NewHTTPError(
+		http.StatusUnprocessableEntity,
+		"dummy validation failed",
+	).Wrap(&dummyError{})
+})
+
+*/

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/liel-almog/wedding/cmd/internal/errors/apperrors"
 )
 
 var (
@@ -25,12 +26,12 @@ func Init(ctx context.Context, dsn string) error {
 
 		p, err := pgxpool.New(ready, dsn)
 		if err != nil {
-			initErr = Failure("configure database", err)
+			initErr = apperrors.ErrDatabseUnavailable
 			return
 		}
 		if err := p.Ping(ready); err != nil {
 			p.Close()
-			initErr = Failure("connect database", err)
+			initErr = apperrors.ErrDatabseUnavailable
 			return
 		}
 		poolMu.Lock()

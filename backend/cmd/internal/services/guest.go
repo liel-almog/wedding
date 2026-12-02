@@ -7,11 +7,14 @@ import (
 	"github.com/liel-almog/wedding/cmd/internal/repositories"
 )
 
-type GuestService struct {
-	Store repositories.GuestRepository
+type GuestService interface {
+	Get(ctx context.Context) (*models.Invitation, error)
 }
 
-func (g GuestService) Get(ctx context.Context, hash []byte) (*models.Invitation, error) {
+type guestService struct {
+	guestRepository repositories.GuestRepository
+}
 
+func (g guestService) Get(ctx context.Context) (*models.Invitation, error) {
 	return nil, nil
 }

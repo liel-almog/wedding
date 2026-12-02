@@ -32,7 +32,10 @@ func rateLimit() echo.MiddlewareFunc {
 				RetryAfter: rateLimitExpiresIn.Seconds(),
 			}
 
-			return echo.ErrTooManyRequests.Wrap(err)
+			return echo.HTTPError{
+				Code:    echo.ErrTooManyRequests.StatusCode(),
+				Message: err.Error(),
+			}.Wrap(err)
 		},
 	}
 

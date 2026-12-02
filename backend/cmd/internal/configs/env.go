@@ -97,6 +97,7 @@ func initEnv() (Env, error) {
 	if len(reader.missing) > 0 {
 		return Env{}, &apperrors.MissingEnvError{Env: reader.missing}
 	}
+
 	if !strings.HasPrefix(env.ClerkSecretKey, "sk_test_") {
 		return Env{}, fmt.Errorf("%w: set CLERK_SECRET_KEY to a development secret key", apperrors.ErrInvalidEnv)
 	}

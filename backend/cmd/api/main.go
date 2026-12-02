@@ -10,7 +10,6 @@ import (
 
 	"github.com/liel-almog/wedding/cmd/internal/configs"
 	"github.com/liel-almog/wedding/cmd/internal/database"
-	"github.com/liel-almog/wedding/cmd/internal/errors/apperrors"
 	"github.com/liel-almog/wedding/cmd/internal/server"
 )
 
@@ -42,7 +41,7 @@ func main() {
 	err := run(ctx)
 	stop()
 	if err != nil {
-		apperrors.Log(context.Background(), "backend stopped", err)
+		// apperrors.Log(context.Background(), "backend stopped", err)
 		os.Exit(1)
 	}
 }

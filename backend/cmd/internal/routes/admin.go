@@ -5,7 +5,7 @@ import (
 	"github.com/liel-almog/wedding/cmd/internal/controllers"
 )
 
-func RegisterAdmin(api *echo.Group, requireAdmin echo.MiddlewareFunc) {
+func RegisterAdmin(api *echo.Group) {
 	admin := api.Group("/admin")
-	admin.GET("", controllers.AdminIdentity, requireAdmin)
+	admin.GET("", controllers.AdminIdentity)
 }
