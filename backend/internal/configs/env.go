@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/joho/godotenv"
-	"github.com/liel-almog/wedding/cmd/internal/errors/apperrors"
+	"github.com/liel-almog/wedding/internal/errors/apperrors"
 )
 
 type Env struct {

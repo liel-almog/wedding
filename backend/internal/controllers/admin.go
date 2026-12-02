@@ -4,9 +4,9 @@ import (
 	"net/http"
 
 	"github.com/labstack/echo/v5"
-	"github.com/liel-almog/wedding/cmd/internal/auth"
-	"github.com/liel-almog/wedding/cmd/internal/models"
-	"github.com/liel-almog/wedding/cmd/internal/services"
+	"github.com/liel-almog/wedding/internal/auth"
+	"github.com/liel-almog/wedding/internal/models"
+	"github.com/liel-almog/wedding/internal/services"
 )
 
 type AdminController interface {

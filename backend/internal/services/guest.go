@@ -3,8 +3,8 @@ package services
 import (
 	"context"
 
-	"github.com/liel-almog/wedding/cmd/internal/models"
-	"github.com/liel-almog/wedding/cmd/internal/repositories"
+	"github.com/liel-almog/wedding/internal/models"
+	"github.com/liel-almog/wedding/internal/repositories"
 )
 
 type GuestService interface {

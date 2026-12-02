@@ -2,7 +2,7 @@ package repositories
 
 import (
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/liel-almog/wedding/cmd/internal/database"
+	"github.com/liel-almog/wedding/internal/database"
 )
 
 type GuestRepository interface {

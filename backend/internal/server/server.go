@@ -10,10 +10,10 @@ import (
 
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
-	"github.com/liel-almog/wedding/cmd/internal/auth"
-	"github.com/liel-almog/wedding/cmd/internal/configs"
-	"github.com/liel-almog/wedding/cmd/internal/errors/apperrors"
-	"github.com/liel-almog/wedding/cmd/internal/routes"
+	"github.com/liel-almog/wedding/internal/auth"
+	"github.com/liel-almog/wedding/internal/configs"
+	"github.com/liel-almog/wedding/internal/errors/apperrors"
+	"github.com/liel-almog/wedding/internal/routes"
 )
 
 const (

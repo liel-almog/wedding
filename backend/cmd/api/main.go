@@ -7,9 +7,9 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/liel-almog/wedding/cmd/internal/configs"
-	"github.com/liel-almog/wedding/cmd/internal/database"
-	"github.com/liel-almog/wedding/cmd/internal/server"
+	"github.com/liel-almog/wedding/internal/configs"
+	"github.com/liel-almog/wedding/internal/database"
+	"github.com/liel-almog/wedding/internal/server"
 )
 
 func run(ctx context.Context) error {

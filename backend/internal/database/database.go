@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/liel-almog/wedding/cmd/internal/errors/apperrors"
+	"github.com/liel-almog/wedding/internal/errors/apperrors"
 )
 
 var (

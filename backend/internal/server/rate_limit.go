@@ -5,7 +5,7 @@ import (
 
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
-	"github.com/liel-almog/wedding/cmd/internal/errors/apperrors"
+	"github.com/liel-almog/wedding/internal/errors/apperrors"
 )
 
 const (

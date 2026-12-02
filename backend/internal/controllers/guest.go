@@ -2,7 +2,7 @@ package controllers
 
 import (
 	"github.com/labstack/echo/v5"
-	"github.com/liel-almog/wedding/cmd/internal/services"
+	"github.com/liel-almog/wedding/internal/services"
 )
 
 type GuestController interface {

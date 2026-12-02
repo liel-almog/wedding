@@ -4,7 +4,7 @@ import (
 	"net/http"
 
 	"github.com/labstack/echo/v5"
-	"github.com/liel-almog/wedding/cmd/internal/auth"
+	"github.com/liel-almog/wedding/internal/auth"
 )
 
 func Profile(c *echo.Context) error {

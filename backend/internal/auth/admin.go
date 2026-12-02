@@ -7,8 +7,8 @@ import (
 	"github.com/clerk/clerk-sdk-go/v2"
 	clerkhttp "github.com/clerk/clerk-sdk-go/v2/http"
 	"github.com/labstack/echo/v5"
-	"github.com/liel-almog/wedding/cmd/internal/configs"
-	"github.com/liel-almog/wedding/cmd/internal/models"
+	"github.com/liel-almog/wedding/internal/configs"
+	"github.com/liel-almog/wedding/internal/models"
 )
 
 func RequireClerk() echo.MiddlewareFunc {
