@@ -2,11 +2,11 @@ package database
 
 import (
 	"context"
-	"errors"
 	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/liel-almog/wedding/cmd/internal/errors/apperrors"
 )
 
 var (
@@ -26,12 +26,13 @@ func Init(ctx context.Context, dsn string) error {
 
 		p, err := pgxpool.New(ready, dsn)
 		if err != nil {
-			initErr = errors.New("invalid DATABASE_URL")
+			initErr = apperrors.ErrDatabseUnavailable
 			return
 		}
+
 		if err := p.Ping(ready); err != nil {
 			p.Close()
-			initErr = errors.New("cannot connect to configured PostgreSQL database")
+			initErr = apperrors.ErrDatabseUnavailable
 			return
 		}
 		poolMu.Lock()

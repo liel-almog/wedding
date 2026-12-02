@@ -22,7 +22,7 @@ psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f migrations/002_rsvp_integrity.sql
 
 Migration 002 validates existing RSVPs. If a companion is ineligible or has a blank name, the entire migration rolls back. Review the affected invitation with the couple before correcting it and rerunning the migration. PostgreSQL advances revisions for invitation updates and RSVP inserts, updates, and deletes. A companion must be removed or corrected before disabling that invitation’s plus-one allowance.
 
-Run `go run ./cmd/api` from `backend/`. The default address is `127.0.0.1:8080`. `FRONTEND_ORIGIN` controls CORS and the permitted origin of admin session tokens. Clerk sessions are verified on each admin request; no database admin allowlist is required.
+Run `go run ./cmd/api` from `backend/`. The default address is `127.0.0.1:8080`. `CORS_ALLOWED_ORIGINS` controls CORS and the permitted origin of admin session tokens. Clerk sessions are verified on each admin request; no database admin allowlist is required.
 
 ## RSVP API
 
@@ -72,6 +72,5 @@ Fill in `VITE_CLERK_PUBLISHABLE_KEY` in `frontend/.env.local`, run `npm run dev 
 `GET /api/admin` returns `200` and `{"user_id":"user_…"}` for any signed-in user, and `401` for missing or invalid session tokens. Use **Sign out** in the navigation to end the session.
 
 Run `npm run build` in `frontend/` and `go test ./...` in `backend/` to verify the projects locally.
-
 
 The PR check **Backend RSVP and Clerk checks** applies the migrations to an ephemeral PostgreSQL database and checks concurrent edits, database constraints, and rollback after a failed write. It also dumps and restores a synthetic RSVP into a second database and verifies the saved revision and companion. For a deployed database, keep independent backups and rehearse restoration against the deployment’s recovery objectives. For the same coverage locally, set `TEST_DATABASE_URL` to a migrated disposable loopback database and run `go test -count=1 ./...` from `backend/`. Add this check to the target branch’s required status checks in GitHub to enforce it before merge.

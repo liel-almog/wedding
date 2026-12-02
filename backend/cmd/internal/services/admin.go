@@ -2,24 +2,17 @@ package services
 
 import (
 	"context"
-	"errors"
+
+	"github.com/liel-almog/wedding/cmd/internal/repositories"
 )
 
-var ErrAdminRequired = errors.New("admin access required")
-
-type AdminRepository interface {
-	Contains(context.Context, string) (bool, error)
+type AdminService interface {
 }
 
-type Admin struct{ Store AdminRepository }
+type adminServiceImpl struct {
+	adminRepository repositories.AdminRepository
+}
 
-func (a Admin) Authorize(ctx context.Context, userID string) error {
-	allowed, err := a.Store.Contains(ctx, userID)
-	if err != nil {
-		return err
-	}
-	if !allowed {
-		return ErrAdminRequired
-	}
+func (a adminServiceImpl) Authorize(ctx context.Context, userID string) error {
 	return nil
 }
