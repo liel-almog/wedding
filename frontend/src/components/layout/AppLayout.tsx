@@ -2,6 +2,7 @@ import styles from './AppLayout.module.css'
 import { Link, Outlet } from '@tanstack/react-router'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
+import { Logo } from './Logo'
 
 const navLink =
   'inline-flex min-h-11 items-center rounded-control px-2 text-ink-muted hover:bg-surface-muted hover:text-ink aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary-deep sm:px-3'
@@ -23,10 +24,7 @@ export function AppLayout() {
             aria-label="Wedding Register home"
             className="inline-flex min-h-11 items-center gap-1.5 text-caption font-semibold whitespace-nowrap text-ink sm:gap-2 sm:text-button sm:font-semibold"
           >
-            <span
-              aria-hidden="true"
-              className="h-6 w-8 shrink-0 bg-primary mask-[url(/logo.svg)] mask-contain mask-center mask-no-repeat"
-            />
+            <Logo />
             Wedding Register
           </Link>
           <nav
