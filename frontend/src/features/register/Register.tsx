@@ -1,4 +1,5 @@
 import styles from '#/components/styles/admin.module.css'
+import { SignOutButton } from '@clerk/react'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Button } from '#/components/ui/button'
@@ -136,13 +137,18 @@ function AccountProfile({ sessionId, getToken }: RegisterSession) {
     <div className={styles.panel}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2>Account profile</h2>
-        <Button
-          variant="outline"
-          disabled={profile.isFetching}
-          onClick={() => profile.refetch()}
-        >
-          {profile.isFetching ? 'Checking…' : 'Check profile'}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            disabled={profile.isFetching}
+            onClick={() => profile.refetch()}
+          >
+            {profile.isFetching ? 'Checking…' : 'Check profile'}
+          </Button>
+          <SignOutButton>
+            <Button variant="ghost">Sign out</Button>
+          </SignOutButton>
+        </div>
       </div>
       {profile.error && (
         <p className="mt-3 text-sm" role="alert">

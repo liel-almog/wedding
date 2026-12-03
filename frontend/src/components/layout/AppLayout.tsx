@@ -1,15 +1,11 @@
 import styles from './AppLayout.module.css'
-import { useSignedIn } from '#/context/auth'
 import { Link, Outlet } from '@tanstack/react-router'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
-import { SignOutButton } from '@clerk/react'
-import { Button } from '#/components/ui/button'
 
 const navLink =
-  'inline-flex min-h-11 items-center rounded-md px-2.5 text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:text-primary aria-[current=page]:underline underline-offset-4'
+  'inline-flex min-h-11 items-center rounded-md px-1.5 text-muted-foreground sm:px-2.5 hover:bg-muted hover:text-foreground aria-[current=page]:text-primary aria-[current=page]:underline underline-offset-4'
 export function AppLayout() {
-  const isSignedIn = useSignedIn()
   return (
     <div className={styles.shell}>
       <a
@@ -25,38 +21,24 @@ export function AppLayout() {
           <Link
             to="/"
             aria-label="Wedding Register home"
-            className="inline-flex min-h-11 items-center gap-2 font-serif text-lg tracking-tight sm:text-xl"
+            className="inline-flex min-h-11 items-center gap-1.5 font-serif text-base/none tracking-tight whitespace-nowrap text-primary min-[375px]:text-lg/none sm:gap-2 sm:text-2xl/none"
           >
-            <img src="/logo.svg" alt="" className="h-10 w-auto" />
+            <span
+              aria-hidden="true"
+              className="h-8 w-10 shrink-0 bg-success mask-[url(/logo.svg)] mask-contain mask-center mask-no-repeat sm:h-10 sm:w-[3.33rem]"
+            />
             Wedding Register
           </Link>
           <nav
             aria-label="Main navigation"
-            className="flex items-center gap-1 text-sm font-medium sm:gap-2"
+            className="flex shrink-0 items-center gap-1 text-sm font-medium sm:gap-2"
           >
-            <Link
-              to="/"
-              activeOptions={{ exact: true }}
-              className={`${navLink} max-sm:hidden`}
-            >
+            <Link to="/" activeOptions={{ exact: true }} className={navLink}>
               Home
             </Link>
-            {isSignedIn ? (
-              <>
-                <Link to="/admin" className={navLink}>
-                  Register
-                </Link>
-                <SignOutButton>
-                  <Button variant="ghost" className="px-2.5">
-                    Sign out
-                  </Button>
-                </SignOutButton>
-              </>
-            ) : (
-              <Link to="/login" className={navLink}>
-                Sign in
-              </Link>
-            )}
+            <Link to="/admin" className={navLink}>
+              Admin
+            </Link>
           </nav>
         </div>
       </header>
@@ -71,12 +53,14 @@ export function AppLayout() {
         </div>
       </main>
       <footer
-        className={`${styles.edge} border-t border-border bg-card text-muted-foreground`}
+        className={`${styles.edge} border-t border-border bg-muted/60 text-muted-foreground`}
       >
         <div
           className={`${styles.container} flex min-h-9 items-center justify-between gap-3 py-1.5 text-xs sm:min-h-10`}
         >
-          <span className="font-serif italic">Wedding Register</span>
+          <span className="font-serif text-sm/none italic">
+            Wedding Register
+          </span>
           <span>Wedding administration</span>
         </div>
       </footer>

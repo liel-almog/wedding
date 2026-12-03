@@ -20,10 +20,10 @@ export function HomePage() {
     <>
       <div className="grid items-center gap-6 py-7 sm:gap-8 md:grid-cols-2 md:gap-12 md:py-12">
         <div>
-          <p className="mb-3 text-xs font-medium tracking-widest text-muted-foreground uppercase">
+          <p className="mb-3 text-xs font-semibold tracking-[0.18em] text-primary uppercase">
             Wedding administration
           </p>
-          <h1 className="mb-4">
+          <h1 className="mb-4 text-display">
             The wedding
             <br />
             <em>register.</em>
@@ -31,7 +31,7 @@ export function HomePage() {
           {isSignedIn ? (
             <Account />
           ) : (
-            <p className="max-w-sm">
+            <p className="max-w-sm text-pretty sm:text-lg/relaxed">
               Manage wedding invitations, guest details, and RSVPs in one place.
             </p>
           )}
@@ -50,7 +50,9 @@ export function HomePage() {
           </div>
           <div className={styles.invite}>
             <div className={styles.rule}>❦</div>
-            <span>The Wedding</span>
+            <span className="font-sans text-[clamp(0.5rem,1vw,0.6875rem)] font-semibold tracking-[0.18em] uppercase">
+              The Wedding
+            </span>
             <i>Invitation</i>
             <div className={styles.rule}>✧</div>
           </div>
@@ -60,7 +62,7 @@ export function HomePage() {
         <article className="flex items-start gap-3 py-4 sm:py-5 sm:even:pl-6">
           <UsersRound
             aria-hidden="true"
-            className="mt-1 size-5 shrink-0 text-primary"
+            className="mt-1 size-5 shrink-0 text-success"
           />
           <div>
             <h2>Guest list</h2>

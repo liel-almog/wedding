@@ -4,10 +4,13 @@
 
 The server is already running at `http://localhost:3000`. Do not start or restart it.
 
+DO NOT change the __root.tsx or main.tsx unless you are making a major refactoring.
+
 ## Styling
 
 - Create as few CSS classes as possible. Use Tailwind as much as you can.
 - For each component you style, use classes from that component's `.module.css` file. Do not use CSS files belonging to another component.
+- Define color values in named CSS custom properties. Reuse the existing variable or a utility backed by it wherever the color is needed. Keep each literal color value in one place.
 
 <!-- intent-skills:start -->
 

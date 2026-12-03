@@ -3,42 +3,60 @@
   isolation: isolate;
   aspect-ratio: 1.65;
   border-radius: var(--radius-lg);
-  border: 1px solid #c7b8a7;
+  border: 1px solid var(--color-border);
   overflow: hidden;
   background:
-    repeating-linear-gradient(115deg, #ffffff08 0px 1px, transparent 1px 4px),
-    linear-gradient(135deg, #d5c5b7, #e8dfd0 55%, #c2ac96);
+    repeating-linear-gradient(
+      115deg,
+      color-mix(in srgb, var(--color-card) 20%, transparent) 0 1px,
+      transparent 1px 4px
+    ),
+    linear-gradient(
+      135deg,
+      var(--color-petal),
+      var(--color-muted) 48%,
+      var(--color-apricot)
+    );
 }
 .envelope,
 .invite {
   position: absolute;
-  box-shadow: 2px 8px 14px #4f392830;
+  box-shadow: 2px 8px 14px
+    color-mix(in srgb, var(--color-foreground) 23%, transparent);
 }
 .envelope {
   width: 68%;
   height: 49%;
-  background: linear-gradient(30deg, #cebba3, #eee5d4);
+  background: linear-gradient(30deg, var(--color-sage), var(--color-secondary));
   bottom: 11%;
   left: 6%;
   transform: rotate(-13deg);
-  border: 1px solid #c1ad94;
+  border: 1px solid var(--color-sage);
 }
 .flap {
   height: 85%;
-  background: linear-gradient(165deg, #f1e7d7, #d8c5ae);
+  background: linear-gradient(
+    165deg,
+    var(--color-secondary),
+    var(--color-sage)
+  );
   clip-path: polygon(0 0, 100% 0, 50% 80%);
 }
 .seal {
-  color: #e6bfb0;
-  border: 4px double #9b6656;
-  background: radial-gradient(at 35% 25%, #a57762, #724536);
+  border: 4px double var(--color-primary);
+  background: radial-gradient(
+    at 34% 24%,
+    var(--color-rose),
+    var(--color-primary-hover)
+  );
   position: absolute;
   left: 39%;
   top: 44%;
   width: 18%;
   aspect-ratio: 1;
   border-radius: 48% 53% 46% 50%;
-  box-shadow: 0 3px 4px #624d3f66;
+  box-shadow: 0 3px 4px
+    color-mix(in srgb, var(--color-foreground) 36%, transparent);
 }
 .invite {
   right: 10%;
@@ -46,33 +64,37 @@
   width: 47%;
   height: 63%;
   transform: rotate(11deg);
-  background: #fcf6e8;
-  outline: 3px double #ae9671;
-  outline-offset: -12px;
+  background: var(--color-card);
+  outline: 3px double var(--color-gold);
+  outline-offset: clamp(-12px, -2vw, -7px);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  color: #705849;
-  font:
-    clamp(0.95rem, 2.25vw, 2rem) Georgia,
-    serif;
+  color: var(--color-primary);
+  font-family: var(--font-serif);
+  font-size: clamp(0.95rem, 1.8vw, 1.5rem);
+  line-height: 1;
+  text-align: center;
 }
 .invite i {
-  font-size: 1.18em;
+  font-size: 1.55em;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  margin-top: 0.11em;
 }
 .rule {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  color: #95744b;
-  font-size: 1.1em;
-  margin: 6% 0;
+  color: var(--color-gold);
+  font-size: 0.95em;
+  margin: 5% 0;
 }
 .rule:before,
 .rule:after {
   content: '';
   width: 1.4rem;
   height: 1px;
-  background: #b59e7b;
+  background: currentColor;
 }

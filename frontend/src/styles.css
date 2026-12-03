@@ -1,23 +1,41 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/geist';
 
-@theme {
+@theme static {
   --font-sans: 'Geist Variable', sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
-  --color-primary: #69463d;
-  --color-primary-foreground: #fffaf5;
-  --color-background: #faf8f3;
-  --color-foreground: #36312c;
+  --font-serif:
+    Baskerville, BaskervilleF, 'Iowan Old Style', 'Palatino Linotype', Palatino,
+    Georgia, serif;
+
+  --text-display: clamp(3.25rem, 7vw, 6rem);
+  --text-display--line-height: 0.94;
+  --text-display--letter-spacing: -0.045em;
+  --text-section: clamp(1.5rem, 2.5vw, 2rem);
+  --text-section--line-height: 1.12;
+  --text-section--letter-spacing: -0.025em;
+
+  --color-background: #fff1e8;
+  --color-foreground: #362630;
   --color-card: #fffdf8;
-  --color-muted: #f0ece4;
-  --color-muted-foreground: #665e54;
-  --color-secondary: #eae2d6;
-  --color-secondary-foreground: #433b32;
-  --color-border: #dcd6ca;
-  --color-input: #b7ab9c;
-  --color-ring: #825d3a;
-  --color-destructive: #953e36;
-  --color-success: #405939;
+  --color-muted: #fae4e9;
+  --color-muted-foreground: #6a4958;
+  --color-border: #dfbbc4;
+  --color-input: #a76d80;
+
+  --color-primary: #8c3153;
+  --color-primary-hover: #70213f;
+  --color-primary-foreground: var(--color-card);
+  --color-secondary: #e0ebd6;
+  --color-secondary-foreground: #30452d;
+  --color-ring: var(--color-primary);
+  --color-destructive: #a42538;
+  --color-success: #346044;
+
+  --color-petal: #f2bfd1;
+  --color-apricot: #f8c9ae;
+  --color-sage: #a8be9c;
+  --color-rose: #bf5274;
+  --color-gold: #8b5a29;
 }
 @layer base {
   body {
@@ -30,20 +48,18 @@
   h1,
   h2,
   legend {
-    @apply font-serif font-normal;
+    @apply font-serif font-normal text-balance;
   }
   h1 {
-    font-size: clamp(2.4rem, 4.6vw, 4.25rem);
-    line-height: 1.05;
-    letter-spacing: -0.045em;
+    font-size: clamp(2.65rem, 4.8vw, 4.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
   }
   h1 em {
     @apply font-normal text-primary;
   }
   h2 {
-    font-size: clamp(1.375rem, 2vw, 1.75rem);
-    line-height: 1.2;
-    letter-spacing: -0.025em;
+    @apply text-section;
   }
   p {
     @apply text-muted-foreground leading-relaxed;
