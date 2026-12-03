@@ -2,6 +2,7 @@ import { QueryClient } from '@tanstack/react-query'
 import { createRouter } from '@tanstack/react-router'
 import { routeTree } from './routeTree.gen'
 import { GlobalContext } from './context/GlobalContext'
+import { NotFoundPage } from './pages/NotFoundPage'
 
 export function getRouter() {
   const queryClient = new QueryClient({
@@ -18,6 +19,7 @@ export function getRouter() {
     scrollToTopSelectors: ['#main'],
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
+    defaultNotFoundComponent: NotFoundPage,
   })
 }
 

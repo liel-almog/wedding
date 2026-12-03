@@ -1,7 +1,7 @@
-import { ClerkProvider, useAuth } from '@clerk/react'
-import type { PropsWithChildren } from 'react'
-import { AuthContext } from './auth'
 import type { ClerkProviderProps } from '@clerk/react'
+import { ClerkProvider } from '@clerk/react'
+import type { PropsWithChildren } from 'react'
+import { AuthUnavailablePage } from '#/pages/AuthUnavailablePage'
 
 const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
 
@@ -26,23 +26,9 @@ const appearance: ClerkProviderProps['appearance'] = {
   },
 }
 
-function ResolvedAuthProvider({ children }: PropsWithChildren) {
-  const { isSignedIn, isLoaded, sessionId } = useAuth()
-
-  // Resolve the initial session before mounting any route content.
-  if (!isLoaded) return null
-
-  // Reset local UI state when the active session changes.
-  return (
-    <AuthContext key={sessionId ?? 'public'} value={!!isSignedIn}>
-      {children}
-    </AuthContext>
-  )
-}
-
 export function AuthProvider({ children }: PropsWithChildren) {
   if (!publishableKey) {
-    return <AuthContext value={false}>{children}</AuthContext>
+    return <AuthUnavailablePage />
   }
 
   return (
@@ -52,7 +38,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       afterSignOutUrl="/"
       appearance={appearance}
     >
-      <ResolvedAuthProvider>{children}</ResolvedAuthProvider>
+      {children}
     </ClerkProvider>
   )
 }

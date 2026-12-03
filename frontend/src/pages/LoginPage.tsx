@@ -1,6 +1,7 @@
 import styles from './LoginPage.module.css'
-import { ClerkFailed, SignIn, useAuth } from '@clerk/react'
+import { ClerkLoaded, ClerkLoading, SignIn, useAuth } from '@clerk/react'
 import { Navigate, getRouteApi } from '@tanstack/react-router'
+import { ClerkStatusNotice } from '#/components/auth/ClerkStatusNotice'
 
 const loginRoute = getRouteApi('/login')
 
@@ -33,45 +34,25 @@ export function LoginPage() {
 
   return (
     <section className={styles.login} aria-labelledby="login-title">
+      <ClerkStatusNotice />
       <h1 id="login-title" className="sr-only">
         Sign in to the wedding register
       </h1>
       <div className="min-h-80 min-w-0">
-        {import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ? (
-          <>
-            <ClerkFailed>
-              <p
-                className="rounded-panel border border-divider bg-canvas p-6 shadow-panel"
-                role="alert"
-              >
-                Sign-in is unavailable. Check your connection and reload this
-                page.
-              </p>
-            </ClerkFailed>
-            <SignIn
-              appearance={appearance}
-              routing="hash"
-              withSignUp={false}
-              forceRedirectUrl={returnTo}
-              fallback={
-                <p
-                  className="rounded-panel border border-divider bg-canvas p-6 shadow-panel"
-                  role="status"
-                >
-                  Loading secure sign-in…
-                </p>
-              }
-            />
-          </>
-        ) : (
-          <p
-            className="rounded-panel border border-divider bg-canvas p-6 shadow-panel"
-            role="alert"
-          >
-            Sign-in is unavailable until the wedding administrator connects
-            Clerk.
-          </p>
-        )}
+        <ClerkLoading>
+          <div
+            aria-hidden="true"
+            className="h-80 rounded-panel bg-surface-muted motion-safe:animate-pulse"
+          />
+        </ClerkLoading>
+        <ClerkLoaded>
+          <SignIn
+            appearance={appearance}
+            routing="hash"
+            withSignUp={false}
+            forceRedirectUrl={returnTo}
+          />
+        </ClerkLoaded>
       </div>
     </section>
   )
