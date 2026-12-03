@@ -1,68 +1,38 @@
+@layer theme, base, clerk, components, utilities;
 @import 'tailwindcss';
+@import './design-tokens.css';
 @import '@fontsource-variable/geist';
 
-@theme static {
-  --font-sans: 'Geist Variable', sans-serif;
-  --font-serif:
-    Baskerville, BaskervilleF, 'Iowan Old Style', 'Palatino Linotype', Palatino,
-    Georgia, serif;
-
-  --text-display: clamp(3.25rem, 7vw, 6rem);
-  --text-display--line-height: 0.94;
-  --text-display--letter-spacing: -0.045em;
-  --text-section: clamp(1.5rem, 2.5vw, 2rem);
-  --text-section--line-height: 1.12;
-  --text-section--letter-spacing: -0.025em;
-
-  --color-background: #fff1e8;
-  --color-foreground: #362630;
-  --color-card: #fffdf8;
-  --color-muted: #fae4e9;
-  --color-muted-foreground: #6a4958;
-  --color-border: #dfbbc4;
-  --color-input: #a76d80;
-
-  --color-primary: #8c3153;
-  --color-primary-hover: #70213f;
-  --color-primary-foreground: var(--color-card);
-  --color-secondary: #e0ebd6;
-  --color-secondary-foreground: #30452d;
-  --color-ring: var(--color-primary);
-  --color-destructive: #a42538;
-  --color-success: #346044;
-
-  --color-petal: #f2bfd1;
-  --color-apricot: #f8c9ae;
-  --color-sage: #a8be9c;
-  --color-rose: #bf5274;
-  --color-gold: #8b5a29;
-}
 @layer base {
-  body {
-    @apply bg-background font-sans text-foreground antialiased;
+  :root {
+    color-scheme: light;
   }
+
+  body {
+    @apply bg-canvas font-sans text-body text-ink antialiased;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-ring);
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
+
   h1,
   h2,
   legend {
-    @apply font-serif font-normal text-balance;
+    @apply text-balance;
   }
+
   h1 {
-    font-size: clamp(2.65rem, 4.8vw, 4.25rem);
-    line-height: 1.02;
-    letter-spacing: -0.035em;
+    @apply font-display text-section-heading;
   }
-  h1 em {
-    @apply font-normal text-primary;
-  }
+
   h2 {
-    @apply text-section;
+    @apply font-display text-sub-heading;
   }
+
   p {
-    @apply text-muted-foreground leading-relaxed;
+    @apply text-ink-muted;
     overflow-wrap: anywhere;
   }
 }

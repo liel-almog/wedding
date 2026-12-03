@@ -1,39 +1,27 @@
 import { ClerkProvider, useAuth } from '@clerk/react'
 import type { PropsWithChildren } from 'react'
 import { AuthContext } from './auth'
+import type { ClerkProviderProps } from '@clerk/react'
 
 const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
 
-const appearance = {
-  elements: {
-    logoBox: 'hidden',
-    rootBox: 'w-full',
-    cardBox: 'w-full max-w-full',
-    headerTitle: {
-      fontFamily: 'var(--font-serif)',
-      fontSize: 'var(--text-section)',
-      fontWeight: 400,
-      lineHeight: 'var(--text-section--line-height)',
-      letterSpacing: 'var(--text-section--letter-spacing)',
-    },
-  },
+const appearance: ClerkProviderProps['appearance'] = {
+  cssLayerName: 'clerk',
   variables: {
     colorPrimary: 'var(--color-primary)',
-    colorPrimaryForeground: 'var(--color-primary-foreground)',
-    colorForeground: 'var(--color-foreground)',
-    colorMuted: 'var(--color-muted)',
-    colorMutedForeground: 'var(--color-muted-foreground)',
-    colorBackground: 'var(--color-card)',
-    colorNeutral: 'var(--color-foreground)',
-    colorBorder: 'var(--color-input)',
-    colorShadow: 'var(--color-foreground)',
-    colorInput: 'var(--color-card)',
-    colorInputForeground: 'var(--color-foreground)',
-    colorRing: 'var(--color-ring)',
-    colorDanger: 'var(--color-destructive)',
+    colorPrimaryForeground: 'var(--color-canvas)',
+    colorForeground: 'var(--color-ink)',
+    colorMuted: 'var(--color-surface-muted)',
+    colorMutedForeground: 'var(--color-ink-muted)',
+    colorBackground: 'var(--color-canvas)',
+    colorNeutral: 'var(--color-ink)',
+    colorBorder: 'var(--color-divider)',
+    colorInput: 'var(--color-canvas)',
+    colorInputForeground: 'var(--color-ink)',
+    colorRing: 'var(--color-primary)',
+    colorDanger: 'var(--color-danger)',
     colorSuccess: 'var(--color-success)',
-    colorWarning: 'var(--color-gold)',
-    borderRadius: '0.45rem',
+    borderRadius: 'var(--radius-control)',
     fontFamily: 'var(--font-sans)',
   },
 }

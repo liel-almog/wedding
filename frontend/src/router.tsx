@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query'
 import { createRouter } from '@tanstack/react-router'
 import { routeTree } from './routeTree.gen'
-import { GlobalProvider } from './context/GlobalProvider'
+import { GlobalContext } from './context/GlobalContext'
 
 export function getRouter() {
   const queryClient = new QueryClient({
@@ -12,7 +12,7 @@ export function getRouter() {
     routeTree,
     context: { queryClient },
     Wrap: ({ children }) => (
-      <GlobalProvider queryClient={queryClient}>{children}</GlobalProvider>
+      <GlobalContext queryClient={queryClient}>{children}</GlobalContext>
     ),
     scrollRestoration: true,
     scrollToTopSelectors: ['#main'],

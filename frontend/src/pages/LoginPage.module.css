@@ -1,12 +1,5 @@
 .login {
   max-width: 28rem;
   margin-inline: auto;
-  padding-block: clamp(1.25rem, 4vh, 3rem);
-}
-.form {
-  min-width: 0;
-  min-height: 22rem;
-}
-.form > * {
-  max-width: 100%;
+  padding-block: clamp(2rem, 7vh, var(--spacing-layout-section));
 }

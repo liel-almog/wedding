@@ -1,3 +1,4 @@
+import styles from './ReplyEditor.module.css'
 import { useState } from 'react'
 import { Button } from '#/components/ui/button'
 import type { Answer, Guest } from './queries'
@@ -25,14 +26,14 @@ export function ReplyEditor({
 
   return (
     <form
-      className="w-full rounded-lg bg-muted p-4"
+      className={`${styles.form} w-full rounded-panel border border-divider bg-surface-muted p-4`}
       onSubmit={(e) => {
         e.preventDefault()
         if (!isPending) onSave(draft)
       }}
     >
       <fieldset className="grid min-w-0 gap-3" disabled={isPending}>
-        <legend className="mb-3 text-xl">
+        <legend className="mb-3 max-w-full text-feature-title wrap-anywhere">
           Edit reply for {guest.recipientName}
         </legend>
         <label>

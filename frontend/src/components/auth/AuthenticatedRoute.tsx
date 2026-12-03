@@ -1,8 +1,8 @@
+import { useAuth } from '@clerk/react'
 import { Navigate, Outlet, useLocation } from '@tanstack/react-router'
-import { useSignedIn } from '#/context/auth'
 
 export function AuthenticatedRoute() {
-  const isSignedIn = useSignedIn()
+  const { isSignedIn } = useAuth()
   const returnTo = useLocation({ select: (location) => location.href })
 
   if (!isSignedIn) {
