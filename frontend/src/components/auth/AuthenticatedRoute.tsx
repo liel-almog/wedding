@@ -1,5 +1,5 @@
-import { ClerkLoaded, ClerkLoading, useAuth } from '@clerk/react'
-import { Navigate, Outlet, useLocation } from '@tanstack/react-router'
+import { ClerkLoaded, ClerkLoading, RedirectToSignIn, Show } from '@clerk/react'
+import { Outlet } from '@tanstack/react-router'
 import { ClerkStatusNotice } from './ClerkStatusNotice'
 
 export function AuthenticatedRoute() {
@@ -21,12 +21,14 @@ export function AuthenticatedRoute() {
 
 // Mounted only after Clerk loads, so a pending session isn't read as signed out.
 function SessionGuard() {
-  const { isSignedIn } = useAuth()
-  const returnTo = useLocation({ select: (location) => location.href })
-
-  if (!isSignedIn) {
-    return <Navigate to="/login" search={{ returnTo }} replace />
-  }
-
-  return <Outlet />
+  return (
+    <>
+      <Show when={'signed-out'}>
+        <RedirectToSignIn />
+      </Show>
+      <Show when={'signed-in'}>
+        <Outlet />
+      </Show>
+    </>
+  )
 }
