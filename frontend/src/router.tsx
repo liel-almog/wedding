@@ -1,16 +1,26 @@
+import { QueryClient } from '@tanstack/react-query'
 import { createRouter } from '@tanstack/react-router'
 import { routeTree } from './routeTree.gen'
+import { GlobalProvider } from './context/GlobalProvider'
 
-export function getRouter(context: { isSignedIn: boolean; ready: boolean }) {
+export function getRouter() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { staleTime: 30_000, retry: false } },
+  })
+
   return createRouter({
     routeTree,
-    context,
+    context: { queryClient },
+    Wrap: ({ children }) => (
+      <GlobalProvider queryClient={queryClient}>{children}</GlobalProvider>
+    ),
     scrollRestoration: true,
     scrollToTopSelectors: ['#main'],
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
   })
 }
+
 declare module '@tanstack/react-router' {
   interface Register {
     router: ReturnType<typeof getRouter>

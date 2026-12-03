@@ -16,6 +16,10 @@ export type Guest = {
 }
 
 type Token = () => Promise<string | null>
+export type RegisterSession = {
+  sessionId: string
+  getToken: Token
+}
 export class RequestError extends Error {
   constructor(
     public status: number,
