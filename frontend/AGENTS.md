@@ -9,7 +9,7 @@ DO NOT change the __root.tsx or main.tsx unless you are making a major refactori
 ## Styling
 
 - Create as few CSS classes as possible. Use Tailwind as much as you can.
-- For each component you style, use classes from that component's `.module.css` file. Do not use CSS files belonging to another component.
+- Use Tailwind utilities for component styling by default. Use a component's own `.module.css` file when custom CSS provides clearer or necessary behavior.
 - Define color values in named CSS custom properties. Reuse the existing variable or a utility backed by it wherever the color is needed. Keep each literal color value in one place.
 
 <!-- intent-skills:start -->

@@ -1,5 +1,0 @@
-.login {
-  max-width: 28rem;
-  margin-inline: auto;
-  padding-block: clamp(2rem, 7vh, var(--spacing-layout-section));
-}

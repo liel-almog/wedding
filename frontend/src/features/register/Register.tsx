@@ -1,8 +1,6 @@
-import styles from './Register.module.css'
-
 export function Register() {
   return (
-    <section className={styles.workspace}>
+    <section className="mx-auto max-w-[57rem] py-[clamp(2rem,5vw,var(--spacing-layout-xxl))]">
       <h1>Guest list</h1>
 
       <p className="mt-2 mb-8 text-body">

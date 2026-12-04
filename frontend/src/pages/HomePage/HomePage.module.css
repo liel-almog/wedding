@@ -1,5 +1,0 @@
-.hero {
-  max-width: 30rem;
-  margin-inline: auto;
-  padding-block: clamp(2.5rem, 7vw, var(--spacing-layout-section));
-}

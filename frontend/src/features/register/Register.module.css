@@ -1,5 +1,0 @@
-.workspace {
-  max-width: 57rem;
-  margin-inline: auto;
-  padding-block: clamp(2rem, 5vw, var(--spacing-layout-xxl));
-}

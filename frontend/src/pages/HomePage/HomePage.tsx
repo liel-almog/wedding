@@ -1,4 +1,3 @@
-import styles from './HomePage.module.css'
 import { Link } from '@tanstack/react-router'
 import { ClerkLoaded, ClerkLoading, Show, useUser } from '@clerk/react'
 import { ArrowRight, Mail } from 'lucide-react'
@@ -17,7 +16,10 @@ function Account() {
 
 export function HomePage() {
   return (
-    <section className={styles.hero} aria-label="Wedding register">
+    <section
+      className="mx-auto max-w-[30rem] py-[clamp(2.5rem,7vw,var(--spacing-layout-section))]"
+      aria-label="Wedding register"
+    >
       <ClerkLoading>
         <div className="flex justify-center">
           <span

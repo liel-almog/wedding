@@ -1,4 +1,3 @@
-import styles from './LoginPage.module.css'
 import { ClerkLoaded, ClerkLoading, SignIn } from '@clerk/react'
 import { getRouteApi } from '@tanstack/react-router'
 import { ClerkStatusNotice } from '#/components/auth/ClerkStatusNotice'
@@ -31,7 +30,10 @@ export function LoginPage() {
   const { returnTo } = loginRoute.useSearch()
 
   return (
-    <section className={styles.login} aria-labelledby="login-title">
+    <section
+      className="mx-auto max-w-md py-[clamp(2rem,7vh,var(--spacing-layout-section))]"
+      aria-labelledby="login-title"
+    >
       <ClerkStatusNotice />
       <h1 id="login-title" className="sr-only">
         Sign in to the wedding register
