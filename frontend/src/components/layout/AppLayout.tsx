@@ -1,4 +1,5 @@
 import styles from './AppLayout.module.css'
+import { Show } from '@clerk/react'
 import { Link, Outlet } from '@tanstack/react-router'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
@@ -39,9 +40,11 @@ export function AppLayout() {
             >
               Home
             </Link>
-            <Link to="/admin" className={navLink}>
-              Admin
-            </Link>
+            <Show when="signed-in">
+              <Link to="/admin" className={navLink}>
+                Admin
+              </Link>
+            </Show>
             <AccountMenu />
           </nav>
         </div>

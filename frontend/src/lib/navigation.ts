@@ -9,7 +9,7 @@ export function getReturnTo(value: unknown) {
     const url = new URL(value, window.location.origin)
     if (
       url.origin === window.location.origin &&
-      ['/', '/admin'].includes(url.pathname)
+      ['/', '/admin', '/admin/guests'].includes(url.pathname)
     )
       return url.pathname + url.search + url.hash
   } catch {

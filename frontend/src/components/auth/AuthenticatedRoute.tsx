@@ -19,7 +19,7 @@ export function AuthenticatedRoute() {
   )
 }
 
-// Mounted only after Clerk loads, so a pending session isn't read as signed out.
+// Show treats a pending session (unfinished sign-in tasks) as signed out.
 function SessionGuard() {
   return (
     <>

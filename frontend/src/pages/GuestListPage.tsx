@@ -1,5 +1,5 @@
 import { Register } from '#/features/register/Register'
 
-export function AdminPage() {
+export function GuestListPage() {
   return <Register />
 }

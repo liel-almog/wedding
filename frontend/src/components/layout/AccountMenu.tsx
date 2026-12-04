@@ -1,10 +1,10 @@
-import { ClerkLoading, Show, UserButton } from '@clerk/react'
+import { ClerkLoaded, ClerkLoading, Show, UserButton } from '@clerk/react'
 
 const appearance = {
   elements: {
     userButtonTrigger:
       'grid size-11 place-items-center rounded-control border border-divider bg-canvas hover:border-primary-outline hover:bg-primary-subtle aria-expanded:border-primary-outline aria-expanded:bg-primary-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
-    userButtonAvatarBox: 'size-7',
+    userButtonAvatarBox: 'size-7 bg-primary-subtle',
     userButtonPopoverCard:
       'rounded-panel border border-divider bg-canvas shadow-panel',
     userButtonPopoverActionButton:
@@ -20,24 +20,35 @@ const profileAppearance = {
   },
 }
 
-export function AccountMenu() {
-  const placeholder = (
-    <span
-      aria-hidden="true"
-      className="size-7 rounded-full bg-primary-subtle"
-    />
-  )
+// Looks like the loaded trigger, so nothing visibly changes when it arrives.
+const placeholder = (
+  <span
+    aria-hidden="true"
+    className="grid size-11 place-items-center rounded-control border border-divider bg-canvas"
+  >
+    <span className="size-7 rounded-full bg-primary-subtle" />
+  </span>
+)
 
+const slot = 'ms-1 grid size-11 place-items-center'
+
+export function AccountMenu() {
   return (
-    <div className="ms-1 grid size-11 place-items-center">
-      <ClerkLoading>{placeholder}</ClerkLoading>
-      <Show when="signed-in">
-        <UserButton
-          appearance={appearance}
-          fallback={placeholder}
-          userProfileProps={{ appearance: profileAppearance }}
-        />
-      </Show>
-    </div>
+    <>
+      <ClerkLoading>
+        <div className={slot} />
+      </ClerkLoading>
+      <ClerkLoaded>
+        <Show when="signed-in">
+          <div className={slot}>
+            <UserButton
+              appearance={appearance}
+              fallback={placeholder}
+              userProfileProps={{ appearance: profileAppearance }}
+            />
+          </div>
+        </Show>
+      </ClerkLoaded>
+    </>
   )
 }

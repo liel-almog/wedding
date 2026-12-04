@@ -9,11 +9,17 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as authIndexRouteImport } from './routes/(auth)/index'
-import { Route as AuthAdminRouteImport } from './routes/_auth/admin'
+import { Route as AuthAdminIndexRouteImport } from './routes/_auth/admin/index'
+import { Route as AuthAdminGuestsRouteImport } from './routes/_auth/admin/guests'
 
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/_auth',
   getParentRoute: () => rootRouteImport,
@@ -23,50 +29,66 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const authIndexRoute = authIndexRouteImport.update({
-  id: '/(auth)/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
+const AuthAdminIndexRoute = AuthAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => AuthRouteRoute,
 } as any)
-const AuthAdminRoute = AuthAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const AuthAdminGuestsRoute = AuthAdminGuestsRouteImport.update({
+  id: '/admin/guests',
+  path: '/admin/guests',
   getParentRoute: () => AuthRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof authIndexRoute
+  '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/admin': typeof AuthAdminRoute
+  '/admin/guests': typeof AuthAdminGuestsRoute
+  '/admin/': typeof AuthAdminIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof authIndexRoute
+  '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/admin': typeof AuthAdminRoute
+  '/admin/guests': typeof AuthAdminGuestsRoute
+  '/admin': typeof AuthAdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/_auth': typeof AuthRouteRouteWithChildren
   '/login': typeof LoginRoute
-  '/_auth/admin': typeof AuthAdminRoute
-  '/(auth)/': typeof authIndexRoute
+  '/_auth/admin/guests': typeof AuthAdminGuestsRoute
+  '/_auth/admin/': typeof AuthAdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/admin'
+  fullPaths: '/' | '/login' | '/admin/guests' | '/admin/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/admin'
-  id: '__root__' | '/_auth' | '/login' | '/_auth/admin' | '/(auth)/'
+  to: '/' | '/login' | '/admin/guests' | '/admin'
+  id:
+    | '__root__'
+    | '/'
+    | '/_auth'
+    | '/login'
+    | '/_auth/admin/guests'
+    | '/_auth/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   LoginRoute: typeof LoginRoute
-  authIndexRoute: typeof authIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_auth': {
       id: '/_auth'
       path: ''
@@ -81,29 +103,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/(auth)/': {
-      id: '/(auth)/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof authIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_auth/admin': {
-      id: '/_auth/admin'
+    '/_auth/admin/': {
+      id: '/_auth/admin/'
       path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthAdminRouteImport
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthAdminIndexRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/_auth/admin/guests': {
+      id: '/_auth/admin/guests'
+      path: '/admin/guests'
+      fullPath: '/admin/guests'
+      preLoaderRoute: typeof AuthAdminGuestsRouteImport
       parentRoute: typeof AuthRouteRoute
     }
   }
 }
 
 interface AuthRouteRouteChildren {
-  AuthAdminRoute: typeof AuthAdminRoute
+  AuthAdminGuestsRoute: typeof AuthAdminGuestsRoute
+  AuthAdminIndexRoute: typeof AuthAdminIndexRoute
 }
 
 const AuthRouteRouteChildren: AuthRouteRouteChildren = {
-  AuthAdminRoute: AuthAdminRoute,
+  AuthAdminGuestsRoute: AuthAdminGuestsRoute,
+  AuthAdminIndexRoute: AuthAdminIndexRoute,
 }
 
 const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
@@ -111,9 +135,9 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
   LoginRoute: LoginRoute,
-  authIndexRoute: authIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
