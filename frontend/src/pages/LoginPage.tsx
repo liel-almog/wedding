@@ -1,15 +1,18 @@
 import styles from './LoginPage.module.css'
-import { ClerkLoaded, ClerkLoading, SignIn, useAuth } from '@clerk/react'
-import { Navigate, getRouteApi } from '@tanstack/react-router'
+import { ClerkLoaded, ClerkLoading, SignIn } from '@clerk/react'
+import { getRouteApi } from '@tanstack/react-router'
 import { ClerkStatusNotice } from '#/components/auth/ClerkStatusNotice'
+import type { ComponentProps } from 'react'
 
 const loginRoute = getRouteApi('/login')
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
 
-const appearance = {
-  options: { socialButtonsVariant: 'blockButton' as const },
+type SignInProps = ComponentProps<typeof SignIn>
+
+const appearance: SignInProps['appearance'] = {
+  options: { socialButtonsVariant: 'blockButton' },
   elements: {
     logoBox: 'hidden',
     rootBox: 'w-full',
@@ -26,11 +29,6 @@ const appearance = {
 
 export function LoginPage() {
   const { returnTo } = loginRoute.useSearch()
-  const { isSignedIn } = useAuth()
-
-  if (isSignedIn) {
-    return <Navigate to="/admin" href={returnTo} replace />
-  }
 
   return (
     <section className={styles.login} aria-labelledby="login-title">

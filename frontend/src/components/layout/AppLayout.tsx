@@ -2,6 +2,7 @@ import styles from './AppLayout.module.css'
 import { Link, Outlet } from '@tanstack/react-router'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
+import { AccountMenu } from './AccountMenu'
 import { Logo } from './Logo'
 
 const navLink =
@@ -31,12 +32,17 @@ export function AppLayout() {
             aria-label="Main navigation"
             className="flex shrink-0 items-center gap-1 text-caption font-medium sm:gap-2 sm:text-button"
           >
-            <Link to="/" activeOptions={{ exact: true }} className={navLink}>
+            <Link
+              to="/"
+              activeOptions={{ exact: true }}
+              className={`${navLink} max-sm:hidden`}
+            >
               Home
             </Link>
             <Link to="/admin" className={navLink}>
               Admin
             </Link>
+            <AccountMenu />
           </nav>
         </div>
       </header>
