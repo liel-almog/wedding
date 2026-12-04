@@ -54,5 +54,14 @@
       "esbuild",
       "lightningcss"
     ]
+  },
+  "intent": {
+    "skills": [
+      "@tanstack/devtools",
+      "@tanstack/devtools-vite",
+      "@tanstack/react-router",
+      "@tanstack/router-core",
+      "@tanstack/router-plugin"
+    ]
   }
 }
