@@ -31,3 +31,8 @@ Before editing files for a substantial task:
 ## Authentication
 
 Everything depends on clerk, make sure clerk is loaded.
+
+## Validations and types
+
+- Use zod as the validation library
+- Create enums as objects and extract the keys and the values

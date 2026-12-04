@@ -6,11 +6,6 @@ To build this application for production:
 npm run build
 ```
 
-## Validations and types
-
-- Use zod as the validation library
-- Create enums as objects and extract the keys and the values
-
 ## Styling
 
 This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
