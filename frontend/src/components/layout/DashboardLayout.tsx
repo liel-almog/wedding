@@ -1,11 +1,13 @@
-import styles from './AppLayout.module.css'
+import styles from './DashboardLayout.module.css'
 import { Link, Outlet } from '@tanstack/react-router'
 import { AccountMenu } from './AccountMenu'
 import { Logo } from './Logo'
 
 const navLink =
   'inline-flex min-h-11 items-center rounded-control px-2 text-ink-muted hover:bg-surface-muted hover:text-ink aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary-deep sm:px-3'
-export function AppLayout() {
+
+// Admin shell, like dash.cloudflare.com: shown on /login and everything under /admin.
+export function DashboardLayout() {
   return (
     <div className={`${styles.shell} w-full`}>
       <a
@@ -19,26 +21,19 @@ export function AppLayout() {
           className={`${styles.container} flex min-h-16 items-center justify-between gap-2`}
         >
           <Link
-            to="/"
-            aria-label="Wedding Register home"
+            to="/admin"
+            aria-label="Wedding Register admin"
             className="inline-flex min-h-11 items-center gap-1.5 text-caption font-semibold whitespace-nowrap text-ink sm:gap-2 sm:text-button sm:font-semibold"
           >
             <Logo />
             Wedding Register
           </Link>
           <nav
-            aria-label="Main navigation"
+            aria-label="Admin navigation"
             className="flex shrink-0 items-center gap-1 text-caption font-medium sm:gap-2 sm:text-button"
           >
-            <Link
-              to="/"
-              activeOptions={{ exact: true }}
-              className={`${navLink} max-sm:hidden`}
-            >
-              Home
-            </Link>
-            <Link to="/admin" className={navLink}>
-              Admin
+            <Link to="/" className={navLink}>
+              View site
             </Link>
             <AccountMenu />
           </nav>

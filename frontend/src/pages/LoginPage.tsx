@@ -1,5 +1,6 @@
 import { ClerkStatusNotice } from '#/components/auth/ClerkStatusNotice'
-import { ClerkLoaded, ClerkLoading, SignIn } from '@clerk/react'
+import { ClerkLoaded, ClerkLoading, Show, SignIn } from '@clerk/react'
+import { Navigate } from '@tanstack/react-router'
 import type { ClerkAppearanceTheme } from '@clerk/shared/types'
 
 const focusRing =
@@ -39,12 +40,17 @@ export function LoginPage() {
           />
         </ClerkLoading>
         <ClerkLoaded>
-          <SignIn
-            appearance={appearance}
-            routing="hash"
-            withSignUp={false}
-            forceRedirectUrl={'/admin'}
-          />
+          <Show when="signed-in">
+            <Navigate to="/admin" replace />
+          </Show>
+          <Show when="signed-out">
+            <SignIn
+              appearance={appearance}
+              routing="hash"
+              withSignUp={false}
+              forceRedirectUrl="/admin"
+            />
+          </Show>
         </ClerkLoaded>
       </div>
     </section>

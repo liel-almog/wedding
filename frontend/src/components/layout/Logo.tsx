@@ -1,10 +1,12 @@
+import { cn } from 'cn'
+
 // Inlined so the logo paints with the header instead of waiting on a request.
-export function Logo() {
+export function Logo({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 160 120"
       aria-hidden="true"
-      className="h-6 w-8 shrink-0 text-primary"
+      className={cn('h-6 w-8 shrink-0 text-primary', className)}
     >
       <g
         fill="none"

@@ -9,142 +9,169 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AppRouteRouteImport } from './routes/_app/route'
-import { Route as AppAuthRouteRouteImport } from './routes/_app/_auth/route'
-import { Route as AppLoginRouteImport } from './routes/_app/login'
-import { Route as AppauthIndexRouteImport } from './routes/_app/(auth)/index'
-import { Route as AppAuthAdminRouteImport } from './routes/_app/_auth/admin'
+import { Route as DashboardRouteRouteImport } from './routes/_dashboard/route'
+import { Route as SiteRouteRouteImport } from './routes/_site/route'
+import { Route as DashboardAdminRouteRouteImport } from './routes/_dashboard/admin/route'
+import { Route as DashboardLoginRouteImport } from './routes/_dashboard/login'
+import { Route as SiteIndexRouteImport } from './routes/_site/index'
+import { Route as DashboardAdminIndexRouteImport } from './routes/_dashboard/admin/index'
 
-const AppRouteRoute = AppRouteRouteImport.update({
-  id: '/_app',
+const DashboardRouteRoute = DashboardRouteRouteImport.update({
+  id: '/_dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppAuthRouteRoute = AppAuthRouteRouteImport.update({
-  id: '/_auth',
-  getParentRoute: () => AppRouteRoute,
+const SiteRouteRoute = SiteRouteRouteImport.update({
+  id: '/_site',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AppLoginRoute = AppLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppauthIndexRoute = AppauthIndexRouteImport.update({
-  id: '/(auth)/',
-  path: '/',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const AppAuthAdminRoute = AppAuthAdminRouteImport.update({
+const DashboardAdminRouteRoute = DashboardAdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
-  getParentRoute: () => AppAuthRouteRoute,
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardLoginRoute = DashboardLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const SiteIndexRoute = SiteIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SiteRouteRoute,
+} as any)
+const DashboardAdminIndexRoute = DashboardAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DashboardAdminRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof AppauthIndexRoute
-  '/login': typeof AppLoginRoute
-  '/admin': typeof AppAuthAdminRoute
+  '/': typeof SiteIndexRoute
+  '/admin': typeof DashboardAdminRouteRouteWithChildren
+  '/login': typeof DashboardLoginRoute
+  '/admin/': typeof DashboardAdminIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof AppauthIndexRoute
-  '/login': typeof AppLoginRoute
-  '/admin': typeof AppAuthAdminRoute
+  '/': typeof SiteIndexRoute
+  '/login': typeof DashboardLoginRoute
+  '/admin': typeof DashboardAdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/_app': typeof AppRouteRouteWithChildren
-  '/_app/_auth': typeof AppAuthRouteRouteWithChildren
-  '/_app/login': typeof AppLoginRoute
-  '/_app/_auth/admin': typeof AppAuthAdminRoute
-  '/_app/(auth)/': typeof AppauthIndexRoute
+  '/_dashboard': typeof DashboardRouteRouteWithChildren
+  '/_site': typeof SiteRouteRouteWithChildren
+  '/_dashboard/admin': typeof DashboardAdminRouteRouteWithChildren
+  '/_dashboard/login': typeof DashboardLoginRoute
+  '/_site/': typeof SiteIndexRoute
+  '/_dashboard/admin/': typeof DashboardAdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/admin'
+  fullPaths: '/' | '/admin' | '/login' | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to: '/' | '/login' | '/admin'
   id:
     | '__root__'
-    | '/_app'
-    | '/_app/_auth'
-    | '/_app/login'
-    | '/_app/_auth/admin'
-    | '/_app/(auth)/'
+    | '/_dashboard'
+    | '/_site'
+    | '/_dashboard/admin'
+    | '/_dashboard/login'
+    | '/_site/'
+    | '/_dashboard/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  AppRouteRoute: typeof AppRouteRouteWithChildren
+  DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
+  SiteRouteRoute: typeof SiteRouteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/_app': {
-      id: '/_app'
+    '/_dashboard': {
+      id: '/_dashboard'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof AppRouteRouteImport
+      preLoaderRoute: typeof DashboardRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/_auth': {
-      id: '/_app/_auth'
+    '/_site': {
+      id: '/_site'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof AppAuthRouteRouteImport
-      parentRoute: typeof AppRouteRoute
+      preLoaderRoute: typeof SiteRouteRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_app/login': {
-      id: '/_app/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof AppLoginRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/(auth)/': {
-      id: '/_app/(auth)/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof AppauthIndexRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/_app/_auth/admin': {
-      id: '/_app/_auth/admin'
+    '/_dashboard/admin': {
+      id: '/_dashboard/admin'
       path: '/admin'
       fullPath: '/admin'
-      preLoaderRoute: typeof AppAuthAdminRouteImport
-      parentRoute: typeof AppAuthRouteRoute
+      preLoaderRoute: typeof DashboardAdminRouteRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_dashboard/login': {
+      id: '/_dashboard/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof DashboardLoginRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/_site/': {
+      id: '/_site/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof SiteIndexRouteImport
+      parentRoute: typeof SiteRouteRoute
+    }
+    '/_dashboard/admin/': {
+      id: '/_dashboard/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof DashboardAdminIndexRouteImport
+      parentRoute: typeof DashboardAdminRouteRoute
     }
   }
 }
 
-interface AppAuthRouteRouteChildren {
-  AppAuthAdminRoute: typeof AppAuthAdminRoute
+interface DashboardAdminRouteRouteChildren {
+  DashboardAdminIndexRoute: typeof DashboardAdminIndexRoute
 }
 
-const AppAuthRouteRouteChildren: AppAuthRouteRouteChildren = {
-  AppAuthAdminRoute: AppAuthAdminRoute,
+const DashboardAdminRouteRouteChildren: DashboardAdminRouteRouteChildren = {
+  DashboardAdminIndexRoute: DashboardAdminIndexRoute,
 }
 
-const AppAuthRouteRouteWithChildren = AppAuthRouteRoute._addFileChildren(
-  AppAuthRouteRouteChildren,
+const DashboardAdminRouteRouteWithChildren =
+  DashboardAdminRouteRoute._addFileChildren(DashboardAdminRouteRouteChildren)
+
+interface DashboardRouteRouteChildren {
+  DashboardAdminRouteRoute: typeof DashboardAdminRouteRouteWithChildren
+  DashboardLoginRoute: typeof DashboardLoginRoute
+}
+
+const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
+  DashboardAdminRouteRoute: DashboardAdminRouteRouteWithChildren,
+  DashboardLoginRoute: DashboardLoginRoute,
+}
+
+const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
+  DashboardRouteRouteChildren,
 )
 
-interface AppRouteRouteChildren {
-  AppAuthRouteRoute: typeof AppAuthRouteRouteWithChildren
-  AppLoginRoute: typeof AppLoginRoute
-  AppauthIndexRoute: typeof AppauthIndexRoute
+interface SiteRouteRouteChildren {
+  SiteIndexRoute: typeof SiteIndexRoute
 }
 
-const AppRouteRouteChildren: AppRouteRouteChildren = {
-  AppAuthRouteRoute: AppAuthRouteRouteWithChildren,
-  AppLoginRoute: AppLoginRoute,
-  AppauthIndexRoute: AppauthIndexRoute,
+const SiteRouteRouteChildren: SiteRouteRouteChildren = {
+  SiteIndexRoute: SiteIndexRoute,
 }
 
-const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
-  AppRouteRouteChildren,
+const SiteRouteRouteWithChildren = SiteRouteRoute._addFileChildren(
+  SiteRouteRouteChildren,
 )
 
 const rootRouteChildren: RootRouteChildren = {
-  AppRouteRoute: AppRouteRouteWithChildren,
+  DashboardRouteRoute: DashboardRouteRouteWithChildren,
+  SiteRouteRoute: SiteRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

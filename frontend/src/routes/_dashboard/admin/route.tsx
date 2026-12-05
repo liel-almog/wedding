@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { AuthenticatedRoute } from '#/components/auth/AuthenticatedRoute'
 
-export const Route = createFileRoute('/_app/_auth')({
+// Every page under /admin is behind the Clerk session guard.
+export const Route = createFileRoute('/_dashboard/admin')({
   component: AuthenticatedRoute,
 })
