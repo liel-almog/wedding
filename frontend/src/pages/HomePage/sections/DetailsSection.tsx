@@ -1,28 +1,30 @@
 import { CalendarHeart, MapPin } from 'lucide-react'
-import { wedding, weddingDateLabel } from '#/features/wedding/weddingDetails'
+import { weddingConfig } from '#/config/wedding.config'
+import { weddingDateLabel } from '#/features/wedding/weddingDate'
 import { HomeSection } from '../HomeSection'
+
+const { when, venue } = weddingConfig
+const copy = weddingConfig.text.details
 
 const term = 'text-caption font-medium text-primary-deep'
 const detail = 'mt-1 text-ink'
 
 export function DetailsSection() {
-  const { when, venue } = wedding
-
   return (
-    <HomeSection title="When & where" icon={CalendarHeart}>
+    <HomeSection title={copy.title} icon={CalendarHeart}>
       <dl className="grid gap-layout-lg text-start sm:grid-cols-2">
         <div>
-          <dt className={term}>When</dt>
+          <dt className={term}>{copy.whenLabel}</dt>
           <dd className={detail}>
             {when ? (
               <time dateTime={when.startsAt}>{weddingDateLabel}</time>
             ) : (
-              'Date to be announced'
+              copy.dateToBeAnnounced
             )}
           </dd>
         </div>
         <div>
-          <dt className={term}>Where</dt>
+          <dt className={term}>{copy.whereLabel}</dt>
           {venue ? (
             <>
               <dd className={detail}>{venue.name}</dd>
@@ -33,14 +35,14 @@ export function DetailsSection() {
                     href={venue.mapUrl}
                     className="mt-layout-xs inline-flex min-h-11 items-center gap-1 text-primary underline-offset-4 hover:underline"
                   >
-                    Open in maps
+                    {copy.openInMaps}
                     <MapPin aria-hidden="true" className="size-4" />
                   </a>
                 </dd>
               ) : null}
             </>
           ) : (
-            <dd className={detail}>Venue to be announced</dd>
+            <dd className={detail}>{copy.venueToBeAnnounced}</dd>
           )}
         </div>
       </dl>

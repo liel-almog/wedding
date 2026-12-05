@@ -1,6 +1,9 @@
 import { Heart } from 'lucide-react'
 import { Logo } from '#/components/layout/Logo'
-import { wedding, weddingDateLabel } from '#/features/wedding/weddingDetails'
+import { weddingConfig } from '#/config/wedding.config'
+import { weddingDateLabel } from '#/features/wedding/weddingDate'
+
+const { couple, when, text } = weddingConfig
 
 export function HeroSection() {
   return (
@@ -10,28 +13,28 @@ export function HeroSection() {
     >
       <Logo className="mx-auto h-12 w-16" />
       <p className="mt-layout-lg text-caption font-medium tracking-[0.18em] text-primary-deep uppercase">
-        {wedding.greeting}
+        {text.hero.greeting}
       </p>
       <h1
         id="hero-title"
         translate="no"
         className="mt-layout-sm font-serif text-[clamp(2.5rem,11vw,4.5rem)] leading-[1.05] font-normal tracking-normal wrap-break-word text-ink"
       >
-        {wedding.couple.partnerOne}
+        {couple.partnerOne}
         <span className="my-1 block text-[0.55em] text-primary italic">
           &amp;
         </span>
-        {wedding.couple.partnerTwo}
+        {couple.partnerTwo}
       </h1>
       <p className="mt-layout-lg font-serif text-feature-title font-normal text-ink">
-        {wedding.when ? (
-          <time dateTime={wedding.when.startsAt}>{weddingDateLabel}</time>
+        {when ? (
+          <time dateTime={when.startsAt}>{weddingDateLabel}</time>
         ) : (
-          'Date to be announced'
+          text.details.dateToBeAnnounced
         )}
       </p>
       <p className="mx-auto mt-layout-md max-w-md text-pretty">
-        {wedding.welcome}
+        {text.hero.welcome}
       </p>
       <div
         aria-hidden="true"

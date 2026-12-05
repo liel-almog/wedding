@@ -1,6 +1,9 @@
 import { ClerkStatusNotice } from '#/components/auth/ClerkStatusNotice'
 import { ClerkLoaded, ClerkLoading, Show, SignIn } from '@clerk/react'
-import { Navigate } from '@tanstack/react-router'
+import { Link, Navigate } from '@tanstack/react-router'
+import { ArrowLeft } from 'lucide-react'
+import { Logo } from '#/components/layout/Logo'
+import { weddingConfig } from '#/config/wedding.config'
 import type { ClerkAppearanceTheme } from '@clerk/shared/types'
 
 const focusRing =
@@ -22,37 +25,56 @@ const appearance: ClerkAppearanceTheme = {
   },
 }
 
+const { title, backToSite } = weddingConfig.text.login
+
+// No header: just the sign-in card, centred. m-auto inside a scrolling flex
+// column keeps the top reachable when the card is taller than the screen.
 export function LoginPage() {
   return (
-    <section
-      className="mx-auto max-w-md py-[clamp(2rem,7vh,var(--spacing-layout-section))]"
-      aria-labelledby="login-title"
+    <main
+      id="main"
+      className="flex h-dvh w-full flex-col overflow-y-auto px-layout-md"
     >
-      <ClerkStatusNotice />
-      <h1 id="login-title" className="sr-only">
-        Sign in to the wedding register
-      </h1>
-      <div className="min-h-80 min-w-0">
-        <ClerkLoading>
-          <div
-            aria-hidden="true"
-            className="h-80 rounded-panel bg-surface-muted motion-safe:animate-pulse"
-          />
-        </ClerkLoading>
-        <ClerkLoaded>
-          <Show when="signed-in">
-            <Navigate to="/admin" replace />
-          </Show>
-          <Show when="signed-out">
-            <SignIn
-              appearance={appearance}
-              routing="hash"
-              withSignUp={false}
-              forceRedirectUrl="/admin"
+      <section
+        className="m-auto w-full max-w-md py-layout-xl"
+        aria-labelledby="login-title"
+      >
+        <Logo className="mx-auto mb-layout-lg h-10 w-14" />
+        <ClerkStatusNotice />
+        <h1 id="login-title" className="sr-only">
+          {title}
+        </h1>
+        <div className="min-h-80 min-w-0">
+          <ClerkLoading>
+            <div
+              aria-hidden="true"
+              className="h-80 rounded-panel bg-surface-muted motion-safe:animate-pulse"
             />
-          </Show>
-        </ClerkLoaded>
-      </div>
-    </section>
+          </ClerkLoading>
+          <ClerkLoaded>
+            <Show when="signed-in">
+              <Navigate to="/admin" replace />
+            </Show>
+            <Show when="signed-out">
+              <SignIn
+                appearance={appearance}
+                routing="hash"
+                withSignUp={false}
+                forceRedirectUrl="/admin"
+              />
+            </Show>
+          </ClerkLoaded>
+        </div>
+        <div className="mt-layout-md text-center">
+          <Link
+            to="/"
+            className="inline-flex min-h-11 items-center gap-1 text-caption text-primary underline-offset-4 hover:underline"
+          >
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            {backToSite}
+          </Link>
+        </div>
+      </section>
+    </main>
   )
 }

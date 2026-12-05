@@ -1,7 +1,11 @@
+import { useId } from 'react'
 import { cn } from 'cn'
 
 // Inlined so the logo paints with the header instead of waiting on a request.
 export function Logo({ className }: { className?: string }) {
+  // Unique per instance: the logo can appear more than once on a page.
+  const weaveId = useId()
+
   return (
     <svg
       viewBox="0 0 160 120"
@@ -16,7 +20,7 @@ export function Logo({ className }: { className?: string }) {
         strokeLinejoin="round"
       >
         <ellipse cx="88" cy="73" rx="41" ry="25" transform="rotate(32 88 73)" />
-        <g clipPath="url(#wedding-ring-weave)">
+        <g clipPath={`url(#${weaveId})`}>
           <ellipse
             cx="56"
             cy="48"
@@ -28,7 +32,7 @@ export function Logo({ className }: { className?: string }) {
         <path d="M105 101c14-8 24-20 32-39" strokeWidth="2.4" />
       </g>
       <defs>
-        <clipPath id="wedding-ring-weave">
+        <clipPath id={weaveId}>
           <path
             clipRule="evenodd"
             d="M0 0h160v120H0z M50 77a7 7 0 1 0 14 0 7 7 0 1 0-14 0z"

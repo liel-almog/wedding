@@ -1,39 +1,38 @@
-import styles from './DashboardLayout.module.css'
+import styles from './Shell.module.css'
 import { Link, Outlet } from '@tanstack/react-router'
+import { ClerkStatusNotice } from '#/components/auth/ClerkStatusNotice'
+import { weddingConfig } from '#/config/wedding.config'
 import { AccountMenu } from './AccountMenu'
 import { Logo } from './Logo'
+import { SkipLink } from './SkipLink'
+import { navLink } from './navLink'
 
-const navLink =
-  'inline-flex min-h-11 items-center rounded-control px-2 text-ink-muted hover:bg-surface-muted hover:text-ink aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary-deep sm:px-3'
+const { siteName, viewSiteLink, navigationLabel } = weddingConfig.text.admin
 
-// Admin shell, like dash.cloudflare.com: shown on /login and everything under /admin.
+// Admin shell, like dash.cloudflare.com. It lives under the _auth route, so it
+// only renders for signed-in users.
 export function DashboardLayout() {
   return (
     <div className={`${styles.shell} w-full`}>
-      <a
-        href="#main"
-        className="sr-only z-50 rounded-control bg-canvas px-3 py-2 focus:fixed focus:top-2 focus:left-2 focus:not-sr-only"
-      >
-        Skip to content
-      </a>
+      <SkipLink />
       <header className={`${styles.edge} border-b border-divider bg-canvas`}>
         <div
           className={`${styles.container} flex min-h-16 items-center justify-between gap-2`}
         >
           <Link
             to="/admin"
-            aria-label="Wedding Register admin"
+            aria-label={`${siteName} admin`}
             className="inline-flex min-h-11 items-center gap-1.5 text-caption font-semibold whitespace-nowrap text-ink sm:gap-2 sm:text-button sm:font-semibold"
           >
             <Logo />
-            Wedding Register
+            {siteName}
           </Link>
           <nav
-            aria-label="Admin navigation"
+            aria-label={navigationLabel}
             className="flex shrink-0 items-center gap-1 text-caption font-medium sm:gap-2 sm:text-button"
           >
             <Link to="/" className={navLink}>
-              View site
+              {viewSiteLink}
             </Link>
             <AccountMenu />
           </nav>
@@ -46,6 +45,7 @@ export function DashboardLayout() {
         className={styles.main}
       >
         <div className={styles.container}>
+          <ClerkStatusNotice />
           <Outlet />
         </div>
       </main>
@@ -53,7 +53,7 @@ export function DashboardLayout() {
         className={`${styles.edge} border-t border-divider bg-canvas text-ink-muted`}
       >
         <div className={`${styles.container} py-3 text-caption`}>
-          Wedding Register
+          {siteName}
         </div>
       </footer>
     </div>

@@ -35,9 +35,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     <ClerkProvider
       publishableKey={publishableKey}
       signInUrl="/login"
-      // Signing out ends in the admin area. RedirectToSignIn also uses this URL
-      // when the client has signed-in sessions but none is current, so it must
-      // not be the guest home.
+      // Signing out from the admin area ends on the sign-in page.
       afterSignOutUrl="/login"
       appearance={appearance}
     >

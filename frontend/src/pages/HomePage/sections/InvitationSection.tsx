@@ -1,11 +1,13 @@
 import { Mail } from 'lucide-react'
-import { wedding } from '#/features/wedding/weddingDetails'
+import { weddingConfig } from '#/config/wedding.config'
 import { HomeSection } from '../HomeSection'
+
+const { title, note } = weddingConfig.text.invitation
 
 export function InvitationSection() {
   return (
-    <HomeSection title="Your invitation" icon={Mail}>
-      <p className="text-pretty">{wedding.invitationNote}</p>
+    <HomeSection title={title} icon={Mail}>
+      <p className="text-pretty">{note}</p>
     </HomeSection>
   )
 }

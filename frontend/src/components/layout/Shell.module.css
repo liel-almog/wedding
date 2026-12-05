@@ -24,3 +24,7 @@
   scrollbar-color: var(--color-divider) var(--color-canvas);
   scrollbar-gutter: stable both-edges;
 }
+/* The guest page's full-width hero should reach the left edge. */
+.fullBleed {
+  scrollbar-gutter: stable;
+}
