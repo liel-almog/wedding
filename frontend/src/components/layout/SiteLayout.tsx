@@ -1,11 +1,11 @@
 import styles from './Shell.module.css'
 import { Link, Outlet } from '@tanstack/react-router'
-import { weddingConfig } from '#/config/wedding.config'
+import { weddingDetails } from '#/features/wedding/weddingDetails'
 import { Logo } from './Logo'
 import { SkipLink } from './SkipLink'
 import { navLink } from './navLink'
 
-const { couple, text } = weddingConfig
+const { couple } = weddingDetails
 
 // Guest-facing shell. It never renders Clerk UI; the header only links to the
 // admin area, which shows the sign-in page to anyone without a session.
@@ -34,7 +34,7 @@ export function SiteLayout() {
             to="/admin"
             className={`${navLink} shrink-0 text-caption font-medium sm:text-button`}
           >
-            {text.header.adminLink}
+            Admin
           </Link>
         </div>
       </header>

@@ -1,13 +1,12 @@
 import styles from './Shell.module.css'
 import { Link, Outlet } from '@tanstack/react-router'
 import { ClerkStatusNotice } from '#/components/auth/ClerkStatusNotice'
-import { weddingConfig } from '#/config/wedding.config'
 import { AccountMenu } from './AccountMenu'
 import { Logo } from './Logo'
 import { SkipLink } from './SkipLink'
 import { navLink } from './navLink'
 
-const { siteName, viewSiteLink, navigationLabel } = weddingConfig.text.admin
+const siteName = 'Wedding Register'
 
 // Admin shell, like dash.cloudflare.com. It lives under the _auth route, so it
 // only renders for signed-in users.
@@ -28,11 +27,11 @@ export function DashboardLayout() {
             {siteName}
           </Link>
           <nav
-            aria-label={navigationLabel}
+            aria-label="Admin navigation"
             className="flex shrink-0 items-center gap-1 text-caption font-medium sm:gap-2 sm:text-button"
           >
             <Link to="/" className={navLink}>
-              {viewSiteLink}
+              View site
             </Link>
             <AccountMenu />
           </nav>

@@ -3,7 +3,6 @@ import { ClerkLoaded, ClerkLoading, Show, SignIn } from '@clerk/react'
 import { Link, Navigate } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
 import { Logo } from '#/components/layout/Logo'
-import { weddingConfig } from '#/config/wedding.config'
 import type { ClerkAppearanceTheme } from '@clerk/shared/types'
 
 const focusRing =
@@ -25,8 +24,6 @@ const appearance: ClerkAppearanceTheme = {
   },
 }
 
-const { title, backToSite } = weddingConfig.text.login
-
 // No header: just the sign-in card, centred. m-auto inside a scrolling flex
 // column keeps the top reachable when the card is taller than the screen.
 export function LoginPage() {
@@ -42,7 +39,7 @@ export function LoginPage() {
         <Logo className="mx-auto mb-layout-lg h-10 w-14" />
         <ClerkStatusNotice />
         <h1 id="login-title" className="sr-only">
-          {title}
+          Sign in to the wedding register
         </h1>
         <div className="min-h-80 min-w-0">
           <ClerkLoading>
@@ -71,7 +68,7 @@ export function LoginPage() {
             className="inline-flex min-h-11 items-center gap-1 text-caption text-primary underline-offset-4 hover:underline"
           >
             <ArrowLeft aria-hidden="true" className="size-4" />
-            {backToSite}
+            Back to the wedding site
           </Link>
         </div>
       </section>

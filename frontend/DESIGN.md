@@ -150,4 +150,3 @@ The public home page (`/`) is for wedding guests, not admins, and deliberately d
 - A soft lavender-to-white hero gradient (`from-preview to-canvas`) built from the existing purple tokens
 - One centered column (`max-w-xl`), mobile first, with cards that reuse the panel radius, border and shadow
 - A plain header with the couple's names and one link to the admin area; no sign-in or account UI
-- All names, dates and text come from `src/config/wedding.config.ts`

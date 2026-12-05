@@ -1,10 +1,9 @@
-import { weddingConfig } from '#/config/wedding.config'
+import { weddingDetails } from './weddingDetails'
 
-const { when, locale } = weddingConfig
+const { when } = weddingDetails
 
-// The config is static, so format the date once when the module loads.
 export const weddingDateLabel = when
-  ? new Intl.DateTimeFormat(locale, {
+  ? new Intl.DateTimeFormat('en', {
       dateStyle: 'full',
       timeStyle: 'short',
       timeZone: when.timeZone,
