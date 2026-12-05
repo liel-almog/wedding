@@ -1,9 +1,7 @@
 import { useId } from 'react'
 import { cn } from 'cn'
 
-// Inlined so the logo paints with the header instead of waiting on a request.
 export function Logo({ className }: { className?: string }) {
-  // Unique per instance: the logo can appear more than once on a page.
   const weaveId = useId()
 
   return (
