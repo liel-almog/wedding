@@ -27,8 +27,6 @@ const appearance: SignInProps['appearance'] = {
 }
 
 export function LoginPage() {
-  const { returnTo } = loginRoute.useSearch()
-
   return (
     <section
       className="mx-auto max-w-md py-[clamp(2rem,7vh,var(--spacing-layout-section))]"
