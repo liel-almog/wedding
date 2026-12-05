@@ -1,6 +1,5 @@
 import styles from './Shell.module.css'
 import { Link, Outlet } from '@tanstack/react-router'
-import { ClerkStatusNotice } from '#/components/auth/ClerkStatusNotice'
 import { AccountMenu } from './AccountMenu'
 import { Logo } from './Logo'
 import { SkipLink } from './SkipLink'
@@ -44,7 +43,6 @@ export function DashboardLayout() {
         className={styles.main}
       >
         <div className={styles.container}>
-          <ClerkStatusNotice />
           <Outlet />
         </div>
       </main>
