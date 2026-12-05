@@ -1,2 +1,28 @@
-When using github mcp use the local files.
-First look for skills in the folder and all sub directories
+## About this project
+
+This is a wedding website that I'm building for myself and my future wife. We are
+its owners and admins, and our guests use it to view their invitation and RSVP.
+Keep this in mind for every code change:
+
+- It holds real guest data, so protect privacy and never lose or overwrite replies.
+- Guests may not be technical, so guest-facing screens must be simple and work well on phones.
+- It's a personal project for one wedding, so prefer simple solutions over
+  building for scale or multiple couples.
+
+## Rules that must keep working
+
+- Any user with a valid Clerk session is an admin, so sign-in stays invitation-only.
+- Within 72 hours of the wedding, guests can only cancel attendance or remove their companion.
+- Admins can still edit replies after that cutoff.
+- RSVP updates check the invitation's revision so that stale edits are rejected.
+
+## Working in this repo
+
+- Read code from the local checkout, not through the GitHub MCP. The local files
+  may have changes that aren't on GitHub yet. Use the MCP for GitHub things such
+  as pull requests, issues and CI results.
+- Before changing code, check for a relevant skill and follow it:
+  - `.agents/skills/`: Clerk and general skills
+  - `backend/.agents/skills/`: Go skills
+  - `frontend/.agents/skills/`: React, TanStack and CSS skills
+- Also read the `AGENTS.md` in `backend/` or `frontend/` before changing files there.

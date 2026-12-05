@@ -2,8 +2,10 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "compatibility_date": "2026-11-02",
   "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": true,
   "name": "wedding",
   "assets": {
+    "directory": "./dist",
     "not_found_handling": "single-page-application",
   },
   "observability": {
@@ -11,15 +13,15 @@
       "enabled": true,
       "head_sampling_rate": 1,
       "invocation_logs": true,
-      "persist": false,
+      "persist": true,
     },
     "traces": {
-      "enabled": false,
+      "enabled": true,
       "head_sampling_rate": 1,
       "persist": true,
     },
   },
-  "preview_urls": false,
+  "preview_urls": true,
   "vars": {
     "VITE_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsubGllbGFsbW9nLmNvbSQ",
   },

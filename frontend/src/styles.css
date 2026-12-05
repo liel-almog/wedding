@@ -1,52 +1,44 @@
+@layer theme, base, clerk, components, utilities;
 @import 'tailwindcss';
+@import './design-tokens.css';
 @import '@fontsource-variable/geist';
 
-@theme {
-  --font-sans: 'Geist Variable', sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
-  --color-primary: #69463d;
-  --color-primary-foreground: #fffaf5;
-  --color-background: #faf8f3;
-  --color-foreground: #36312c;
-  --color-card: #fffdf8;
-  --color-muted: #f0ece4;
-  --color-muted-foreground: #665e54;
-  --color-secondary: #eae2d6;
-  --color-secondary-foreground: #433b32;
-  --color-border: #dcd6ca;
-  --color-input: #b7ab9c;
-  --color-ring: #825d3a;
-  --color-destructive: #953e36;
-  --color-success: #405939;
-}
 @layer base {
-  body {
-    @apply bg-background font-sans text-foreground antialiased;
+  :root {
+    color-scheme: light;
   }
+
+  html,
+  body,
+  #app {
+    @apply h-full;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-body text-ink antialiased;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-ring);
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
+
   h1,
   h2,
   legend {
-    @apply font-serif font-normal;
+    @apply text-balance;
   }
+
   h1 {
-    font-size: clamp(2.4rem, 4.6vw, 4.25rem);
-    line-height: 1.05;
-    letter-spacing: -0.045em;
+    @apply font-display text-section-heading;
   }
-  h1 em {
-    @apply font-normal text-primary;
-  }
+
   h2 {
-    font-size: clamp(1.375rem, 2vw, 1.75rem);
-    line-height: 1.2;
-    letter-spacing: -0.025em;
+    @apply font-display text-sub-heading;
   }
+
   p {
-    @apply text-muted-foreground leading-relaxed;
+    @apply text-ink-muted;
     overflow-wrap: anywhere;
   }
 }

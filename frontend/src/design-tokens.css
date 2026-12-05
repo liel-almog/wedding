@@ -1,0 +1,80 @@
+/* Kraken palette and scales from ../DESIGN.md, mapped to the register UI. */
+@theme static {
+  --color-canvas: #ffffff;
+  --color-ink: #101114;
+  --color-ink-muted: #686b82;
+  --color-divider: #dedee5;
+  --color-control-border: color-mix(
+    in srgb,
+    var(--color-ink-muted) 78%,
+    transparent
+  );
+  --color-surface-muted: rgb(148 151 169 / 8%);
+  --color-primary: #7132f5;
+  --color-primary-outline: #5741d8;
+  --color-primary-deep: #5b1ecf;
+  --color-primary-subtle: rgb(133 91 251 / 16%);
+  --color-preview: color-mix(
+    in srgb,
+    var(--color-primary-subtle) 48%,
+    var(--color-canvas)
+  );
+  --color-status-neutral: #484b5e;
+  --color-status-neutral-bg: color-mix(
+    in srgb,
+    var(--color-ink-muted) 12%,
+    transparent
+  );
+  --color-success: #026b3f;
+  --color-success-bg: rgb(20 158 97 / 16%);
+  --color-danger: #a11d36;
+
+  --font-display:
+    'Kraken-Brand', 'IBM Plex Sans', 'Geist Variable', Helvetica, Arial,
+    sans-serif;
+  --font-sans:
+    'Kraken-Product', 'Geist Variable', 'Helvetica Neue', Helvetica, Arial,
+    sans-serif;
+
+  --text-display-hero: 3rem;
+  --text-display-hero--line-height: 1.17;
+  --text-display-hero--letter-spacing: -0.0625rem;
+  --text-display-hero--font-weight: 700;
+  --text-section-heading: 2.25rem;
+  --text-section-heading--line-height: 1.22;
+  --text-section-heading--letter-spacing: -0.03125rem;
+  --text-section-heading--font-weight: 700;
+  --text-sub-heading: 1.75rem;
+  --text-sub-heading--line-height: 1.29;
+  --text-sub-heading--letter-spacing: -0.03125rem;
+  --text-sub-heading--font-weight: 700;
+  --text-feature-title: 1.375rem;
+  --text-feature-title--line-height: 1.2;
+  --text-feature-title--font-weight: 600;
+  --text-body: 1rem;
+  --text-body--line-height: 1.38;
+  --text-body--font-weight: 400;
+  --text-button: 1rem;
+  --text-button--line-height: 1.38;
+  --text-button--font-weight: 500;
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.43;
+  --text-caption--font-weight: 400;
+
+  --radius-status: 0.375rem;
+  --radius-field: 0.5rem;
+  --radius-control: 0.75rem;
+  --radius-panel: 1rem;
+
+  --shadow-panel: 0 4px 24px rgb(0 0 0 / 3%);
+
+  --spacing-layout-xxs: 0.25rem;
+  --spacing-layout-xs: 0.5rem;
+  --spacing-layout-sm: 0.75rem;
+  --spacing-layout-md: 1rem;
+  --spacing-layout-lg: 1.5rem;
+  --spacing-layout-xl: 2rem;
+  --spacing-layout-xxl: 3rem;
+  --spacing-layout-section: 5rem;
+  --spacing-button-block: 0.8125rem;
+}
