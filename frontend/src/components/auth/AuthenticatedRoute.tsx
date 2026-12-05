@@ -1,5 +1,11 @@
-import { ClerkFailed, ClerkLoaded, ClerkLoading, Show } from '@clerk/react'
-import { Navigate, Outlet } from '@tanstack/react-router'
+import {
+  ClerkFailed,
+  ClerkLoaded,
+  ClerkLoading,
+  RedirectToSignIn,
+  Show,
+} from '@clerk/react'
+import { Outlet } from '@tanstack/react-router'
 import { Spinner } from '#/components/ui/spinner'
 import { AuthUnavailablePage } from '#/pages/AuthUnavailablePage'
 
@@ -26,7 +32,7 @@ function SessionGuard() {
   return (
     <>
       <Show when="signed-out">
-        <Navigate to="/login" replace />
+        <RedirectToSignIn />
       </Show>
       <Show when="signed-in">
         <Outlet />

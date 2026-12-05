@@ -60,7 +60,7 @@ export function LoginPage() {
                 appearance={appearance}
                 routing="hash"
                 withSignUp={false}
-                forceRedirectUrl="/admin"
+                fallbackRedirectUrl="/admin"
               />
             </Show>
           </ClerkLoaded>
