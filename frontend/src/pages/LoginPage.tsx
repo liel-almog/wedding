@@ -3,7 +3,7 @@ import { getRouteApi } from '@tanstack/react-router'
 import { ClerkStatusNotice } from '#/components/auth/ClerkStatusNotice'
 import type { ComponentProps } from 'react'
 
-const loginRoute = getRouteApi('/login')
+const loginRoute = getRouteApi('/_app/login')
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'

@@ -8,6 +8,12 @@
     color-scheme: light;
   }
 
+  html,
+  body,
+  #app {
+    @apply h-full;
+  }
+
   body {
     @apply bg-canvas font-sans text-body text-ink antialiased;
   }

@@ -9,111 +9,142 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AuthRouteRouteImport } from './routes/_auth/route'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as authIndexRouteImport } from './routes/(auth)/index'
-import { Route as AuthAdminRouteImport } from './routes/_auth/admin'
+import { Route as AppRouteRouteImport } from './routes/_app/route'
+import { Route as AppAuthRouteRouteImport } from './routes/_app/_auth/route'
+import { Route as AppLoginRouteImport } from './routes/_app/login'
+import { Route as AppauthIndexRouteImport } from './routes/_app/(auth)/index'
+import { Route as AppAuthAdminRouteImport } from './routes/_app/_auth/admin'
 
-const AuthRouteRoute = AuthRouteRouteImport.update({
-  id: '/_auth',
+const AppRouteRoute = AppRouteRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LoginRoute = LoginRouteImport.update({
+const AppAuthRouteRoute = AppAuthRouteRouteImport.update({
+  id: '/_auth',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppLoginRoute = AppLoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRouteRoute,
 } as any)
-const authIndexRoute = authIndexRouteImport.update({
+const AppauthIndexRoute = AppauthIndexRouteImport.update({
   id: '/(auth)/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRouteRoute,
 } as any)
-const AuthAdminRoute = AuthAdminRouteImport.update({
+const AppAuthAdminRoute = AppAuthAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
-  getParentRoute: () => AuthRouteRoute,
+  getParentRoute: () => AppAuthRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof authIndexRoute
-  '/login': typeof LoginRoute
-  '/admin': typeof AuthAdminRoute
+  '/': typeof AppauthIndexRoute
+  '/login': typeof AppLoginRoute
+  '/admin': typeof AppAuthAdminRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof authIndexRoute
-  '/login': typeof LoginRoute
-  '/admin': typeof AuthAdminRoute
+  '/': typeof AppauthIndexRoute
+  '/login': typeof AppLoginRoute
+  '/admin': typeof AppAuthAdminRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/_auth': typeof AuthRouteRouteWithChildren
-  '/login': typeof LoginRoute
-  '/_auth/admin': typeof AuthAdminRoute
-  '/(auth)/': typeof authIndexRoute
+  '/_app': typeof AppRouteRouteWithChildren
+  '/_app/_auth': typeof AppAuthRouteRouteWithChildren
+  '/_app/login': typeof AppLoginRoute
+  '/_app/_auth/admin': typeof AppAuthAdminRoute
+  '/_app/(auth)/': typeof AppauthIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths: '/' | '/login' | '/admin'
   fileRoutesByTo: FileRoutesByTo
   to: '/' | '/login' | '/admin'
-  id: '__root__' | '/_auth' | '/login' | '/_auth/admin' | '/(auth)/'
+  id:
+    | '__root__'
+    | '/_app'
+    | '/_app/_auth'
+    | '/_app/login'
+    | '/_app/_auth/admin'
+    | '/_app/(auth)/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  AuthRouteRoute: typeof AuthRouteRouteWithChildren
-  LoginRoute: typeof LoginRoute
-  authIndexRoute: typeof authIndexRoute
+  AppRouteRoute: typeof AppRouteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/_auth': {
-      id: '/_auth'
+    '/_app': {
+      id: '/_app'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof AuthRouteRouteImport
+      preLoaderRoute: typeof AppRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/login': {
-      id: '/login'
+    '/_app/_auth': {
+      id: '/_app/_auth'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppAuthRouteRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/login': {
+      id: '/_app/login'
       path: '/login'
       fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppLoginRouteImport
+      parentRoute: typeof AppRouteRoute
     }
-    '/(auth)/': {
-      id: '/(auth)/'
+    '/_app/(auth)/': {
+      id: '/_app/(auth)/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof authIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppauthIndexRouteImport
+      parentRoute: typeof AppRouteRoute
     }
-    '/_auth/admin': {
-      id: '/_auth/admin'
+    '/_app/_auth/admin': {
+      id: '/_app/_auth/admin'
       path: '/admin'
       fullPath: '/admin'
-      preLoaderRoute: typeof AuthAdminRouteImport
-      parentRoute: typeof AuthRouteRoute
+      preLoaderRoute: typeof AppAuthAdminRouteImport
+      parentRoute: typeof AppAuthRouteRoute
     }
   }
 }
 
-interface AuthRouteRouteChildren {
-  AuthAdminRoute: typeof AuthAdminRoute
+interface AppAuthRouteRouteChildren {
+  AppAuthAdminRoute: typeof AppAuthAdminRoute
 }
 
-const AuthRouteRouteChildren: AuthRouteRouteChildren = {
-  AuthAdminRoute: AuthAdminRoute,
+const AppAuthRouteRouteChildren: AppAuthRouteRouteChildren = {
+  AppAuthAdminRoute: AppAuthAdminRoute,
 }
 
-const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
-  AuthRouteRouteChildren,
+const AppAuthRouteRouteWithChildren = AppAuthRouteRoute._addFileChildren(
+  AppAuthRouteRouteChildren,
+)
+
+interface AppRouteRouteChildren {
+  AppAuthRouteRoute: typeof AppAuthRouteRouteWithChildren
+  AppLoginRoute: typeof AppLoginRoute
+  AppauthIndexRoute: typeof AppauthIndexRoute
+}
+
+const AppRouteRouteChildren: AppRouteRouteChildren = {
+  AppAuthRouteRoute: AppAuthRouteRouteWithChildren,
+  AppLoginRoute: AppLoginRoute,
+  AppauthIndexRoute: AppauthIndexRoute,
+}
+
+const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
+  AppRouteRouteChildren,
 )
 
 const rootRouteChildren: RootRouteChildren = {
-  AuthRouteRoute: AuthRouteRouteWithChildren,
-  LoginRoute: LoginRoute,
-  authIndexRoute: authIndexRoute,
+  AppRouteRoute: AppRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

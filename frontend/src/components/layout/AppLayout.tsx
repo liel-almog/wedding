@@ -1,7 +1,5 @@
 import styles from './AppLayout.module.css'
 import { Link, Outlet } from '@tanstack/react-router'
-import { TanStackDevtools } from '@tanstack/react-devtools'
-import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { AccountMenu } from './AccountMenu'
 import { Logo } from './Logo'
 
@@ -9,7 +7,7 @@ const navLink =
   'inline-flex min-h-11 items-center rounded-control px-2 text-ink-muted hover:bg-surface-muted hover:text-ink aria-[current=page]:bg-primary-subtle aria-[current=page]:text-primary-deep sm:px-3'
 export function AppLayout() {
   return (
-    <div className={styles.shell}>
+    <div className={`${styles.shell} w-full`}>
       <a
         href="#main"
         className="sr-only z-50 rounded-control bg-canvas px-3 py-2 focus:fixed focus:top-2 focus:left-2 focus:not-sr-only"
@@ -63,17 +61,6 @@ export function AppLayout() {
           Wedding Register
         </div>
       </footer>
-      {import.meta.env.DEV && (
-        <TanStackDevtools
-          config={{ position: 'bottom-right', triggerHidden: true }}
-          plugins={[
-            {
-              name: 'TanStack Router',
-              render: <TanStackRouterDevtoolsPanel />,
-            },
-          ]}
-        />
-      )}
     </div>
   )
 }
