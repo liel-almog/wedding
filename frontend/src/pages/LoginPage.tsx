@@ -50,7 +50,7 @@ export function LoginPage() {
             appearance={appearance}
             routing="hash"
             withSignUp={false}
-            forceRedirectUrl={returnTo}
+            forceRedirectUrl={'/admin'}
           />
         </ClerkLoaded>
       </div>
