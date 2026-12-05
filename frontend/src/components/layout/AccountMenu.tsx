@@ -1,6 +1,7 @@
 import { ClerkLoading, Show, UserButton } from '@clerk/react'
+import type { ClerkAppearanceTheme } from '@clerk/shared/types'
 
-const appearance = {
+const appearance: ClerkAppearanceTheme = {
   elements: {
     userButtonTrigger:
       'grid size-11 place-items-center rounded-control border border-divider bg-canvas hover:border-primary-outline hover:bg-primary-subtle aria-expanded:border-primary-outline aria-expanded:bg-primary-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
@@ -13,7 +14,7 @@ const appearance = {
   },
 }
 
-const profileAppearance = {
+const profileAppearance: ClerkAppearanceTheme = {
   elements: {
     navbar: 'bg-canvas',
     navbarMobileMenuRow: 'bg-canvas',

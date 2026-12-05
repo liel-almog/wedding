@@ -1,16 +1,11 @@
-import { ClerkLoaded, ClerkLoading, SignIn } from '@clerk/react'
-import { getRouteApi } from '@tanstack/react-router'
 import { ClerkStatusNotice } from '#/components/auth/ClerkStatusNotice'
-import type { ComponentProps } from 'react'
-
-const loginRoute = getRouteApi('/_app/login')
+import { ClerkLoaded, ClerkLoading, SignIn } from '@clerk/react'
+import type { ClerkAppearanceTheme } from '@clerk/shared/types'
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
 
-type SignInProps = ComponentProps<typeof SignIn>
-
-const appearance: SignInProps['appearance'] = {
+const appearance: ClerkAppearanceTheme = {
   options: { socialButtonsVariant: 'blockButton' },
   elements: {
     logoBox: 'hidden',
