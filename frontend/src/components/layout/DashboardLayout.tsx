@@ -3,7 +3,6 @@ import { Link, Outlet } from '@tanstack/react-router'
 import { AccountMenu } from './AccountMenu'
 import { Logo } from './Logo'
 import { SkipLink } from './SkipLink'
-import { navLink } from './navLink'
 
 const siteName = 'Wedding Manager'
 
@@ -25,7 +24,7 @@ function DashboardHeader() {
           aria-label="Admin navigation"
           className="flex shrink-0 items-center gap-1 text-caption font-medium sm:gap-2 sm:text-button"
         >
-          <Link to="/" className={navLink}>
+          <Link to="/" className={styles.navLink}>
             View site
           </Link>
           <AccountMenu />

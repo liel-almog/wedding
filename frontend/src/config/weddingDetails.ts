@@ -1,11 +1,11 @@
 interface WeddingDetails {
-  couple: { partnerOne: string; partnerTwo: string }
-  when: { startsAt: string; timeZone: string } | null
-  venue: { city: string; mapUrl: string | null; name: string } | null
+  couple: { groom: string; bride: string }
+  when: { startsAt: string; timeZone: string }
+  venue: { city: string; mapUrl: string; name: string }
 }
 
 export const weddingDetails: WeddingDetails = {
-  couple: { partnerOne: 'Liel Almog', partnerTwo: 'Nitana Goldstein' },
+  couple: { groom: 'Liel Almog', bride: 'Nitana Goldstein' },
 
   when: {
     // 19:30 in Jerusalem, which is UTC+02:00 on this date.

@@ -1,4 +1,4 @@
-import { weddingDetails } from '#/features/wedding/weddingDetails'
+import { weddingDetails } from '#/config/weddingDetails'
 
 const { couple } = weddingDetails
 
@@ -8,7 +8,7 @@ export function ClosingSection() {
       <p className="font-serif text-feature-title font-normal text-ink italic">
         With love,{' '}
         <span translate="no">
-          {couple.partnerOne} &amp; {couple.partnerTwo}
+          {couple.groom} &amp; {couple.bride}
         </span>
       </p>
     </footer>

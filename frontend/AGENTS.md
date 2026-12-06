@@ -33,3 +33,7 @@ Everything depends on clerk, make sure clerk is loaded.
 
 - Use zod as the validation library
 - Create enums as objects and extract the keys and the values
+
+## Components
+
+- When a component takes props, declare an `interface` named after the component plus `Props`, such as `SiteHeaderProps` for `SiteHeader`.

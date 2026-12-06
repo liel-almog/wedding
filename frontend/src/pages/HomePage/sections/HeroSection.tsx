@@ -1,7 +1,7 @@
 import { Heart } from 'lucide-react'
 import { Logo } from '#/components/layout/Logo'
-import { weddingDetails } from '#/features/wedding/weddingDetails'
-import { weddingDateLabel } from '#/features/wedding/weddingDate'
+import { weddingDetails } from '#/config/weddingDetails'
+import { weddingDateLabel } from '#/config/weddingDate'
 
 const { couple, when } = weddingDetails
 
@@ -20,18 +20,14 @@ export function HeroSection() {
         translate="no"
         className="mt-layout-sm font-serif text-[clamp(2.5rem,11vw,4.5rem)] leading-[1.05] font-normal tracking-normal wrap-break-word text-ink"
       >
-        {couple.partnerOne}
+        {couple.groom}
         <span className="my-1 block text-[0.55em] text-primary italic">
           &amp;
         </span>
-        {couple.partnerTwo}
+        {couple.bride}
       </h1>
       <p className="mt-layout-lg font-serif text-feature-title font-normal text-ink">
-        {when ? (
-          <time dateTime={when.startsAt}>{weddingDateLabel}</time>
-        ) : (
-          'Date to be announced'
-        )}
+        <time dateTime={when.startsAt}>{weddingDateLabel}</time>
       </p>
       <p className="mx-auto mt-layout-md max-w-md text-pretty">
         We’re so happy you’re here, and we can’t wait to celebrate with you.

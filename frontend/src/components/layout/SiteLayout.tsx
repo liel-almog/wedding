@@ -1,9 +1,8 @@
 import styles from './Shell.module.css'
 import { Link, Outlet } from '@tanstack/react-router'
-import { weddingDetails } from '#/features/wedding/weddingDetails'
+import { weddingDetails } from '#/config/weddingDetails'
 import { Logo } from './Logo'
 import { SkipLink } from './SkipLink'
-import { navLink } from './navLink'
 
 const { couple } = weddingDetails
 
@@ -20,15 +19,15 @@ function SiteHeader() {
           <Logo />
           <span
             translate="no"
-            title={`${couple.partnerOne} & ${couple.partnerTwo}`}
+            title={`${couple.groom} & ${couple.bride}`}
             className="truncate"
           >
-            {couple.partnerOne} &amp; {couple.partnerTwo}
+            {couple.groom} &amp; {couple.bride}
           </span>
         </Link>
         <Link
           to="/admin"
-          className={`${navLink} shrink-0 text-caption font-medium sm:text-button`}
+          className={`${styles.navLink} shrink-0 text-caption font-medium sm:text-button`}
         >
           Admin
         </Link>

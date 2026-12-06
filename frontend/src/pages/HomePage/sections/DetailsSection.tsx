@@ -1,6 +1,6 @@
 import { CalendarHeart, MapPin } from 'lucide-react'
-import { weddingDetails } from '#/features/wedding/weddingDetails'
-import { weddingDateLabel } from '#/features/wedding/weddingDate'
+import { weddingDetails } from '#/config/weddingDetails'
+import { weddingDateLabel } from '#/config/weddingDate'
 import { HomeSection } from '../HomeSection'
 
 const { when, venue } = weddingDetails
@@ -15,34 +15,24 @@ export function DetailsSection() {
         <div>
           <dt className={term}>When</dt>
           <dd className={detail}>
-            {when ? (
-              <time dateTime={when.startsAt}>{weddingDateLabel}</time>
-            ) : (
-              'Date to be announced'
-            )}
+            <time dateTime={when.startsAt}>{weddingDateLabel}</time>
           </dd>
         </div>
         <div>
           <dt className={term}>Where</dt>
-          {venue ? (
-            <>
-              <dd className={detail}>{venue.name}</dd>
-              <dd className="text-ink-muted">{venue.city}</dd>
-              {venue.mapUrl ? (
-                <dd>
-                  <a
-                    href={venue.mapUrl}
-                    className="mt-layout-xs inline-flex min-h-11 items-center gap-1 text-primary underline-offset-4 hover:underline"
-                  >
-                    Open in maps
-                    <MapPin aria-hidden="true" className="size-4" />
-                  </a>
-                </dd>
-              ) : null}
-            </>
-          ) : (
-            <dd className={detail}>Venue to be announced</dd>
-          )}
+          <>
+            <dd className={detail}>{venue.name}</dd>
+            <dd className="text-ink-muted">{venue.city}</dd>
+            <dd>
+              <a
+                href={venue.mapUrl}
+                className="mt-layout-xs inline-flex min-h-11 items-center gap-1 text-primary underline-offset-4 hover:underline"
+              >
+                Open in maps
+                <MapPin aria-hidden="true" className="size-4" />
+              </a>
+            </dd>
+          </>
         </div>
       </dl>
     </HomeSection>
