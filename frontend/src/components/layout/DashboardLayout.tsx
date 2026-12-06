@@ -1,0 +1,67 @@
+import styles from './Shell.module.css'
+import { Link, Outlet } from '@tanstack/react-router'
+import { AccountMenu } from './AccountMenu'
+import { Logo } from './Logo'
+import { SkipLink } from './SkipLink'
+
+const siteName = 'Wedding Manager'
+
+function DashboardHeader() {
+  return (
+    <header className={`${styles.edge} border-b border-divider bg-canvas`}>
+      <div
+        className={`${styles.container} flex min-h-16 items-center justify-between gap-2`}
+      >
+        <Link
+          to="/admin"
+          aria-label={`${siteName} admin`}
+          className="inline-flex min-h-11 items-center gap-1.5 text-caption font-semibold whitespace-nowrap text-ink sm:gap-2 sm:text-button sm:font-semibold"
+        >
+          <Logo />
+          {siteName}
+        </Link>
+        <nav
+          aria-label="Admin navigation"
+          className="flex shrink-0 items-center gap-1 text-caption font-medium sm:gap-2 sm:text-button"
+        >
+          <Link to="/" className={styles.navLink}>
+            View site
+          </Link>
+          <AccountMenu />
+        </nav>
+      </div>
+    </header>
+  )
+}
+
+function DashboardFooter() {
+  return (
+    <footer
+      className={`${styles.edge} border-t border-divider bg-canvas text-ink-muted`}
+    >
+      <div className={`${styles.container} py-3 text-caption`}>{siteName}</div>
+    </footer>
+  )
+}
+
+// Admin shell, like dash.cloudflare.com. It lives under the _auth route, so it
+// only renders for signed-in users.
+export function DashboardLayout() {
+  return (
+    <div className={`${styles.shell} w-full`}>
+      <SkipLink />
+      <DashboardHeader />
+      <main
+        id="main"
+        data-scroll-restoration-id="page"
+        tabIndex={-1}
+        className={styles.main}
+      >
+        <div className={styles.container}>
+          <Outlet />
+        </div>
+      </main>
+      <DashboardFooter />
+    </div>
+  )
+}

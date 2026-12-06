@@ -12,7 +12,7 @@ Keep this in mind for every code change:
 ## Rules that must keep working
 
 - Any user with a valid Clerk session is an admin, so sign-in stays invitation-only.
-- Within 72 hours of the wedding, guests can only cancel attendance or remove their companion.
+- After the RSVP cutoff, guests can only cancel attendance or remove their companion. The cutoff is configured in code (`backend/internal/configs/wedding.go`) and is either a number of hours before the wedding, such as 72, or a fixed time, such as the start of March 8.
 - Admins can still edit replies after that cutoff.
 - RSVP updates check the invitation's revision so that stale edits are rejected.
 

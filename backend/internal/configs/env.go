@@ -78,6 +78,7 @@ func (r *envReader) getStrings(key string, fallback ...string) []string {
 			if r.invalid == nil {
 				r.invalid = fmt.Errorf("%w: specify exact frontend origins", apperrors.ErrInvalidEnv)
 			}
+
 			continue
 		}
 		values = append(values, value)
@@ -109,7 +110,7 @@ func initEnv() error {
 		ClerkSecretKey:     reader.getString("CLERK_SECRET_KEY"),
 		DatabaseURL:        reader.getString("DATABASE_URL"),
 		CORSAllowedOrigins: reader.getStrings("CORS_ALLOWED_ORIGINS"),
-		WeddingStart:       time.Date(2027, 03, 9, 19, 30, 0, 0, time.Now().Local().Location()),
+		WeddingStart:       WeddingStart,
 	}
 
 	if len(reader.missing) > 0 {

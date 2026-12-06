@@ -1,7 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
 import { createRouter } from '@tanstack/react-router'
 import { routeTree } from './routeTree.gen'
-import { GlobalContext } from './context/GlobalContext'
 import { NotFoundPage } from './pages/NotFoundPage'
 
 export function getRouter() {
@@ -12,9 +11,6 @@ export function getRouter() {
   return createRouter({
     routeTree,
     context: { queryClient },
-    Wrap: ({ children }) => (
-      <GlobalContext queryClient={queryClient}>{children}</GlobalContext>
-    ),
     scrollRestoration: true,
     scrollToTopSelectors: ['#main'],
     defaultPreload: 'intent',

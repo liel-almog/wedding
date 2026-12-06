@@ -6,7 +6,7 @@ This service supports one wedding. Use one Go application with Echo for HTTP rou
 
 - **Couple’s dashboard.** Each partner signs in through Clerk. On every admin request, verify the Clerk session. Every signed-in Clerk user has admin access. Clerk manages passwords and sessions.
 - **Guest invitations.** Generate a cryptographically random token for each invitation and store its hash. The private link grants access to that invitation, including when forwarded. Guests can view and respond without signing in or verifying a phone number. Opening the link only displays the invitation.
-- **RSVP updates.** The API enforces each invitation’s plus-one allowance. Guests can edit their response until 72 hours before the wedding. From that point they may cancel their whole attendance or just their companion. The invitation stays visible, and the couple can still record corrections through the dashboard.
+- **RSVP updates.** The API enforces each invitation’s plus-one allowance. Guests can edit their response until the RSVP cutoff. From that point they may cancel their whole attendance or just their companion. The invitation stays visible, and the couple can still record corrections through the dashboard.
 
 ## Runtime and ownership
 
@@ -16,23 +16,23 @@ Keep the single event’s start instant, time zone, localized content, address, 
 
 ## Records and constraints
 
-| Record | Stored fields and purpose |
-| --- | --- |
-| Admin | Any signed-in Clerk user. Clerk controls who can sign in. |
+| Record     | Stored fields and purpose                                                                                                                                                                                                                                                  |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Admin      | Any signed-in Clerk user. Clerk controls who can sign in.                                                                                                                                                                                                                  |
 | Invitation | ID, recipient name, normalized phone number, Hebrew or English language, plus-one allowance, optional custom message, unique token hash, encrypted token, and revision. One row per invited recipient. Flag shared numbers for review because relatives may share a phone. |
-| RSVP | Invitation ID as primary and foreign key, status, recipient dietary needs, optional companion name and dietary needs, note, update time, and last editor (guest or admin ID). A missing row means unanswered. Stored statuses are attending, declined, and cancelled. |
+| RSVP       | Invitation ID as primary and foreign key, status, recipient dietary needs, optional companion name and dietary needs, note, update time, and last editor (guest or admin ID). A missing row means unanswered. Stored statuses are attending, declined, and cancelled.      |
 
 Use at least 32 random bytes for the invitation token. Look up guests by its hash. Keep an authenticated-encrypted copy of the token so the service can reconstruct the invitation URL when an admin requests a WhatsApp link. Rotation replaces both token representations atomically and invalidates the old invitation URL. Generate a new WhatsApp link to share the replacement URL. Redact tokens, message bodies, and dietary notes from logs.
 
 ## API and RSVP workflow
 
-| Caller | Operation | Result |
-| --- | --- | --- |
-| Guest | Open `/i/{token}`, then read their invitation | Show event details, recipient name, allowed actions, saved answer, revision, and cutoff. Unknown or revoked tokens return the same generic missing-invitation response. Suppress caching and referrer leakage on private pages. |
-| Guest | Submit a complete answer or request full or companion-only cancellation | Resolve the invitation solely from the token. Return the saved answer and new revision. Link previews only perform reads. |
-| Admin | List, create, or edit invitations, rotate a link, or record an RSVP | Require a verified Clerk session. Reuse RSVP validation for manual answers, with an explicit admin override for the time cutoff. |
-| Admin | Read counts, filter invitations, or export responses | Derive counts and exports from the current RSVP rows. |
-| Admin | Generate a WhatsApp link for an invitation | Require a verified Clerk session. Return a link that opens a chat with the selected guest and prefills an editable invitation message. |
+| Caller | Operation                                                               | Result                                                                                                                                                                                                                          |
+| ------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Guest  | Open `/i/{token}`, then read their invitation                           | Show event details, recipient name, allowed actions, saved answer, revision, and cutoff. Unknown or revoked tokens return the same generic missing-invitation response. Suppress caching and referrer leakage on private pages. |
+| Guest  | Submit a complete answer or request full or companion-only cancellation | Resolve the invitation solely from the token. Return the saved answer and new revision. Link previews only perform reads.                                                                                                       |
+| Admin  | List, create, or edit invitations, rotate a link, or record an RSVP     | Require a verified Clerk session. Reuse RSVP validation for manual answers, with an explicit admin override for the time cutoff.                                                                                                |
+| Admin  | Read counts, filter invitations, or export responses                    | Derive counts and exports from the current RSVP rows.                                                                                                                                                                           |
+| Admin  | Generate a WhatsApp link for an invitation                              | Require a verified Clerk session. Return a link that opens a chat with the selected guest and prefills an editable invitation message.                                                                                          |
 
 For each RSVP write, lock the invitation row in a transaction, check the submitted revision, read the current RSVP, and evaluate the cutoff against the server clock. Before the cutoff, accept attending or declined. Require a name for a companion, allow one only on an eligible attending invitation, and clear attendance details on decline. At or after the cutoff, allow an attending guest to cancel everyone or remove an existing companion. Full cancellation records cancelled. Companion cancellation leaves the recipient attending. Reject stale edits with a conflict and return the latest revision for review. Commit the RSVP and revision together. Apply the same lock to admin edits, and require explicit resolution before removing a plus-one allowance already in use.
 
@@ -50,13 +50,13 @@ Each guest record has an **Open in WhatsApp** action. When an admin selects it, 
 
 ## Implementation structure and delivery order
 
-| Stage | Code ownership | Completion check |
-| --- | --- | --- |
-| 1. Guest RSVP | `cmd/api` loads configuration and owns the HTTP server and pgx pool. `cmd/internal/routes`, `controllers`, `models`, `services`, and `repositories` implement the guest API. `migrations/001_invitations.sql` creates admins, invitations, and RSVPs. | Two editors reading the same revision can produce only one successful update. A companion-only cancellation preserves the main guest’s place. |
-| 2. Admin and invitations | Add Clerk verification to the admin route group. Add manual invitation creation, guest settings, secure link generation and rotation. Add encrypted token storage with the issuance migration. Share the RSVP rules when implementing phone responses. | Only a user with a valid Clerk session can list guests. Each partner can issue an invitation, and rotating it invalidates the old link. |
-| 3. Reporting | Add read queries for dashboard counts, filters, duplicate-name review and spreadsheet export. Define a single query for attending people that yields the recipient and any named companion. | A guest with a companion yields two export rows. Cancelling the companion removes exactly one row. |
-| 4. WhatsApp links | Add the admin action to generate a per-guest WhatsApp link with the current invitation URL. | Opening the link selects the correct chat and prefills the guest’s message, including Hebrew text and the private invitation URL. |
-| 5. Release | Configure event content, Clerk identities, and default invitation messages. Point the frontend and API at the same origin. Apply migrations once per database before deploying the binary. | Rehearse the complete flow with test recipients, check a restore, and reconcile the attendee export before sending real invitations. |
+| Stage                    | Code ownership                                                                                                                                                                                                                                         | Completion check                                                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Guest RSVP            | `cmd/api` loads configuration and owns the HTTP server and pgx pool. `cmd/internal/routes`, `controllers`, `models`, `services`, and `repositories` implement the guest API. `migrations/001_invitations.sql` creates admins, invitations, and RSVPs.  | Two editors reading the same revision can produce only one successful update. A companion-only cancellation preserves the main guest’s place. |
+| 2. Admin and invitations | Add Clerk verification to the admin route group. Add manual invitation creation, guest settings, secure link generation and rotation. Add encrypted token storage with the issuance migration. Share the RSVP rules when implementing phone responses. | Only a user with a valid Clerk session can list guests. Each partner can issue an invitation, and rotating it invalidates the old link.       |
+| 3. Reporting             | Add read queries for dashboard counts, filters, duplicate-name review and spreadsheet export. Define a single query for attending people that yields the recipient and any named companion.                                                            | A guest with a companion yields two export rows. Cancelling the companion removes exactly one row.                                            |
+| 4. WhatsApp links        | Add the admin action to generate a per-guest WhatsApp link with the current invitation URL.                                                                                                                                                            | Opening the link selects the correct chat and prefills the guest’s message, including Hebrew text and the private invitation URL.             |
+| 5. Release               | Configure event content, Clerk identities, and default invitation messages. Point the frontend and API at the same origin. Apply migrations once per database before deploying the binary.                                                             | Rehearse the complete flow with test recipients, check a restore, and reconcile the attendee export before sending real invitations.          |
 
 ### Stage 1 guest API contract
 
@@ -67,7 +67,7 @@ The frontend reads the token from its private invitation link and sends it as an
 - A successful write returns the updated invitation. HTTP 409 returns the current invitation for review after a concurrent edit. HTTP 400 indicates malformed JSON, 413 means the body exceeds the size limit, and 415 means the request needs a JSON media type. HTTP 403 means the full-edit window closed, 422 means the requested change is invalid, and 404 means the credential cannot open an invitation.
 - HTTP 503 means the database was unavailable or the operation timed out or hit temporary contention. After an interrupted write, read the invitation again before submitting another change. An unexpected schema or database failure returns HTTP 500; server logs identify the operation and the PostgreSQL error code when available.
 
-The executable reads `DATABASE_URL`, `WEDDING_START` (RFC3339 with offset), and optional `LISTEN_ADDR` (default `127.0.0.1:8080`). From `backend/`, `go test ./...` runs the database-independent checks. With an already provisioned database and all numbered migrations applied, `go run ./cmd/api` serves the guest endpoints. The current first slice expects an existing invitation row.
+The executable reads multiple envs from code. From `backend/`, `go test ./...` runs the database-independent checks. With an already provisioned database and all numbered migrations applied, `go run ./cmd/api` serves the guest endpoints. The current first slice expects an existing invitation row.
 
 ## Planning conversation
 
@@ -152,10 +152,10 @@ Also, opening a link should never submit an RSVP—WhatsApp link previews can vi
 
 There are two useful approaches:
 
-| Approach | How it works | Tradeoff |
-|---|---|---|
-| Manual sending | Admin button opens WhatsApp with the personalized message ready; you press Send | Simple setup; no reliable automatic delivery tracking |
-| Automated sending | Your backend sends through the official WhatsApp Business Platform | Supports automation, but requires onboarding, consent handling, approved templates, and messaging costs |
+| Approach          | How it works                                                                    | Tradeoff                                                                                                |
+| ----------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Manual sending    | Admin button opens WhatsApp with the personalized message ready; you press Send | Simple setup; no reliable automatic delivery tracking                                                   |
+| Automated sending | Your backend sends through the official WhatsApp Business Platform              | Supports automation, but requires onboarding, consent handling, approved templates, and messaging costs |
 
 For the official platform, Meta requires recipient opt-in; messages outside the 24-hour customer service window must use approved templates. That makes WhatsApp integration something to decide early. [Meta’s messaging policy](https://whatsappbusiness.com/policy/)
 
@@ -228,31 +228,31 @@ I’m using the grilling skill to stress-test the plan and uncover decisions we 
     name: grilling
     description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
     ---
-    
+
     Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
-    
+
     Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
-    
+
     Format a round like so:
-    
+
     ```
     ❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
-    
+
     ➡️ <your recommended answer>
-    
+
     ---
-    
+
     ❓ **Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
-    
+
     ➡️ <your recommended answer>
     ```
-    
+
     Word each question so "yes" accepts your recommended answer.
-    
+
     Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
-    
+
     Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent with a fresh context window to find it; don't ask the user for anything you could look up yourself. Don't block on it: a running exploration is an unsettled prerequisite, so only the questions downstream of it wait for the sub-agent to report; ask the rest of the frontier now. The _decisions_ are the user's: put each to them and wait.
-    
+
     The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
     ✓ • 0ms
 
@@ -322,7 +322,7 @@ Let’s start with the decisions that shape everything else. You can answer **�
 
 300 is the maximum number of people I will send an invite to
 
-I will give an option for plus one only 
+I will give an option for plus one only
 
 I want to be able to personally send with custon messages with include and exclude to automatiic sending
 
@@ -478,7 +478,7 @@ Q23 yes
 
 Q24 yes
 
-Q25 yes - both the language of the website and the message 
+Q25 yes - both the language of the website and the message
 
 Q26 yes
 
@@ -606,7 +606,7 @@ A few remaining decisions cover messaging, recovery, and daily use:
 
 ❓ **Q42 — Managing wedding details:** Should the admin section let you edit the date, times, address, navigation links, and Hebrew/English invitation text?
 
-➡️ Yes: make these editable. Require an explicit confirmation when changing the wedding time because it also changes the RSVP cutoff; changing details won’t automatically send messages.
+➡️ Yes: make these editable. Require an explicit confirmation when changing the wedding time because it can also change the RSVP cutoff when the cutoff is relative to the wedding time; changing details won’t automatically send messages.
 
 ---
 
@@ -630,7 +630,7 @@ Admin editing will focus on guest details and messaging: name, phone number, plu
 
 ➡️ Yes: that’s my recommendation. Otherwise, tell me which existing number you want to use; we’ll check its integration options before implementation.
 
-The agreed guest flow is: **personal invitation link → RSVP for themselves and optional named companion → editable response until 72 hours before the wedding → cancellation only afterward.** The invitation remains visible throughout.
+The agreed guest flow is: **personal invitation link → RSVP for themselves and optional named companion → editable response until the RSVP cutoff → cancellation only afterward.** The invitation remains visible throughout.
 
 Your admin dashboard will show unanswered, attending, declined, and cancelled invitations; companion details and potential duplicates; message failures; and reviewed sending batches.
 
@@ -647,7 +647,7 @@ Agreed: automated messages will use a dedicated wedding WhatsApp number; persona
 We’ve settled the scope:
 
 - **Guests:** unique invitation link, Hebrew/English, RSVP with optional named plus one, dietary requirements, saved-response display, Google Calendar, Waze, and address.
-- **Changes:** editable until 72 hours before the wedding; afterward, only full or companion cancellation. Invitation stays visible.
+- **Changes:** editable until the RSVP cutoff; afterward, only full or companion cancellation. Invitation stays visible.
 - **Admin:** two password-protected accounts, manual guest entry, guest/message settings, RSVP counts, duplicate-companion flags, and spreadsheet export.
 - **Messaging:** custom messages, selected automatic batches, per-guest exclusions, personal WhatsApp contact, and failed-message tracking.
 - **Access:** no guest verification; a forwarded link can access the original invitation.
@@ -674,7 +674,7 @@ You’re building a private wedding invitation and RSVP website for you and your
 
 **Response changes**
 
-- Guests can edit their response until **72 hours before the wedding**.
+- Guests can edit their response until the **RSVP cutoff**. The cutoff is set in code, either as a number of hours before the wedding (such as 72) or as a fixed time (such as the start of March 8).
 - After that, they can cancel their entire attendance or just their companion.
 - Other guest edits and additions are blocked after the cutoff.
 - The invitation remains visible.

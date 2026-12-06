@@ -1,16 +1,24 @@
-import { ClerkLoaded, ClerkLoading, RedirectToSignIn, Show } from '@clerk/react'
+import {
+  ClerkFailed,
+  ClerkLoaded,
+  ClerkLoading,
+  RedirectToSignIn,
+  Show,
+} from '@clerk/react'
 import { Outlet } from '@tanstack/react-router'
-import { ClerkStatusNotice } from './ClerkStatusNotice'
+import { Spinner } from '#/components/ui/spinner'
+import { AuthUnavailablePage } from '#/pages/AuthUnavailablePage'
 
+// Renders no layout of its own, only a spinner while Clerk loads, then
+// sends signed-out visitors straight to /login inside the app.
 export function AuthenticatedRoute() {
   return (
     <>
-      <ClerkStatusNotice />
+      <ClerkFailed>
+        <AuthUnavailablePage />
+      </ClerkFailed>
       <ClerkLoading>
-        <div
-          aria-hidden="true"
-          className="my-8 h-64 rounded-panel bg-surface-muted motion-safe:animate-pulse"
-        />
+        <Spinner className="size-8 text-primary" />
       </ClerkLoading>
       <ClerkLoaded>
         <SessionGuard />
@@ -23,10 +31,10 @@ export function AuthenticatedRoute() {
 function SessionGuard() {
   return (
     <>
-      <Show when={'signed-out'}>
+      <Show when="signed-out">
         <RedirectToSignIn />
       </Show>
-      <Show when={'signed-in'}>
+      <Show when="signed-in">
         <Outlet />
       </Show>
     </>

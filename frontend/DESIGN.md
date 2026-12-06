@@ -141,3 +141,12 @@ Breakpoints: 375px, 425px, 640px, 768px, 1024px, 1280px, 1536px
 ### Example Component Prompts
 
 - "Create hero: white background. Kraken-Brand 48px weight 700, letter-spacing -1px. Purple CTA (#7132f5, 12px radius, 13px 16px padding)."
+
+## 10. Guest Site
+
+The public home page (`/`) is for wedding guests, not admins, and deliberately departs from the Kraken style above:
+
+- Serif display type (`font-serif`) at normal weight for the couple's names and section titles
+- A soft lavender-to-white hero gradient (`from-preview to-canvas`) built from the existing purple tokens
+- One centered column (`max-w-xl`), mobile first, with cards that reuse the panel radius, border and shadow
+- A plain header with the couple's names and one link to the admin area; no sign-in or account UI
