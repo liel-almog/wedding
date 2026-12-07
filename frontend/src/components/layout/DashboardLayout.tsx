@@ -34,16 +34,6 @@ function DashboardHeader() {
   )
 }
 
-function DashboardFooter() {
-  return (
-    <footer
-      className={`${styles.edge} border-t border-divider bg-canvas text-ink-muted`}
-    >
-      <div className={`${styles.container} py-3 text-caption`}>{siteName}</div>
-    </footer>
-  )
-}
-
 // Admin shell, like dash.cloudflare.com. It lives under the _auth route, so it
 // only renders for signed-in users.
 export function DashboardLayout() {
@@ -61,7 +51,6 @@ export function DashboardLayout() {
           <Outlet />
         </div>
       </main>
-      <DashboardFooter />
     </div>
   )
 }

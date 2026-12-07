@@ -36,11 +36,13 @@ type Server struct {
 func New() (*Server, error) {
 	env := configs.GetEnv()
 
-	app := echo.New()
+	appConfig := echo.Config{
+		Logger:         slog.Default(),
+		JSONSerializer: V2JSONSerializer{},
+		IPExtractor:    echo.ExtractIPFromRealIPHeader(),
+	}
 
-	app.IPExtractor = echo.ExtractIPFromRealIPHeader()
-	app.JSONSerializer = V2JSONSerializer{}
-	app.Logger = slog.Default()
+	app := echo.NewWithConfig(appConfig)
 
 	app.Use(
 		requestLogger(),
