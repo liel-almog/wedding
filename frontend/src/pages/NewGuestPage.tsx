@@ -1,0 +1,193 @@
+import { useAuth } from '@clerk/react'
+import { useMutation } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
+import { useRef, useState } from 'react'
+import type { FormEvent } from 'react'
+import { z } from 'zod'
+import { Button, buttonVariants } from '#/components/ui/button'
+import {
+  createGuestMutation,
+  createGuestSchema,
+  rsvpOptions,
+} from '#/features/register/guest'
+import type { CreateGuestInput } from '#/features/register/guest'
+
+const inputClass =
+  'min-h-11 w-full rounded-field border border-control-border bg-canvas px-layout-sm py-layout-xs text-body aria-invalid:border-danger'
+
+const nameFields = [
+  {
+    name: 'firstName',
+    label: 'First name',
+    autoComplete: 'section-guest given-name',
+  },
+  {
+    name: 'lastName',
+    label: 'Last name',
+    autoComplete: 'section-guest family-name',
+  },
+] as const
+
+const optionalFields = [
+  { name: 'notes', label: 'Notes (optional)' },
+  { name: 'allergies', label: 'Allergies (optional)' },
+] as const
+
+export function NewGuestPage() {
+  const { getToken } = useAuth()
+  const mutation = useMutation(createGuestMutation(getToken))
+  const submitting = useRef(false)
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof CreateGuestInput, string[]>>
+  >({})
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (submitting.current) return
+
+    const form = event.currentTarget
+    const result = createGuestSchema.safeParse(
+      Object.fromEntries(new FormData(form)),
+    )
+    mutation.reset()
+
+    if (!result.success) {
+      const { fieldErrors } = z.flattenError(result.error)
+      setErrors(fieldErrors)
+      const firstInvalidField = result.error.issues[0]?.path[0]
+      if (typeof firstInvalidField === 'string') {
+        const control = form.elements.namedItem(firstInvalidField)
+        if (control instanceof HTMLElement) control.focus()
+      }
+      return
+    }
+
+    setErrors({})
+    submitting.current = true
+    mutation.mutate(result.data, {
+      onSuccess: () => form.reset(),
+      onSettled: () => {
+        submitting.current = false
+      },
+    })
+  }
+
+  function fieldError(field: keyof CreateGuestInput) {
+    const message = errors[field]?.[0]
+    return message ? (
+      <p id={`${field}-error`} className="text-caption text-danger">
+        {message}
+      </p>
+    ) : null
+  }
+
+  return (
+    <section className="mx-auto max-w-[42rem] py-[clamp(2rem,5vw,var(--spacing-layout-xxl))]">
+      <h1>Add guest</h1>
+      <form className="mt-layout-lg" noValidate onSubmit={submit}>
+        <fieldset disabled={mutation.isPending} className="grid gap-layout-md">
+          <div className="grid gap-layout-md sm:grid-cols-2">
+            {nameFields.map(({ name, label, autoComplete }) => (
+              <div key={name} className="grid gap-layout-xxs">
+                <label htmlFor={name}>{label}</label>
+                <input
+                  id={name}
+                  name={name}
+                  className={inputClass}
+                  autoComplete={autoComplete}
+                  required
+                  aria-invalid={Boolean(errors[name])}
+                  aria-describedby={errors[name] ? `${name}-error` : undefined}
+                />
+                {fieldError(name)}
+              </div>
+            ))}
+          </div>
+
+          <div className="grid gap-layout-xxs">
+            <label htmlFor="phoneNumber">Phone number</label>
+            <input
+              id="phoneNumber"
+              name="phoneNumber"
+              className={inputClass}
+              type="tel"
+              autoComplete="section-guest tel"
+              required
+              aria-invalid={Boolean(errors.phoneNumber)}
+              aria-describedby={
+                errors.phoneNumber ? 'phoneNumber-error' : 'phoneNumber-help'
+              }
+            />
+            {errors.phoneNumber ? (
+              fieldError('phoneNumber')
+            ) : (
+              <p id="phoneNumber-help" className="text-caption">
+                Use the international format, for example +972501234567.
+              </p>
+            )}
+          </div>
+
+          <div className="grid gap-layout-xxs">
+            <label htmlFor="rsvp">RSVP</label>
+            <select
+              id="rsvp"
+              name="rsvp"
+              className={inputClass}
+              defaultValue=""
+              required
+              aria-invalid={Boolean(errors.rsvp)}
+              aria-describedby={errors.rsvp ? 'rsvp-error' : undefined}
+            >
+              <option value="" disabled>
+                Select a reply
+              </option>
+              {Object.entries(rsvpOptions).map(([label, rsvp]) => (
+                <option key={rsvp} value={rsvp}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            {fieldError('rsvp')}
+          </div>
+
+          {optionalFields.map(({ name, label }) => (
+            <div key={name} className="grid gap-layout-xxs">
+              <label htmlFor={name}>{label}</label>
+              <textarea
+                id={name}
+                name={name}
+                className={inputClass}
+                rows={3}
+                aria-invalid={Boolean(errors[name])}
+                aria-describedby={errors[name] ? `${name}-error` : undefined}
+              />
+              {fieldError(name)}
+            </div>
+          ))}
+        </fieldset>
+
+        {mutation.isError ? (
+          <p role="alert" className="mt-layout-md text-danger">
+            {mutation.error.message}
+          </p>
+        ) : null}
+        <div role="status">
+          {mutation.isSuccess ? (
+            <p className="mt-layout-md text-success">
+              Guest added. Guest ID {mutation.data.id}.
+            </p>
+          ) : null}
+        </div>
+
+        <div className="mt-layout-lg flex flex-wrap gap-layout-xs">
+          <Button type="submit" disabled={mutation.isPending}>
+            {mutation.isPending ? 'Adding guest…' : 'Add guest'}
+          </Button>
+          <Link to="/admin" className={buttonVariants({ variant: 'ghost' })}>
+            Back to guest list
+          </Link>
+        </div>
+      </form>
+    </section>
+  )
+}

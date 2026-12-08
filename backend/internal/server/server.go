@@ -60,9 +60,10 @@ func New() (*Server, error) {
 		return c.String(http.StatusOK, "OK\n")
 	})
 
-	api.Use(auth.RequireClerk())
+	requireClerk := auth.RequireClerk()
+	api.GET("/me", routes.Profile, requireClerk)
 
-	api.GET("/me", routes.Profile)
+	routes.RegisterGuest(api)
 
 	return &Server{httpServer: &http.Server{
 		Addr:              ":" + env.Port,
