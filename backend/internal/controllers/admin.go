@@ -10,11 +10,12 @@ import (
 )
 
 type AdminController interface {
+	AdminIdentity(c *echo.Context) error
 }
 
 type adminControllerImpl struct{ adminService services.AdminService }
 
-func AdminIdentity(c *echo.Context) error {
+func (*adminControllerImpl) AdminIdentity(c *echo.Context) error {
 	userID, err := auth.UserID(c.Request().Context())
 	if err != nil {
 		return err

@@ -1,62 +1,63 @@
 package controllers
 
 import (
+	"errors"
+	"net/http"
+
 	"github.com/labstack/echo/v5"
-	"github.com/liel-almog/wedding/internal/configs"
+	"github.com/liel-almog/wedding/internal/errors/apperrors"
+	"github.com/liel-almog/wedding/internal/models"
 	"github.com/liel-almog/wedding/internal/services"
 )
 
+// GuestController handles guest HTTP requests.
 type GuestController interface {
-	Get(c *echo.Context) error
-	Put(c *echo.Context) error
-	List(c *echo.Context) error
-	PutBatch(c *echo.Context) error
 	Create(c *echo.Context) error
 }
 
-type guestControllerImpl struct{ GuestService services.GuestService }
-
-func (g *guestControllerImpl) Get(c *echo.Context) error {
-	return nil
+type guestController struct {
+	guests services.GuestService
 }
 
-func (g *guestControllerImpl) Put(c *echo.Context) error {
-	return nil
+func NewGuestController(guests services.GuestService) GuestController {
+	return &guestController{guests: guests}
 }
 
-func (g *guestControllerImpl) List(c *echo.Context) error {
-	return nil
+type guestDetailsJSON struct {
+	FirstName   string           `json:"firstName"`
+	LastName    string           `json:"lastName"`
+	PhoneNumber string           `json:"phoneNumber"`
+	RSVP        models.GuestRSVP `json:"rsvp"`
+	Notes       string           `json:"notes"`
+	Allergies   string           `json:"allergies"`
 }
 
-func (g *guestControllerImpl) PutBatch(c *echo.Context) error {
-	return nil
+type createGuestResponse struct {
+	ID int64 `json:"id"`
+	guestDetailsJSON
 }
 
-type CreateInput struct {
-	FirstName   string `json:"firstName" validate:"required,max=100"`
-	LastName    string `json:"lastName" validate:"max=100"`
-	PhoneNumber string `json:"phoneNumber" validate:"required"`
-	RSVP        string `json:"rsvp" validate:"required,oneof=attending maybe declined"`
-	Notes       string `json:"notes" validate:"max=1000"`
-	Allergies   string `json:"allergies" validate:"max=1000"`
-}
-
-func (g *guestControllerImpl) Create(c *echo.Context) error {
+func (h *guestController) Create(c *echo.Context) error {
 	c.Response().Header().Set(echo.HeaderCacheControl, "no-store")
 
-	validator := configs.GetValidator()
-	var input CreateInput
+	req := c.Request()
 
+	var input guestDetailsJSON
 	if err := c.Bind(&input); err != nil {
 		return err
 	}
-	if err := validator.Struct(input); err != nil {
-		return err
+
+	guest, err := h.guests.Create(req.Context(), models.GuestDetails(input))
+	switch {
+	case errors.Is(err, services.ErrInvalidGuest):
+		return echo.NewHTTPError(http.StatusUnprocessableEntity, "Check the guest details and try again.")
+	case err != nil:
+		apperrors.Log(req.Context(), "create guest", err)
+		return echo.ErrInternalServerError
 	}
 
-	return nil
-}
-
-func NewGuestController(guestService services.GuestService) GuestController {
-	return &guestControllerImpl{GuestService: guestService}
+	return c.JSON(http.StatusCreated, createGuestResponse{
+		ID:               guest.ID,
+		guestDetailsJSON: guestDetailsJSON(guest.GuestDetails),
+	})
 }

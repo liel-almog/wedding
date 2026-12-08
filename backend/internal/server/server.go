@@ -12,8 +12,12 @@ import (
 	"github.com/labstack/echo/v5/middleware"
 	"github.com/liel-almog/wedding/internal/auth"
 	"github.com/liel-almog/wedding/internal/configs"
+	"github.com/liel-almog/wedding/internal/controllers"
+	"github.com/liel-almog/wedding/internal/database"
 	"github.com/liel-almog/wedding/internal/errors/apperrors"
+	"github.com/liel-almog/wedding/internal/repositories"
 	"github.com/liel-almog/wedding/internal/routes"
+	"github.com/liel-almog/wedding/internal/services"
 )
 
 const (
@@ -63,7 +67,9 @@ func New() (*Server, error) {
 	requireClerk := auth.RequireClerk()
 	api.GET("/me", routes.Profile, requireClerk)
 
-	routes.RegisterGuest(api)
+	guestRepository := repositories.NewGuestRepository(database.Pool())
+	guestService := services.NewGuestService(guestRepository)
+	routes.RegisterGuest(api, controllers.NewGuestController(guestService), requireClerk)
 
 	return &Server{httpServer: &http.Server{
 		Addr:              ":" + env.Port,
