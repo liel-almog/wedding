@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/labstack/echo/v5"
+	"github.com/liel-almog/wedding/internal/configs"
 	"github.com/liel-almog/wedding/internal/errors/apperrors"
 	"github.com/liel-almog/wedding/internal/models"
 	"github.com/liel-almog/wedding/internal/services"
@@ -15,15 +16,15 @@ type GuestController interface {
 	Create(c *echo.Context) error
 }
 
-type guestController struct {
-	guests services.GuestService
+type guestControllerImpl struct {
+	guestService services.GuestService
 }
 
 func NewGuestController(guests services.GuestService) GuestController {
-	return &guestController{guests: guests}
+	return &guestControllerImpl{guestService: guests}
 }
 
-type guestDetailsJSON struct {
+type createGuestInput struct {
 	FirstName   string           `json:"firstName"`
 	LastName    string           `json:"lastName"`
 	PhoneNumber string           `json:"phoneNumber"`
@@ -32,22 +33,28 @@ type guestDetailsJSON struct {
 	Allergies   string           `json:"allergies"`
 }
 
-type createGuestResponse struct {
+type createGuestOutput struct {
 	ID int64 `json:"id"`
-	guestDetailsJSON
+	createGuestInput
 }
 
-func (h *guestController) Create(c *echo.Context) error {
+func (h *guestControllerImpl) Create(c *echo.Context) error {
 	c.Response().Header().Set(echo.HeaderCacheControl, "no-store")
 
 	req := c.Request()
+	validator := configs.GetValidator()
 
-	var input guestDetailsJSON
+	var input createGuestInput
 	if err := c.Bind(&input); err != nil {
 		return err
 	}
 
-	guest, err := h.guests.Create(req.Context(), models.GuestDetails(input))
+	if err := validator.StructCtx(req.Context(), &input); err != nil {
+		return err
+	}
+
+	data := models.GuestDetails(input)
+	guest, err := h.guestService.Create(req.Context(), &data)
 	switch {
 	case errors.Is(err, services.ErrInvalidGuest):
 		return echo.NewHTTPError(http.StatusUnprocessableEntity, "Check the guest details and try again.")
@@ -56,8 +63,8 @@ func (h *guestController) Create(c *echo.Context) error {
 		return echo.ErrInternalServerError
 	}
 
-	return c.JSON(http.StatusCreated, createGuestResponse{
+	return c.JSON(http.StatusCreated, createGuestOutput{
 		ID:               guest.ID,
-		guestDetailsJSON: guestDetailsJSON(guest.GuestDetails),
+		createGuestInput: createGuestInput(guest.GuestDetails),
 	})
 }

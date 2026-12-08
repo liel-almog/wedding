@@ -1,16 +1,12 @@
-import { useAuth } from '@clerk/react'
 import { useMutation } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { z } from 'zod'
 import { Button, buttonVariants } from '#/components/ui/button'
-import {
-  createGuestMutation,
-  createGuestSchema,
-  rsvpOptions,
-} from '#/features/register/guest'
-import type { CreateGuestInput } from '#/features/register/guest'
+import { createGuestMutation } from '#/features/register/guest'
+import type { CreateGuestInput } from '#/models/guest.model'
+import { createGuestSchema, rsvpOptions } from '#/models/guest.model'
 
 const inputClass =
   'min-h-11 w-full rounded-field border border-control-border bg-canvas px-layout-sm py-layout-xs text-body aria-invalid:border-danger'
@@ -34,8 +30,7 @@ const optionalFields = [
 ] as const
 
 export function NewGuestPage() {
-  const { getToken } = useAuth()
-  const mutation = useMutation(createGuestMutation(getToken))
+  const mutation = useMutation(createGuestMutation())
   const submitting = useRef(false)
   const [errors, setErrors] = useState<
     Partial<Record<keyof CreateGuestInput, string[]>>
@@ -86,7 +81,7 @@ export function NewGuestPage() {
       <h1>Add guest</h1>
       <form className="mt-layout-lg" noValidate onSubmit={submit}>
         <fieldset disabled={mutation.isPending} className="grid gap-layout-md">
-          <div className="grid gap-layout-md sm:grid-cols-2">
+          <div className="grid items-start gap-layout-md sm:grid-cols-2">
             {nameFields.map(({ name, label, autoComplete }) => (
               <div key={name} className="grid gap-layout-xxs">
                 <label htmlFor={name}>{label}</label>
