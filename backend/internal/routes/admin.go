@@ -17,5 +17,5 @@ func RegisterAdmin(api *echo.Group) {
 	adminController := controllers.NewAdminController(adminService)
 	requireClerk := auth.RequireClerk()
 
-	admin.GET("", adminController.AdminIdentity, requireClerk)
+	admin.GET("/profile", adminController.Profile, requireClerk)
 }

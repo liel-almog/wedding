@@ -19,7 +19,6 @@ func (s GuestRSVP) Valid() bool {
 	}
 }
 
-// GuestDetails contains the editable details of a guest.
 type GuestDetails struct {
 	FirstName   string    `validate:"required,max=100,excludesrune=\x00"`
 	LastName    string    `validate:"required,max=100,excludesrune=\x00"`

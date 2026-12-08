@@ -11,7 +11,7 @@ import (
 
 // GuestRepository persists guest records in PostgreSQL.
 type GuestRepository interface {
-	InsertGuest(ctx context.Context, details models.GuestDetails) (models.Guest, error)
+	Insert(ctx context.Context, details models.GuestDetails) (models.Guest, error)
 }
 
 type guestRepository struct {
@@ -22,7 +22,7 @@ func NewGuestRepository(pool *pgxpool.Pool) GuestRepository {
 	return &guestRepository{pool: pool}
 }
 
-func (r *guestRepository) InsertGuest(ctx context.Context, details models.GuestDetails) (models.Guest, error) {
+func (r *guestRepository) Insert(ctx context.Context, details models.GuestDetails) (models.Guest, error) {
 	const query = `
 		INSERT INTO guests (first_name, last_name, phone_number, rsvp, notes, allergies)
 		VALUES (@first_name, @last_name, @phone_number, @rsvp, @notes, @allergies)

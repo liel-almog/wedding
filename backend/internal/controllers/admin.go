@@ -11,6 +11,7 @@ import (
 
 type AdminController interface {
 	AdminIdentity(c *echo.Context) error
+	Profile(c *echo.Context) error
 }
 
 type adminControllerImpl struct{ adminService services.AdminService }
@@ -22,6 +23,16 @@ func (*adminControllerImpl) AdminIdentity(c *echo.Context) error {
 	}
 
 	return c.JSON(http.StatusOK, models.Admin{UserID: userID})
+}
+
+func (*adminControllerImpl) Profile(c *echo.Context) error {
+	ctx := c.Request().Context()
+	customClaims, err := auth.ClerkCustomClaims(ctx)
+	if err != nil {
+		return err
+	}
+
+	return c.JSON(http.StatusOK, map[string]any{"fullName": customClaims.FullName})
 }
 
 func NewAdminController(ad services.AdminService) AdminController {

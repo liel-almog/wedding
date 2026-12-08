@@ -36,5 +36,5 @@ func (s *guestService) Create(ctx context.Context, details models.GuestDetails) 
 		return models.Guest{}, ErrInvalidGuest
 	}
 
-	return s.guests.InsertGuest(ctx, details)
+	return s.guests.Insert(ctx, details)
 }

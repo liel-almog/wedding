@@ -10,14 +10,9 @@ import (
 
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
-	"github.com/liel-almog/wedding/internal/auth"
 	"github.com/liel-almog/wedding/internal/configs"
-	"github.com/liel-almog/wedding/internal/controllers"
-	"github.com/liel-almog/wedding/internal/database"
 	"github.com/liel-almog/wedding/internal/errors/apperrors"
-	"github.com/liel-almog/wedding/internal/repositories"
 	"github.com/liel-almog/wedding/internal/routes"
-	"github.com/liel-almog/wedding/internal/services"
 )
 
 const (
@@ -58,18 +53,14 @@ func New() (*Server, error) {
 		middleware.BodyLimit(maxBodyBytes),
 	)
 
-	api := app.Group("/api")
-
-	api.GET("/health", func(c *echo.Context) error {
+	app.GET("/health", func(c *echo.Context) error {
 		return c.String(http.StatusOK, "OK\n")
 	})
 
-	requireClerk := auth.RequireClerk()
-	api.GET("/me", routes.Profile, requireClerk)
+	api := app.Group("/api")
 
-	guestRepository := repositories.NewGuestRepository(database.Pool())
-	guestService := services.NewGuestService(guestRepository)
-	routes.RegisterGuest(api, controllers.NewGuestController(guestService), requireClerk)
+	routes.RegisterGuest(api)
+	routes.RegisterAdmin(api)
 
 	return &Server{httpServer: &http.Server{
 		Addr:              ":" + env.Port,
