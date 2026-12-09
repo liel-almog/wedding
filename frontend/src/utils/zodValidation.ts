@@ -1,4 +1,3 @@
-import validator from 'validator'
 import { z } from 'zod'
 
 export const errorMessages = {
@@ -37,8 +36,8 @@ const stringSchema = z.string().trim().max(255)
 const textAreaSchema = z.string().trim().max(2000)
 const dateLike = z.union([z.number(), z.string(), z.date()])
 
-// Backslash does not need to be escaped in character sets.
-const validRegex = /^[a-zA-Z0-9\u0590-\u05FF-.,?!:';"(){}[\]/+\\ \n\t]*/giu
+const validRegex = /^[a-zA-Z0-9\u0590-\u05FF.,?!:';"(){}[\]/+\\ \n\t-]*$/u
+const hebrewOrEnglishWord = /^(?:[\u05D0-\u05EA0-9]+|[a-z0-9]+)$/i
 
 export const customValidation = {
   alphabet: stringSchema.regex(
@@ -46,84 +45,40 @@ export const customValidation = {
     errorMessages.alphabet,
   ),
 
-  english: stringSchema.regex(/^[a-zA-z]*$/i, errorMessages.english),
+  english: stringSchema.regex(/^[a-zA-Z]*$/i, errorMessages.english),
 
-  localPhone: stringSchema.refine(
-    (str) => validator.isMobilePhone(str, ['he-IL']),
-    {
-      message: errorMessages.localPhone,
-    },
+  url: z.url().trim().max(1000),
+  phone: z.e164({ error: errorMessages.phone }),
+
+  email: z.email({ error: errorMessages.email }),
+  dateLikeToDate: dateLike.pipe(z.coerce.date({ error: errorMessages.date })),
+
+  alphanumericHebEn: stringSchema.refine(
+    (value) => hebrewOrEnglishWord.test(value.replace(/[-, ]/g, '')),
+    errorMessages.alphanumericHebEn,
   ),
 
-  url: z.url({ message: errorMessages.url }).max(1000).trim(),
-
-  email: stringSchema.email(errorMessages.email),
-  dateLikeToDate: dateLike.pipe(
-    z.coerce.date({
-      error: (issue) => {
-        if (!issue.input) {
-          return { message: errorMessages.required }
-        }
-
-        if (!validator.isDate(issue.input)) {
-          return { message: errorMessages.date }
-        }
-      },
-    }),
+  enumOption: stringSchema.refine(
+    (value) => hebrewOrEnglishWord.test(value.replace(/['\\ /]/g, '')),
+    errorMessages.enumOption,
   ),
-
-  alphanumericHebEn: stringSchema.refine((value: string) => {
-    const isHebrew = validator.isAlphanumeric(value, 'he', {
-      ignore: '-, ',
-    })
-    const isEnglish = validator.isAlphanumeric(value, 'en-US', {
-      ignore: '-, ',
-    })
-
-    return isHebrew || isEnglish
-  }, errorMessages.alphanumericHebEn),
-
-  enumOption: stringSchema.refine((value: string) => {
-    const isHebrew = validator.isAlphanumeric(value, 'he', {
-      ignore: "'\\ /",
-    })
-    const isEnglish = validator.isAlphanumeric(value, 'en-US', {
-      ignore: "'\\ /",
-    })
-
-    return isHebrew || isEnglish
-  }, errorMessages.enumOption),
 
   text: stringSchema.regex(validRegex, errorMessages.text),
 
   longText: textAreaSchema.regex(validRegex, errorMessages.text),
 }
 
-const CustomErrorMap: z.core.$ZodErrorMap = (error, ctx) => {
-  /*
-  This is where you override the various error codes
-  */
-  switch (error.code) {
-    case z.ZodIssueCode.invalid_date:
-      return { message: errorMessages.date }
-    case z.ZodIssueCode.invalid_type:
-      if (error.received !== 'undefined') {
-        return {
-          message: `סוג הערך שגוי, הסוג הרצוי הוא ${error.expected}`,
-        }
-      } else {
-        return { message: errorMessages.required }
-      }
-    case z.ZodIssueCode.invalid_enum_value:
-      return { message: errorMessages.enumOption }
-    case z.ZodIssueCode.too_big:
-      return { message: errorMessages.maxNumber }
-    case z.ZodIssueCode.too_small:
-      return { message: errorMessages.minNumber }
+export const customErrorMap: z.core.$ZodErrorMap = (issue) => {
+  switch (issue.code) {
+    case 'invalid_type':
+      if (issue.input === undefined) return errorMessages.required
+      if (issue.expected === 'date') return errorMessages.date
+      return `סוג הערך שגוי, הסוג הרצוי הוא ${issue.expected}`
+    case 'invalid_value':
+      return errorMessages.enumOption
+    case 'too_big':
+      return errorMessages.maxNumber
+    case 'too_small':
+      return errorMessages.minNumber
   }
-
-  // fall back to default message!
-  return { message: ctx.defaultError }
 }
-
-z.setErrorMap(CustomErrorMap)

@@ -5,7 +5,6 @@ import (
 	"net/http"
 
 	"github.com/labstack/echo/v5"
-	"github.com/liel-almog/wedding/internal/configs"
 	"github.com/liel-almog/wedding/internal/errors/apperrors"
 	"github.com/liel-almog/wedding/internal/models"
 	"github.com/liel-almog/wedding/internal/services"
@@ -42,14 +41,9 @@ func (h *guestControllerImpl) Create(c *echo.Context) error {
 	c.Response().Header().Set(echo.HeaderCacheControl, "no-store")
 
 	req := c.Request()
-	validator := configs.GetValidator()
 
 	var input createGuestInput
 	if err := c.Bind(&input); err != nil {
-		return err
-	}
-
-	if err := validator.StructCtx(req.Context(), &input); err != nil {
 		return err
 	}
 

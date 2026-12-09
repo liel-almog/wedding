@@ -11,7 +11,11 @@ import (
 var guestPhonePattern = regexp.MustCompile(`^\+[1-9][0-9]{1,14}$`)
 
 func phoneValidationFunc(fl validator.FieldLevel) bool {
-	num, err := phonenumbers.Parse(fl.Field().String(), "IL") // fallback region if '+' is omitted
+	phone := fl.Field().String()
+	if !guestPhonePattern.MatchString(phone) {
+		return false
+	}
+	num, err := phonenumbers.Parse(phone, "")
 	if err != nil {
 		return false
 	}
