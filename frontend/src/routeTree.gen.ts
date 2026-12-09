@@ -16,6 +16,7 @@ import { Route as AuthDashboardRouteRouteImport } from './routes/_auth/_dashboar
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as AuthDashboardAdminIndexRouteImport } from './routes/_auth/_dashboard/admin/index'
 import { Route as AuthDashboardAdminSplatRouteImport } from './routes/_auth/_dashboard/admin/$'
+import { Route as AuthDashboardGuestsNewRouteImport } from './routes/_auth/_dashboard/guests/new'
 
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/_auth',
@@ -49,17 +50,24 @@ const AuthDashboardAdminSplatRoute = AuthDashboardAdminSplatRouteImport.update({
   path: '/admin/$',
   getParentRoute: () => AuthDashboardRouteRoute,
 } as any)
+const AuthDashboardGuestsNewRoute = AuthDashboardGuestsNewRouteImport.update({
+  id: '/guests/new',
+  path: '/guests/new',
+  getParentRoute: () => AuthDashboardRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
   '/login': typeof LoginRoute
   '/admin/$': typeof AuthDashboardAdminSplatRoute
+  '/guests/new': typeof AuthDashboardGuestsNewRoute
   '/admin/': typeof AuthDashboardAdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof SiteIndexRoute
   '/login': typeof LoginRoute
   '/admin/$': typeof AuthDashboardAdminSplatRoute
+  '/guests/new': typeof AuthDashboardGuestsNewRoute
   '/admin': typeof AuthDashboardAdminIndexRoute
 }
 export interface FileRoutesById {
@@ -70,13 +78,14 @@ export interface FileRoutesById {
   '/_auth/_dashboard': typeof AuthDashboardRouteRouteWithChildren
   '/_site/': typeof SiteIndexRoute
   '/_auth/_dashboard/admin/$': typeof AuthDashboardAdminSplatRoute
+  '/_auth/_dashboard/guests/new': typeof AuthDashboardGuestsNewRoute
   '/_auth/_dashboard/admin/': typeof AuthDashboardAdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/admin/$' | '/admin/'
+  fullPaths: '/' | '/login' | '/admin/$' | '/guests/new' | '/admin/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/admin/$' | '/admin'
+  to: '/' | '/login' | '/admin/$' | '/guests/new' | '/admin'
   id:
     | '__root__'
     | '/_auth'
@@ -85,6 +94,7 @@ export interface FileRouteTypes {
     | '/_auth/_dashboard'
     | '/_site/'
     | '/_auth/_dashboard/admin/$'
+    | '/_auth/_dashboard/guests/new'
     | '/_auth/_dashboard/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -145,16 +155,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthDashboardAdminSplatRouteImport
       parentRoute: typeof AuthDashboardRouteRoute
     }
+    '/_auth/_dashboard/guests/new': {
+      id: '/_auth/_dashboard/guests/new'
+      path: '/guests/new'
+      fullPath: '/guests/new'
+      preLoaderRoute: typeof AuthDashboardGuestsNewRouteImport
+      parentRoute: typeof AuthDashboardRouteRoute
+    }
   }
 }
 
 interface AuthDashboardRouteRouteChildren {
   AuthDashboardAdminSplatRoute: typeof AuthDashboardAdminSplatRoute
+  AuthDashboardGuestsNewRoute: typeof AuthDashboardGuestsNewRoute
   AuthDashboardAdminIndexRoute: typeof AuthDashboardAdminIndexRoute
 }
 
 const AuthDashboardRouteRouteChildren: AuthDashboardRouteRouteChildren = {
   AuthDashboardAdminSplatRoute: AuthDashboardAdminSplatRoute,
+  AuthDashboardGuestsNewRoute: AuthDashboardGuestsNewRoute,
   AuthDashboardAdminIndexRoute: AuthDashboardAdminIndexRoute,
 }
 

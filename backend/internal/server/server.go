@@ -10,7 +10,6 @@ import (
 
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
-	"github.com/liel-almog/wedding/internal/auth"
 	"github.com/liel-almog/wedding/internal/configs"
 	"github.com/liel-almog/wedding/internal/errors/apperrors"
 	"github.com/liel-almog/wedding/internal/routes"
@@ -36,11 +35,13 @@ type Server struct {
 func New() (*Server, error) {
 	env := configs.GetEnv()
 
-	app := echo.New()
+	appConfig := echo.Config{
+		Logger:         slog.Default(),
+		JSONSerializer: V2JSONSerializer{},
+		IPExtractor:    echo.ExtractIPFromRealIPHeader(),
+	}
 
-	app.IPExtractor = echo.ExtractIPFromRealIPHeader()
-	app.JSONSerializer = V2JSONSerializer{}
-	app.Logger = slog.Default()
+	app := echo.NewWithConfig(appConfig)
 
 	app.Use(
 		requestLogger(),
@@ -52,15 +53,14 @@ func New() (*Server, error) {
 		middleware.BodyLimit(maxBodyBytes),
 	)
 
-	api := app.Group("/api")
-
-	api.GET("/health", func(c *echo.Context) error {
+	app.GET("/health", func(c *echo.Context) error {
 		return c.String(http.StatusOK, "OK\n")
 	})
 
-	api.Use(auth.RequireClerk())
+	api := app.Group("/api")
 
-	api.GET("/me", routes.Profile)
+	routes.RegisterGuest(api)
+	routes.RegisterAdmin(api)
 
 	return &Server{httpServer: &http.Server{
 		Addr:              ":" + env.Port,

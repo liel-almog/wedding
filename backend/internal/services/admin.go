@@ -1,8 +1,6 @@
 package services
 
 import (
-	"context"
-
 	"github.com/liel-almog/wedding/internal/repositories"
 )
 
@@ -13,6 +11,6 @@ type adminServiceImpl struct {
 	adminRepository repositories.AdminRepository
 }
 
-func (a adminServiceImpl) Authorize(ctx context.Context, userID string) error {
-	return nil
+func NewAdminService(adminRepository repositories.AdminRepository) AdminService {
+	return &adminServiceImpl{adminRepository: adminRepository}
 }

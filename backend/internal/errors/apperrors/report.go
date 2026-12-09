@@ -16,8 +16,8 @@ type ErrorLogger interface {
 }
 
 // Log reports a failure at the boundary that handles it. Structured error
-// details take precedence over error text. Raw PostgreSQL errors expose only
-// their SQLSTATE because their messages can contain row values.
+// details take precedence over error text. For PostgreSQL errors, it records
+// the SQLSTATE and primary message.
 func Log(ctx context.Context, message string, err error, attrs ...any) {
 	attrs = append(attrs, "error_type", fmt.Sprintf("%T", err))
 	pgErr, isPostgresError := errors.AsType[*pgconn.PgError](err)
@@ -28,7 +28,7 @@ func Log(ctx context.Context, message string, err error, attrs ...any) {
 	}
 
 	if isPostgresError {
-		attrs = append(attrs, "sqlstate", pgErr.Code)
+		attrs = append(attrs, "sqlstate", pgErr.Code, "cause_message", pgErr.Message)
 	}
 
 	cause := err

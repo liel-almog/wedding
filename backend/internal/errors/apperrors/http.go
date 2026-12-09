@@ -10,11 +10,20 @@ func toEchoError(status int) *echo.HTTPError {
 	return echo.NewHTTPError(status, http.StatusText(status))
 }
 
+func ToEchoErrorWithMessage(status int, message string) *echo.HTTPError {
+	return echo.NewHTTPError(status, message)
+}
+
 // HTTP errors use Echo's native type. Return shared values directly, or call
 // Wrap to attach a cause without mutating the shared error or exposing its cause.
 var (
 	ErrConflict            = toEchoError(http.StatusConflict)
 	ErrUnprocessableEntity = toEchoError(http.StatusUnprocessableEntity)
+
+	ErrGuestPhoneConflict = echo.NewHTTPError(
+		http.StatusConflict,
+		"A guest with this phone number already exists. Edit that guest or enter a different phone number.",
+	)
 )
 
 // Examples
