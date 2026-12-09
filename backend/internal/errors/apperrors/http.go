@@ -15,6 +15,11 @@ func toEchoError(status int) *echo.HTTPError {
 var (
 	ErrConflict            = toEchoError(http.StatusConflict)
 	ErrUnprocessableEntity = toEchoError(http.StatusUnprocessableEntity)
+
+	ErrGuestPhoneConflict = echo.NewHTTPError(
+		http.StatusConflict,
+		"A guest with this phone number already exists. Edit that guest or enter a different phone number.",
+	)
 )
 
 // Examples

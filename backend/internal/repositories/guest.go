@@ -6,6 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/liel-almog/wedding/internal/errors/apperrors"
 	"github.com/liel-almog/wedding/internal/errors/pgerrors"
 	"github.com/liel-almog/wedding/internal/models"
 )
@@ -47,7 +48,7 @@ func (r *guestRepository) Insert(ctx context.Context, details *models.GuestField
 	}
 
 	if pgerrors.HasAnySQLState(err, pgerrors.UniqueViolation) {
-		return models.Guest{}, fmt.Errorf("insert guest: unique constraint violated: %w", err)
+		return models.Guest{}, fmt.Errorf("insert guest: %w: %w", apperrors.ErrGuestPhoneAlreadyExists, err)
 	}
 	return models.Guest{}, fmt.Errorf("insert guest: %w", err)
 }

@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"errors"
 	"net/http"
 
 	"github.com/labstack/echo/v5"
@@ -43,7 +44,10 @@ func (h *guestControllerImpl) Create(c *echo.Context) error {
 	guest, err := h.guestService.Create(req.Context(), &data)
 	if err != nil {
 		apperrors.Log(req.Context(), "create guest", err)
-		return echo.ErrInternalServerError
+		if errors.Is(err, apperrors.ErrGuestPhoneAlreadyExists) {
+			return apperrors.ErrGuestPhoneConflict.Wrap(err)
+		}
+		return err
 	}
 
 	return c.JSON(http.StatusCreated, dto.ToGuestResponse(guest))
