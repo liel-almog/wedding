@@ -40,12 +40,12 @@ func (h *guestControllerImpl) Create(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusUnprocessableEntity, "Check the guest details and try again.")
 	}
 
-	data := input.ToGuestDetails()
+	data := input.ToGuestFields()
 	guest, err := h.guestService.Create(req.Context(), &data)
 	if err != nil {
 		apperrors.Log(req.Context(), "create guest", err)
 		if errors.Is(err, apperrors.ErrGuestPhoneAlreadyExists) {
-			return apperrors.ErrGuestPhoneConflict.Wrap(err)
+			return apperrors.ToEchoErrorWithMessage(http.StatusConflict, apperrors.ErrGuestPhoneAlreadyExists.Error())
 		}
 		return err
 	}

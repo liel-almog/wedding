@@ -25,8 +25,8 @@ func (input *CreateGuestRequest) Normalize() {
 	input.Allergies = strings.TrimSpace(input.Allergies)
 }
 
-// ToGuestDetails maps validated input to the service's guest data.
-func (input CreateGuestRequest) ToGuestDetails() models.GuestFields {
+// ToGuestFields maps validated input to the guest service input.
+func (input CreateGuestRequest) ToGuestFields() models.GuestFields {
 	return models.GuestFields{
 		FirstName:   input.FirstName,
 		LastName:    input.LastName,

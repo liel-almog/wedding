@@ -26,9 +26,9 @@ func NewGuestRepository(pool *pgxpool.Pool) GuestRepository {
 
 func (r *guestRepository) Insert(ctx context.Context, details *models.GuestFields) (models.Guest, error) {
 	const query = `
-		INSERT INTO guest (first_name, last_name, phone_number, rsvp, notes, allergies)
-		VALUES (@first_name, @last_name, @phone_number, @rsvp, @notes, @allergies)
-		RETURNING id, first_name, last_name, phone_number, rsvp, notes, allergies
+		INSERT INTO guest (first_name, last_name, phone_number, rsvp, notes, allergies, phone_hash)
+		VALUES (@first_name, @last_name, @phone_number, @rsvp, @notes, @allergies, @phone_hash)
+		RETURNING id, first_name, last_name, phone_number, rsvp, notes, allergies, phone_hash
 	`
 
 	rows, err := r.pool.Query(ctx, query, pgx.StrictNamedArgs{
@@ -38,6 +38,7 @@ func (r *guestRepository) Insert(ctx context.Context, details *models.GuestField
 		"rsvp":         details.RSVP,
 		"notes":        details.Notes,
 		"allergies":    details.Allergies,
+		"phone_hash":   details.PhoneHash,
 	})
 	if err == nil {
 		var guest models.Guest

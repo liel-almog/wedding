@@ -1,6 +1,5 @@
 package models
 
-// GuestRSVP is the attendance status recorded for a guest.
 type GuestRSVP string
 
 const (
@@ -9,7 +8,6 @@ const (
 	GuestRSVPDeclined  GuestRSVP = "declined"
 )
 
-// Valid reports whether the status can be stored for a guest.
 func (s GuestRSVP) Valid() bool {
 	switch s {
 	case GuestRSVPAttending, GuestRSVPMaybe, GuestRSVPDeclined:
@@ -26,9 +24,9 @@ type GuestFields struct {
 	RSVP        GuestRSVP
 	Notes       string
 	Allergies   string
+	PhoneHash   []byte
 }
 
-// Guest is a saved guest record.
 type Guest struct {
 	ID int64
 	GuestFields
