@@ -1,6 +1,6 @@
 BEGIN;
 
-CREATE TABLE guests (
+CREATE TABLE guest (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     first_name varchar(100) NOT NULL CHECK (first_name ~ '[^[:space:]]'),
     last_name varchar(100) NOT NULL CHECK (last_name ~ '[^[:space:]]'),
