@@ -5,6 +5,7 @@ import (
 
 	"github.com/labstack/echo/v5"
 	"github.com/liel-almog/wedding/internal/auth"
+	"github.com/liel-almog/wedding/internal/dto"
 	"github.com/liel-almog/wedding/internal/models"
 	"github.com/liel-almog/wedding/internal/services"
 )
@@ -32,7 +33,7 @@ func (*adminControllerImpl) Profile(c *echo.Context) error {
 		return err
 	}
 
-	return c.JSON(http.StatusOK, map[string]any{"fullName": customClaims.FullName})
+	return c.JSON(http.StatusOK, dto.AdminProfileResponse{FullName: customClaims.FullName})
 }
 
 func NewAdminController(ad services.AdminService) AdminController {

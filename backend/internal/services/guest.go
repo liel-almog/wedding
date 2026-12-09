@@ -9,7 +9,7 @@ import (
 
 // GuestService handles guest operations.
 type GuestService interface {
-	Create(ctx context.Context, details *models.GuestDetails) (models.Guest, error)
+	Create(ctx context.Context, details *models.GuestFields) (models.Guest, error)
 }
 
 type guestService struct {
@@ -20,6 +20,6 @@ func NewGuestService(guests repositories.GuestRepository) GuestService {
 	return &guestService{guests: guests}
 }
 
-func (s *guestService) Create(ctx context.Context, details *models.GuestDetails) (models.Guest, error) {
+func (s *guestService) Create(ctx context.Context, details *models.GuestFields) (models.Guest, error) {
 	return s.guests.Insert(ctx, details)
 }

@@ -19,17 +19,17 @@ func (s GuestRSVP) Valid() bool {
 	}
 }
 
-type GuestDetails struct {
-	FirstName   string    `validate:"required,max=100,excludesrune=\x00"`
-	LastName    string    `validate:"required,max=100,excludesrune=\x00"`
-	PhoneNumber string    `validate:"required,guest_phone"`
-	RSVP        GuestRSVP `validate:"required,validateFn=Valid"`
-	Notes       string    `validate:"max=1000,excludesrune=\x00"`
-	Allergies   string    `validate:"max=1000,excludesrune=\x00"`
+type GuestFields struct {
+	FirstName   string
+	LastName    string
+	PhoneNumber string
+	RSVP        GuestRSVP
+	Notes       string
+	Allergies   string
 }
 
 // Guest is a saved guest record.
 type Guest struct {
 	ID int64
-	GuestDetails
+	GuestFields
 }

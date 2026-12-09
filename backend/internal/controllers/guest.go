@@ -5,6 +5,7 @@ import (
 
 	"github.com/labstack/echo/v5"
 	"github.com/liel-almog/wedding/internal/configs"
+	"github.com/liel-almog/wedding/internal/dto"
 	"github.com/liel-almog/wedding/internal/errors/apperrors"
 	"github.com/liel-almog/wedding/internal/services"
 )
@@ -27,22 +28,23 @@ func (h *guestControllerImpl) Create(c *echo.Context) error {
 
 	req := c.Request()
 
-	var input createGuestRequest
+	var input dto.CreateGuestRequest
 	if err := c.Bind(&input); err != nil {
 		return err
 	}
 
-	data := input.normalizedDetails()
+	input.Normalize()
 
-	if err := configs.GetValidator().StructCtx(req.Context(), data); err != nil {
+	if err := configs.GetValidator().StructCtx(req.Context(), input); err != nil {
 		return echo.NewHTTPError(http.StatusUnprocessableEntity, "Check the guest details and try again.")
 	}
 
+	data := input.ToGuestDetails()
 	guest, err := h.guestService.Create(req.Context(), &data)
 	if err != nil {
 		apperrors.Log(req.Context(), "create guest", err)
 		return echo.ErrInternalServerError
 	}
 
-	return c.JSON(http.StatusCreated, toGuestResponse(guest))
+	return c.JSON(http.StatusCreated, dto.ToGuestResponse(guest))
 }
