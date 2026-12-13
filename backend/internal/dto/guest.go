@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/liel-almog/wedding/internal/models"
+	"github.com/nyaruka/phonenumbers/v2"
 )
 
 type CreateGuestRequest struct {
@@ -19,7 +20,7 @@ type CreateGuestRequest struct {
 	Affiliation    models.GuestAffiliation `json:"affiliation" validate:"required,validateFn=Valid"`
 }
 
-func (input *CreateGuestRequest) SetDefaults() {
+func (input *CreateGuestRequest) SetDefaults() error {
 	if input.Language == "" {
 		input.Language = models.GuestLanguageHebrew
 	}
@@ -27,15 +28,26 @@ func (input *CreateGuestRequest) SetDefaults() {
 	if input.RSVP == "" {
 		input.RSVP = models.GuestRSVPAwaiting
 	}
+
+	return nil
 }
 
-func (input *CreateGuestRequest) Normalize() {
+func (input *CreateGuestRequest) Normalize() error {
 	input.FirstName = strings.TrimSpace(input.FirstName)
 	input.LastName = strings.TrimSpace(input.LastName)
 	input.PhoneNumber = strings.TrimSpace(input.PhoneNumber)
 	*input.Notes = strings.TrimSpace(*input.Notes)
 	*input.Allergies = strings.TrimSpace(*input.Allergies)
 	*input.CustomMessage = strings.TrimSpace(*input.CustomMessage)
+
+	phone, err := phonenumbers.Parse(input.PhoneNumber, "")
+	if err != nil {
+		return err
+	}
+
+	input.PhoneNumber = phonenumbers.Format(phone, phonenumbers.E164)
+
+	return nil
 }
 
 func (input *CreateGuestRequest) ToNewGuest(editor string) models.NewGuest {

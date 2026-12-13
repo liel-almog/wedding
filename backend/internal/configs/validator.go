@@ -1,19 +1,12 @@
 package configs
 
 import (
-	"regexp"
-
 	"github.com/go-playground/validator/v10"
 	"github.com/nyaruka/phonenumbers/v2"
 )
 
-var e164Phone = regexp.MustCompile(`^\+[1-9][0-9]{1,14}$`)
-
 func phoneValidationFunc(fl validator.FieldLevel) bool {
 	phone := fl.Field().String()
-	if !e164Phone.MatchString(phone) {
-		return false
-	}
 
 	num, err := phonenumbers.Parse(phone, "")
 	if err != nil {
