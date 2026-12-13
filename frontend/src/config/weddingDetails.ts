@@ -5,7 +5,7 @@ interface WeddingDetails {
 }
 
 export const weddingDetails: WeddingDetails = {
-  couple: { groom: 'Liel Almog', bride: 'Nitana Goldstein' },
+  couple: { groom: 'Liel Almog', bride: 'Nitzana Goldstein' },
 
   when: {
     // 19:30 in Jerusalem, which is UTC+02:00 on this date.
