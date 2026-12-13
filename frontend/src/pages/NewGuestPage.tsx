@@ -6,7 +6,12 @@ import { z } from 'zod'
 import { Button, buttonVariants } from '#/components/ui/button'
 import { createGuestMutation } from '#/features/register/guest'
 import type { CreateGuestInput } from '#/models/guest.model'
-import { createGuestSchema, rsvpOptions } from '#/models/guest.model'
+import {
+  affiliationOptions,
+  languageOptions,
+  createGuestSchema,
+  rsvpOptions,
+} from '#/models/guest.model'
 
 const inputClass =
   'min-h-11 w-full rounded-field border border-control-border bg-canvas px-layout-sm py-layout-xs text-body aria-invalid:border-danger'
@@ -24,7 +29,29 @@ const nameFields = [
   },
 ] as const
 
+const selectFields = [
+  {
+    name: 'affiliation',
+    label: 'Guest affiliation',
+    options: affiliationOptions,
+    defaultValue: '',
+  },
+  {
+    name: 'language',
+    label: 'Invitation language',
+    options: languageOptions,
+    defaultValue: languageOptions.Hebrew,
+  },
+  {
+    name: 'rsvp',
+    label: 'RSVP',
+    options: rsvpOptions,
+    defaultValue: rsvpOptions['Awaiting reply'],
+  },
+] as const
+
 const optionalFields = [
+  { name: 'customMessage', label: 'Custom invitation message (optional)' },
   { name: 'notes', label: 'Notes (optional)' },
   { name: 'allergies', label: 'Allergies (optional)' },
 ] as const
@@ -124,23 +151,33 @@ export function NewGuestPage() {
             )}
           </div>
 
-          <div className="grid gap-layout-xxs">
-            <label htmlFor="rsvp">RSVP</label>
-            <select
-              id="rsvp"
-              name="rsvp"
-              className={inputClass}
-              defaultValue="awaiting_reply"
-              aria-invalid={Boolean(errors.rsvp)}
-              aria-describedby={errors.rsvp ? 'rsvp-error' : undefined}
-            >
-              {Object.entries(rsvpOptions).map(([label, rsvp]) => (
-                <option key={rsvp} value={rsvp}>
-                  {label}
-                </option>
-              ))}
-            </select>
-            {fieldError('rsvp')}
+          <div className="grid items-start gap-layout-md sm:grid-cols-3">
+            {selectFields.map(({ name, label, options, defaultValue }) => (
+              <div key={name} className="grid gap-layout-xxs">
+                <label htmlFor={name}>{label}</label>
+                <select
+                  id={name}
+                  name={name}
+                  className={inputClass}
+                  defaultValue={defaultValue}
+                  required
+                  aria-invalid={Boolean(errors[name])}
+                  aria-describedby={errors[name] ? `${name}-error` : undefined}
+                >
+                  {name === 'affiliation' ? (
+                    <option value="" disabled>
+                      Select affiliation
+                    </option>
+                  ) : null}
+                  {Object.entries(options).map(([text, value]) => (
+                    <option key={value} value={value}>
+                      {text}
+                    </option>
+                  ))}
+                </select>
+                {fieldError(name)}
+              </div>
+            ))}
           </div>
 
           <label className="flex min-h-11 items-center gap-layout-xs text-body">
@@ -160,6 +197,7 @@ export function NewGuestPage() {
                 name={name}
                 className={inputClass}
                 rows={3}
+                dir="auto"
                 aria-invalid={Boolean(errors[name])}
                 aria-describedby={errors[name] ? `${name}-error` : undefined}
               />

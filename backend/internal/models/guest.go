@@ -54,12 +54,13 @@ func (a GuestAffiliation) Valid() bool {
 }
 
 type GuestFields struct {
+	Affiliation    GuestAffiliation
 	FirstName      string
 	LastName       string
 	PhoneNumber    string
 	RSVP           GuestRSVP
-	Notes          string
-	Allergies      string
+	Notes          *string
+	Allergies      *string
 	Language       GuestLanguage
 	CustomMessage  string
 	PlusOneAllowed bool

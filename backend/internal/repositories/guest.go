@@ -22,10 +22,10 @@ func NewGuestRepository(pool *pgxpool.Pool) *GuestRepository {
 }
 
 const guestColumns = `id, first_name, last_name, phone_number, rsvp, notes,
-	allergies, language, custom_message, plus_one_allowed`
+	allergies, affiliation, language, custom_message, plus_one_allowed`
 
 func (r *GuestRepository) List(ctx context.Context) ([]models.Guest, error) {
-	rows, err := r.pool.Query(ctx, "SELECT "+guestColumns+" FROM guests ORDER BY last_name, first_name, id")
+	rows, err := r.pool.Query(ctx, "SELECT "+guestColumns+", invitation_uuid::text AS invitation_uuid FROM guests ORDER BY last_name, first_name, id")
 	if err != nil {
 		return nil, fmt.Errorf("list guests: %w", err)
 	}
@@ -40,11 +40,11 @@ func (r *GuestRepository) List(ctx context.Context) ([]models.Guest, error) {
 func (r *GuestRepository) Insert(ctx context.Context, guest models.NewGuest, invitationUUID string) (models.CreatedGuest, error) {
 	const query = `
 		INSERT INTO guests (
-			first_name, last_name, phone_number, rsvp, notes, allergies, language,
+			first_name, last_name, phone_number, rsvp, notes, allergies, affiliation, language,
 			custom_message, plus_one_allowed, invitation_uuid, response_changed_at, response_edited_by
 		)
 		VALUES (
-			@first_name, @last_name, @phone_number, @rsvp, @notes, @allergies, @language,
+			@first_name, @last_name, @phone_number, @rsvp, @notes, @allergies, @affiliation, @language,
 			@custom_message, @plus_one_allowed, @invitation_uuid::text::uuid,
 			CASE WHEN @rsvp <> 'awaiting_reply' THEN now() END,
 			CASE WHEN @rsvp <> 'awaiting_reply' THEN NULLIF(@editor::text, '') END
@@ -59,6 +59,7 @@ func (r *GuestRepository) Insert(ctx context.Context, guest models.NewGuest, inv
 		"notes":            guest.Notes,
 		"allergies":        guest.Allergies,
 		"invitation_uuid":  invitationUUID,
+		"affiliation":      guest.Affiliation,
 		"language":         guest.Language,
 		"custom_message":   guest.CustomMessage,
 		"plus_one_allowed": guest.PlusOneAllowed,
