@@ -69,6 +69,14 @@ func (input *CreateGuestRequest) ToNewGuest(editor string) models.NewGuest {
 	}
 }
 
+type RotateInvitationRequest struct {
+	ID int64 `param:"id" validate:"gt=0"`
+}
+
+type RotateInvitationResponse struct {
+	InvitationUUID string `json:"invitationUuid"`
+}
+
 type GuestResponse struct {
 	Affiliation    models.GuestAffiliation `json:"affiliation"`
 	Language       models.GuestLanguage    `json:"language"`
