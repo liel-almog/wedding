@@ -3,7 +3,6 @@ package controllers
 import (
 	"errors"
 	"net/http"
-	"strconv"
 
 	"github.com/labstack/echo/v5"
 	"github.com/liel-almog/wedding/internal/auth"
@@ -23,7 +22,6 @@ func NewGuestController(guests services.GuestService) *GuestController {
 }
 
 func (h *GuestController) Create(c *echo.Context) error {
-	c.Response().Header().Set(echo.HeaderCacheControl, "no-store")
 
 	req := c.Request()
 	var input dto.CreateGuestRequest
@@ -44,9 +42,8 @@ func (h *GuestController) Create(c *echo.Context) error {
 
 	guest, err := h.guestService.Create(req.Context(), input.ToNewGuest(editor))
 	if err != nil {
-		apperrors.Log(req.Context(), "create guest", err)
 		if errors.Is(err, apperrors.ErrGuestPhoneAlreadyExists) {
-			return apperrors.ErrGuestPhoneConflict
+			return apperrors.ErrGuestPhoneConflict.Wrap(err)
 		}
 
 		return err
@@ -56,7 +53,6 @@ func (h *GuestController) Create(c *echo.Context) error {
 }
 
 func (h *GuestController) List(c *echo.Context) error {
-	c.Response().Header().Set(echo.HeaderCacheControl, "no-store")
 	guests, err := h.guestService.List(c.Request().Context())
 	if err != nil {
 		return err
@@ -71,24 +67,22 @@ func (h *GuestController) List(c *echo.Context) error {
 }
 
 func (h *GuestController) RotateInvitation(c *echo.Context) error {
-	c.Response().Header().Set(echo.HeaderCacheControl, "no-store")
-	// this should be validated with validation and bind to a struct
-	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
-	if err != nil || id < 1 {
-		return echo.ErrBadRequest
+	var input dto.RotateInvitationRequest
+	if err := request.BindPathAndValidate(c, &input); err != nil {
+		return err
 	}
 
-	invitationUUID, err := h.guestService.RotateInvitation(c.Request().Context(), id)
+	invitationUUID, err := h.guestService.RotateInvitation(c.Request().Context(), input.ID)
 
 	if errors.Is(err, apperrors.ErrGuestNotFound) {
-		return echo.ErrNotFound
+		return echo.ErrNotFound.Wrap(err)
 	}
 
 	if err != nil {
 		return err
 	}
 
-	return c.JSON(http.StatusOK, struct {
-		InvitationUUID string `json:"invitationUuid"`
-	}{InvitationUUID: invitationUUID})
+	return c.JSON(http.StatusOK, dto.RotateInvitationResponse{
+		InvitationUUID: invitationUUID,
+	})
 }

@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { z } from 'zod'
 import { Button, buttonVariants } from '#/components/ui/button'
-import { createGuestMutation } from '#/features/register/guest'
+import { createGuestMutation } from '#/features/guests/mutations'
 import type { CreateGuestInput } from '#/models/guest.model'
 import {
   affiliationOptions,
@@ -46,7 +46,7 @@ const selectFields = [
     name: 'rsvp',
     label: 'RSVP',
     options: rsvpOptions,
-    defaultValue: rsvpOptions['Awaiting reply'],
+    defaultValue: rsvpOptions.AwaitingReply,
   },
 ] as const
 
@@ -171,7 +171,9 @@ export function NewGuestPage() {
                   ) : null}
                   {Object.entries(options).map(([text, value]) => (
                     <option key={value} value={value}>
-                      {text}
+                      {value === rsvpOptions.AwaitingReply
+                        ? 'Awaiting reply'
+                        : text}
                     </option>
                   ))}
                 </select>

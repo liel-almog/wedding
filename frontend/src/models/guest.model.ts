@@ -17,7 +17,7 @@ const affiliationSchema = z.enum(affiliationOptions, {
 })
 
 export const rsvpOptions = {
-  'Awaiting reply': 'awaiting_reply',
+  AwaitingReply: 'awaiting_reply',
   Attending: 'attending',
   Maybe: 'maybe',
   Declined: 'declined',

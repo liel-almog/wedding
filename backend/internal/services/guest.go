@@ -37,15 +37,15 @@ func (s *guestServiceImpl) List(ctx context.Context) ([]models.Guest, error) {
 }
 
 func (s *guestServiceImpl) RotateInvitation(ctx context.Context, id int64) (string, error) {
-	invitationUUID, err := uuid.NewV7()
+	newUUID, err := uuid.NewV7()
 	if err != nil {
 		return "", fmt.Errorf("generate invitation UUID: %w", err)
 	}
 
-	credential := invitationUUID.String()
+	invitationUUID := newUUID.String()
 
-	if err := s.guestRepository.UpdateInvitationUUID(ctx, id, credential); err != nil {
+	if err := s.guestRepository.UpdateInvitationUUID(ctx, id, invitationUUID); err != nil {
 		return "", err
 	}
-	return credential, nil
+	return invitationUUID, nil
 }
