@@ -6,7 +6,7 @@ import { SkipLink } from './SkipLink'
 
 const siteName = 'Wedding Manager'
 
-function DashboardHeader() {
+function AdminLayoutHeader() {
   return (
     <header className={`${styles.edge} border-b border-divider bg-canvas`}>
       <div
@@ -36,11 +36,11 @@ function DashboardHeader() {
 
 // Admin shell, like dash.cloudflare.com. It lives under the _auth route, so it
 // only renders for signed-in users.
-export function DashboardLayout() {
+export function AdminLayout() {
   return (
     <div className={`${styles.shell} w-full`}>
       <SkipLink />
-      <DashboardHeader />
+      <AdminLayoutHeader />
       <main
         id="main"
         data-scroll-restoration-id="page"

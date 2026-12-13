@@ -46,7 +46,7 @@ func (h *GuestController) Create(c *echo.Context) error {
 	if err != nil {
 		apperrors.Log(req.Context(), "create guest", err)
 		if errors.Is(err, apperrors.ErrGuestPhoneAlreadyExists) {
-			return apperrors.ToEchoErrorWithMessage(http.StatusConflict, apperrors.ErrGuestPhoneAlreadyExists.Error())
+			return apperrors.ErrGuestPhoneConflict
 		}
 
 		return err
