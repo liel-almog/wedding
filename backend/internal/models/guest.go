@@ -11,8 +11,8 @@ const (
 	GuestRSVPDeclined  GuestRSVP = "declined"
 )
 
-func (s GuestRSVP) Valid() bool {
-	switch s {
+func (r GuestRSVP) Valid() bool {
+	switch r {
 	case GuestRSVPAwaiting, GuestRSVPCancelled, GuestRSVPAttending, GuestRSVPMaybe, GuestRSVPDeclined:
 		return true
 	default:
@@ -27,8 +27,8 @@ const (
 	GuestLanguageHebrew  GuestLanguage = "hebrew"
 )
 
-func (s GuestLanguage) Valid() bool {
-	switch s {
+func (l GuestLanguage) Valid() bool {
+	switch l {
 	case GuestLanguageEnglish, GuestLanguageHebrew:
 		return true
 	default:
@@ -44,8 +44,8 @@ const (
 	GuestAffiliationBoth  GuestAffiliation = "both"
 )
 
-func (s GuestAffiliation) Valid() bool {
-	switch s {
+func (a GuestAffiliation) Valid() bool {
+	switch a {
 	case GuestAffiliationGroom, GuestAffiliationBride, GuestAffiliationBoth:
 		return true
 	default:
@@ -65,20 +65,17 @@ type GuestFields struct {
 	PlusOneAllowed bool
 }
 
-// NewGuest contains the guest details and the authenticated editor.
 type NewGuest struct {
 	GuestFields
 	Editor string
 }
 
-// Guest is the guest data shared by list and create.
 type Guest struct {
 	ID int64
 	GuestFields
 	InvitationUUID string
 }
 
-// CreatedGuest includes the invitation credential issued on creation.
 type CreatedGuest struct {
 	Guest
 }
