@@ -81,15 +81,12 @@ type GuestResponse struct {
 	RSVP           models.GuestRSVP        `json:"rsvp"`
 	Notes          *string                 `json:"notes"`
 	Allergies      *string                 `json:"allergies"`
-}
-
-type CreateGuestResponse struct {
-	GuestResponse
-	InvitationUUID string `json:"invitationUuid"`
+	InvitationUUID string                  `json:"invitationUuid"`
 }
 
 func ToGuestResponse(guest models.Guest) GuestResponse {
 	return GuestResponse{
+		InvitationUUID: guest.InvitationUUID,
 		Affiliation:    guest.Affiliation,
 		ID:             guest.ID,
 		Language:       guest.Language,

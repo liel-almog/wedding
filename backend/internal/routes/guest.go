@@ -15,9 +15,7 @@ func RegisterGuest(api *echo.Group) {
 	guestController := controllers.NewGuestController(guestService)
 	requireClerk := auth.RequireClerk()
 
-	api.Use(requireClerk)
-
-	api.GET("/guests", guestController.List)
-	api.POST("/guests/:id/invitation/rotate", guestController.RotateInvitation)
-	api.POST("/guests", guestController.Create)
+	api.POST("/guests", guestController.Create, requireClerk)
+	api.GET("/guests", guestController.List, requireClerk)
+	api.POST("/guests/:id/invitation/rotate", guestController.RotateInvitation, requireClerk)
 }

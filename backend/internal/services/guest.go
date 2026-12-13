@@ -10,7 +10,7 @@ import (
 )
 
 type GuestService interface {
-	Create(ctx context.Context, guest models.NewGuest) (models.CreatedGuest, error)
+	Create(ctx context.Context, guest models.NewGuest) (models.Guest, error)
 	List(ctx context.Context) ([]models.Guest, error)
 	RotateInvitation(ctx context.Context, id int64) (string, error)
 }
@@ -23,10 +23,10 @@ func NewGuestService(guestRepository *repositories.GuestRepository) GuestService
 	return &guestServiceImpl{guestRepository: guestRepository}
 }
 
-func (s *guestServiceImpl) Create(ctx context.Context, guest models.NewGuest) (models.CreatedGuest, error) {
+func (s *guestServiceImpl) Create(ctx context.Context, guest models.NewGuest) (models.Guest, error) {
 	invitationUUID, err := uuid.NewV7()
 	if err != nil {
-		return models.CreatedGuest{}, fmt.Errorf("generate invitation UUID: %w", err)
+		return models.Guest{}, fmt.Errorf("generate invitation UUID: %w", err)
 	}
 
 	return s.guestRepository.Insert(ctx, guest, invitationUUID.String())

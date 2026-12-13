@@ -52,10 +52,7 @@ func (h *GuestController) Create(c *echo.Context) error {
 		return err
 	}
 
-	return c.JSON(http.StatusCreated, dto.CreateGuestResponse{
-		GuestResponse:  dto.ToGuestResponse(guest.Guest),
-		InvitationUUID: guest.InvitationUUID,
-	})
+	return c.JSON(http.StatusCreated, dto.ToGuestResponse(guest))
 }
 
 func (h *GuestController) List(c *echo.Context) error {

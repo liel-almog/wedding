@@ -31,6 +31,7 @@ const optionalGuestText = customValidation.longText
   .transform((value) => value || null)
 
 export const guestSchema = z.object({
+  invitationUuid: z.uuid(),
   id: z.int().positive(),
   firstName: customValidation.text
     .max(100)
@@ -39,7 +40,7 @@ export const guestSchema = z.object({
     .max(100)
     .refine(Boolean, 'Enter a last name.'),
   phoneNumber: customValidation.phone,
-  affiliation: affiliationSchema.nullable(),
+  affiliation: affiliationSchema,
   language: z
     .enum(languageOptions, {
       error: 'Select an invitation language.',
@@ -52,11 +53,12 @@ export const guestSchema = z.object({
   allergies: optionalGuestText,
 })
 
-export const createGuestSchema = guestSchema.omit({ id: true }).extend({
-  affiliation: affiliationSchema,
-  rsvp: rsvpSchema,
-  plusOneAllowed: z.boolean().default(false),
-})
+export const createGuestSchema = guestSchema
+  .omit({ id: true, invitationUuid: true })
+  .extend({
+    rsvp: rsvpSchema,
+    plusOneAllowed: z.boolean().default(false),
+  })
 
 export type Guest = z.output<typeof guestSchema>
 export type CreateGuestInput = z.input<typeof createGuestSchema>

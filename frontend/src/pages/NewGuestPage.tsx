@@ -146,7 +146,7 @@ export function NewGuestPage() {
               fieldError('phoneNumber')
             ) : (
               <p id="phoneNumber-help" className="text-caption">
-                Use the international format, for example +972501234567.
+                Use the international format, for example +972502345678.
               </p>
             )}
           </div>

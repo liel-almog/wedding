@@ -1,3 +1,4 @@
+import { isValidPhoneNumber } from 'libphonenumber-js/max'
 import { z } from 'zod'
 
 export const errorMessages = {
@@ -48,7 +49,11 @@ export const customValidation = {
   english: stringSchema.regex(/^[a-zA-Z]*$/i, errorMessages.english),
 
   url: z.url().trim().max(1000),
-  phone: z.e164({ error: errorMessages.phone }),
+  phone: z
+    .e164({ error: errorMessages.phone, abort: true })
+    .refine((number) => isValidPhoneNumber(number), {
+      error: errorMessages.phone,
+    }),
 
   email: z.email({ error: errorMessages.email }),
   dateLikeToDate: dateLike.pipe(z.coerce.date({ error: errorMessages.date })),

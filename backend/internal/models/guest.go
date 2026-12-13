@@ -76,7 +76,3 @@ type Guest struct {
 	GuestFields
 	InvitationUUID string
 }
-
-type CreatedGuest struct {
-	Guest
-}

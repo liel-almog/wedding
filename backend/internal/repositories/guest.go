@@ -22,10 +22,10 @@ func NewGuestRepository(pool *pgxpool.Pool) *GuestRepository {
 }
 
 const guestColumns = `id, first_name, last_name, phone_number, rsvp, notes,
-	allergies, affiliation, language, custom_message, plus_one_allowed`
+	allergies, affiliation, language, custom_message, plus_one_allowed, invitation_uuid::text AS invitation_uuid`
 
 func (r *GuestRepository) List(ctx context.Context) ([]models.Guest, error) {
-	rows, err := r.pool.Query(ctx, "SELECT "+guestColumns+", invitation_uuid::text AS invitation_uuid FROM guests ORDER BY last_name, first_name, id")
+	rows, err := r.pool.Query(ctx, "SELECT "+guestColumns+" FROM guests ORDER BY last_name, first_name, id")
 	if err != nil {
 		return nil, fmt.Errorf("list guests: %w", err)
 	}
@@ -37,7 +37,7 @@ func (r *GuestRepository) List(ctx context.Context) ([]models.Guest, error) {
 	return guests, nil
 }
 
-func (r *GuestRepository) Insert(ctx context.Context, guest models.NewGuest, invitationUUID string) (models.CreatedGuest, error) {
+func (r *GuestRepository) Insert(ctx context.Context, guest models.NewGuest, invitationUUID string) (models.Guest, error) {
 	const query = `
 		INSERT INTO guests (
 			first_name, last_name, phone_number, rsvp, notes, allergies, affiliation, language,
@@ -49,7 +49,7 @@ func (r *GuestRepository) Insert(ctx context.Context, guest models.NewGuest, inv
 			CASE WHEN @rsvp <> 'awaiting_reply' THEN now() END,
 			CASE WHEN @rsvp <> 'awaiting_reply' THEN NULLIF(@editor::text, '') END
 		)
-		RETURNING ` + guestColumns + `, invitation_uuid::text AS invitation_uuid`
+		RETURNING ` + guestColumns
 
 	rows, err := r.pool.Query(ctx, query, pgx.StrictNamedArgs{
 		"first_name":       guest.FirstName,
@@ -66,12 +66,12 @@ func (r *GuestRepository) Insert(ctx context.Context, guest models.NewGuest, inv
 		"editor":           guest.Editor,
 	})
 	if err != nil {
-		return models.CreatedGuest{}, insertGuestError(err)
+		return models.Guest{}, insertGuestError(err)
 	}
 
-	inserted, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[models.CreatedGuest])
+	inserted, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[models.Guest])
 	if err != nil {
-		return models.CreatedGuest{}, insertGuestError(err)
+		return models.Guest{}, insertGuestError(err)
 	}
 	return inserted, nil
 }
