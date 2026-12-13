@@ -26,7 +26,6 @@ export const rsvpOptions = {
 const rsvpSchema = z.enum(rsvpOptions, { error: 'Select an RSVP reply.' })
 
 const optionalGuestText = customValidation.longText
-  .max(1000)
   .nullable()
   .transform((value) => value || null)
 
@@ -41,12 +40,10 @@ export const guestSchema = z.object({
     .refine(Boolean, 'Enter a last name.'),
   phoneNumber: customValidation.phone,
   affiliation: affiliationSchema,
-  language: z
-    .enum(languageOptions, {
-      error: 'Select an invitation language.',
-    })
-    .default(languageOptions.Hebrew),
-  customMessage: z.string().trim().max(1000),
+  language: z.enum(languageOptions, {
+    error: 'Select an invitation language.',
+  }),
+  customMessage: customValidation.longText,
   rsvp: z.union([rsvpSchema, z.literal('cancelled')]),
   plusOneAllowed: z.boolean(),
   notes: optionalGuestText,
@@ -56,9 +53,29 @@ export const guestSchema = z.object({
 export const createGuestSchema = guestSchema
   .omit({ id: true, invitationUuid: true })
   .extend({
+    language: guestSchema.shape.language.default(languageOptions.Hebrew),
     rsvp: rsvpSchema,
-    plusOneAllowed: z.boolean().default(false),
+    plusOneAllowed: guestSchema.shape.plusOneAllowed.default(false),
   })
 
-export type Guest = z.output<typeof guestSchema>
+// Preserve server text without reapplying form validation or trimming.
+export const guestResponseSchema = guestSchema
+  .pick({
+    id: true,
+    invitationUuid: true,
+    affiliation: true,
+    language: true,
+    rsvp: true,
+    plusOneAllowed: true,
+  })
+  .extend({
+    firstName: z.string(),
+    lastName: z.string(),
+    phoneNumber: z.string(),
+    customMessage: z.string(),
+    notes: z.string().nullable(),
+    allergies: z.string().nullable(),
+  })
+
+export type Guest = z.output<typeof guestResponseSchema>
 export type CreateGuestInput = z.input<typeof createGuestSchema>

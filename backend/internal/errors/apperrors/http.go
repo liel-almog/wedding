@@ -22,7 +22,7 @@ var (
 
 	ErrGuestPhoneConflict = echo.NewHTTPError(
 		http.StatusConflict,
-		"A guest with this phone number already exists. Edit that guest or enter a different phone number.",
+		ErrGuestPhoneAlreadyExists.Error(),
 	)
 )
 

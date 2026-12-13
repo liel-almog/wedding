@@ -20,6 +20,7 @@ export const errorMessages = {
   localPhone: 'מספר טלפון אינו תקין',
   email: 'האימייל אינו תקין',
   alphanumericHebEn: 'חייב להיות טקסט בעברית או אנגלית, יכול להכיל גם מספרים',
+  longText: 'יש להסיר תווים מיוחדים מהטקסט',
   text: "חייב להיות טקסט תקין, ללא סימנים מיוחדים (@,#,%,&,$,*,^,+,=,<,>,~,`,|,',/,_)",
 }
 
@@ -34,9 +35,9 @@ export class ValidationError extends Error {
 }
 
 const stringSchema = z.string().trim().max(255)
-const textAreaSchema = z.string().trim().max(2000)
 const dateLike = z.union([z.number(), z.string(), z.date()])
 
+const longTextRegex = /^[^\0]*$/u
 const validRegex = /^[a-zA-Z0-9\u0590-\u05FF.,?!:';"(){}[\]/+\\ \n\t-]*$/u
 const hebrewOrEnglishWord = /^(?:[\u05D0-\u05EA0-9]+|[a-z0-9]+)$/i
 
@@ -70,7 +71,11 @@ export const customValidation = {
 
   text: stringSchema.regex(validRegex, errorMessages.text),
 
-  longText: textAreaSchema.regex(validRegex, errorMessages.text),
+  longText: z
+    .string()
+    .trim()
+    .max(1000)
+    .regex(longTextRegex, errorMessages.longText),
 }
 
 export const customErrorMap: z.core.$ZodErrorMap = (issue) => {

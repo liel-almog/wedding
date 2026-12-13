@@ -1,7 +1,7 @@
 import { getToken } from '@clerk/react'
 import { isAxiosError } from 'axios'
 import type { CreateGuestInput, Guest } from '#/models/guest.model'
-import { createGuestSchema, guestSchema } from '#/models/guest.model'
+import { createGuestSchema, guestResponseSchema } from '#/models/guest.model'
 import { apiInstance, errorHelper, parseResponse } from './index.service'
 
 const sessionExpired = 'Your session expired. Sign in again to add a guest.'
@@ -32,6 +32,6 @@ export const guestService = {
         throw errorHelper(error, 'Could not add the guest. Please try again.')
       })
 
-    return parseResponse(guestSchema, response.data)
+    return parseResponse(guestResponseSchema, response.data)
   },
 }
