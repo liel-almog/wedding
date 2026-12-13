@@ -2,28 +2,44 @@ package services
 
 import (
 	"context"
-	"crypto/sha256"
+	"fmt"
 
+	"github.com/google/uuid"
 	"github.com/liel-almog/wedding/internal/models"
 	"github.com/liel-almog/wedding/internal/repositories"
 )
 
-// GuestService handles guest operations.
-type GuestService interface {
-	Create(ctx context.Context, details *models.GuestFields) (models.Guest, error)
+type GuestService struct {
+	guestRepository *repositories.GuestRepository
 }
 
-type guestService struct {
-	guests repositories.GuestRepository
+func NewGuestService(guestRepository *repositories.GuestRepository) *GuestService {
+	return &GuestService{guestRepository: guestRepository}
 }
 
-func NewGuestService(guests repositories.GuestRepository) GuestService {
-	return &guestService{guests: guests}
+func (s *GuestService) Create(ctx context.Context, guest models.NewGuest) (models.CreatedGuest, error) {
+	invitationUUID, err := uuid.NewV7()
+	if err != nil {
+		return models.CreatedGuest{}, fmt.Errorf("generate invitation UUID: %w", err)
+	}
+
+	return s.guestRepository.Insert(ctx, guest, invitationUUID.String())
 }
 
-func (s *guestService) Create(ctx context.Context, details *models.GuestFields) (models.Guest, error) {
-	phoneHash := sha256.Sum256([]byte(details.PhoneNumber))
-	details.PhoneHash = phoneHash[:]
+func (s *GuestService) List(ctx context.Context) ([]models.Guest, error) {
+	return s.guestRepository.List(ctx)
+}
 
-	return s.guests.Insert(ctx, details)
+func (s *GuestService) RotateInvitation(ctx context.Context, id int64) (string, error) {
+	invitationUUID, err := uuid.NewV7()
+	if err != nil {
+		return "", fmt.Errorf("generate invitation UUID: %w", err)
+	}
+
+	credential := invitationUUID.String()
+
+	if err := s.guestRepository.UpdateInvitationUUID(ctx, id, credential); err != nil {
+		return "", err
+	}
+	return credential, nil
 }

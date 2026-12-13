@@ -22,7 +22,7 @@ export const guestService = {
     if (!token) throw new Error(sessionExpired)
 
     const response = await apiInstance
-      .post<unknown>('/guest', data.data, {
+      .post<unknown>('/guests', data.data, {
         headers: { Authorization: `Bearer ${token}` },
       })
       .catch((error: unknown) => {

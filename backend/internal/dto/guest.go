@@ -6,57 +6,84 @@ import (
 	"github.com/liel-almog/wedding/internal/models"
 )
 
-// CreateGuestRequest contains the JSON fields accepted when creating a guest.
 type CreateGuestRequest struct {
-	FirstName   string           `json:"firstName" validate:"required,max=100,excludesrune=\x00"`
-	LastName    string           `json:"lastName" validate:"required,max=100,excludesrune=\x00"`
-	PhoneNumber string           `json:"phoneNumber" validate:"required,guest_phone"`
-	RSVP        models.GuestRSVP `json:"rsvp" validate:"required,validateFn=Valid"`
-	Notes       string           `json:"notes" validate:"max=1000,excludesrune=\x00"`
-	Allergies   string           `json:"allergies" validate:"max=1000,excludesrune=\x00"`
+	Language       models.GuestLanguage    `json:"language" validate:"omitempty,validateFn=Valid"`
+	CustomMessage  *string                 `json:"customMessage,omitempty" validate:"max=1000,excludesrune=\x00"`
+	PlusOneAllowed bool                    `json:"plusOneAllowed,omitempty"`
+	FirstName      string                  `json:"firstName" validate:"required,max=100,min=1,excludesrune=\x00"`
+	LastName       string                  `json:"lastName" validate:"required,max=100,min=1,excludesrune=\x00"`
+	PhoneNumber    string                  `json:"phoneNumber" validate:"required,phone"`
+	RSVP           models.GuestRSVP        `json:"rsvp" validate:"omitempty,validateFn=Valid"`
+	Notes          *string                 `json:"notes,omitempty" validate:"max=1000,excludesrune=\x00"`
+	Allergies      *string                 `json:"allergies,omitempty" validate:"max=1000,excludesrune=\x00"`
+	Affiliation    models.GuestAffiliation `json:"affiliation" validate:"required,validateFn=Valid"`
 }
 
-// Normalize trims whitespace before validation.
+func (input *CreateGuestRequest) SetDefaults() {
+	if input.Language == "" {
+		input.Language = models.GuestLanguageHebrew
+	}
+
+	if input.RSVP == "" {
+		input.RSVP = models.GuestRSVPAwaiting
+	}
+}
+
 func (input *CreateGuestRequest) Normalize() {
 	input.FirstName = strings.TrimSpace(input.FirstName)
 	input.LastName = strings.TrimSpace(input.LastName)
 	input.PhoneNumber = strings.TrimSpace(input.PhoneNumber)
-	input.Notes = strings.TrimSpace(input.Notes)
-	input.Allergies = strings.TrimSpace(input.Allergies)
+	*input.Notes = strings.TrimSpace(*input.Notes)
+	*input.Allergies = strings.TrimSpace(*input.Allergies)
+	*input.CustomMessage = strings.TrimSpace(*input.CustomMessage)
 }
 
-// ToGuestFields maps validated input to the guest service input.
-func (input CreateGuestRequest) ToGuestFields() models.GuestFields {
-	return models.GuestFields{
-		FirstName:   input.FirstName,
-		LastName:    input.LastName,
-		PhoneNumber: input.PhoneNumber,
-		RSVP:        input.RSVP,
-		Notes:       input.Notes,
-		Allergies:   input.Allergies,
+func (input *CreateGuestRequest) ToNewGuest(editor string) models.NewGuest {
+	return models.NewGuest{
+		Editor: editor,
+		GuestFields: models.GuestFields{
+			Language:       input.Language,
+			CustomMessage:  *input.CustomMessage,
+			PlusOneAllowed: input.PlusOneAllowed,
+			FirstName:      input.FirstName,
+			LastName:       input.LastName,
+			PhoneNumber:    input.PhoneNumber,
+			RSVP:           input.RSVP,
+			Notes:          *input.Notes,
+			Allergies:      *input.Allergies,
+		},
 	}
 }
 
-// GuestResponse represents a saved guest in the API.
 type GuestResponse struct {
-	ID          int64  `json:"id"`
-	FirstName   string `json:"firstName"`
-	LastName    string `json:"lastName"`
-	PhoneNumber string `json:"phoneNumber"`
-	RSVP        string `json:"rsvp"`
-	Notes       string `json:"notes"`
-	Allergies   string `json:"allergies"`
+	Language       models.GuestLanguage `json:"language"`
+	CustomMessage  string               `json:"customMessage"`
+	PlusOneAllowed bool                 `json:"plusOneAllowed"`
+	ID             int64                `json:"id"`
+	FirstName      string               `json:"firstName"`
+	LastName       string               `json:"lastName"`
+	PhoneNumber    string               `json:"phoneNumber"`
+	RSVP           models.GuestRSVP     `json:"rsvp"`
+	Notes          string               `json:"notes"`
+	Allergies      string               `json:"allergies"`
 }
 
-// ToGuestResponse converts a saved guest to its API representation.
+type CreateGuestResponse struct {
+	GuestResponse
+	InvitationUUID string `json:"invitationUuid"`
+}
+
 func ToGuestResponse(guest models.Guest) GuestResponse {
 	return GuestResponse{
-		ID:          guest.ID,
-		FirstName:   guest.FirstName,
-		LastName:    guest.LastName,
-		PhoneNumber: guest.PhoneNumber,
-		RSVP:        string(guest.RSVP),
-		Notes:       guest.Notes,
-		Allergies:   guest.Allergies,
+		ID:             guest.ID,
+		Language:       guest.Language,
+		CustomMessage:  guest.CustomMessage,
+		PlusOneAllowed: guest.PlusOneAllowed,
+		FirstName:      guest.FirstName,
+		LastName:       guest.LastName,
+		PhoneNumber:    guest.PhoneNumber,
+		RSVP:           guest.RSVP,
+		Notes:          guest.Notes,
+		Allergies:      guest.Allergies,
 	}
 }

@@ -22,6 +22,7 @@ var (
 	ErrInvitationRevisionNotAdvanced = errors.New("invitation revision did not advance")
 	ErrRSVPRowCount                  = errors.New("unexpected RSVP row count")
 	ErrGuestPhoneAlreadyExists       = errors.New("guest phone number already exists")
+	ErrGuestNotFound                 = errors.New("guest not found")
 )
 
 type RateLimitError struct {

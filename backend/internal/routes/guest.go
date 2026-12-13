@@ -9,13 +9,15 @@ import (
 	"github.com/liel-almog/wedding/internal/services"
 )
 
-// RegisterGuest registers the Clerk-protected guest creation endpoint.
 func RegisterGuest(api *echo.Group) {
 	guestRepository := repositories.NewGuestRepository(database.Pool())
 	guestService := services.NewGuestService(guestRepository)
 	guestController := controllers.NewGuestController(guestService)
 	requireClerk := auth.RequireClerk()
 
-	// Keep the original singular path for existing clients.
-	api.POST("/guest", guestController.Create, requireClerk)
+	api.Use(requireClerk)
+
+	api.GET("/guests", guestController.List)
+	api.POST("/guests/:id/invitation/rotate", guestController.RotateInvitation)
+	api.POST("/guests", guestController.Create)
 }

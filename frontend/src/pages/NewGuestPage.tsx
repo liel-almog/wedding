@@ -41,9 +41,11 @@ export function NewGuestPage() {
     if (submitting.current) return
 
     const form = event.currentTarget
-    const result = createGuestSchema.safeParse(
-      Object.fromEntries(new FormData(form)),
-    )
+    const formData = new FormData(form)
+    const result = createGuestSchema.safeParse({
+      ...Object.fromEntries(formData),
+      plusOneAllowed: formData.has('plusOneAllowed'),
+    })
     mutation.reset()
 
     if (!result.success) {
@@ -128,14 +130,10 @@ export function NewGuestPage() {
               id="rsvp"
               name="rsvp"
               className={inputClass}
-              defaultValue=""
-              required
+              defaultValue="awaiting_reply"
               aria-invalid={Boolean(errors.rsvp)}
               aria-describedby={errors.rsvp ? 'rsvp-error' : undefined}
             >
-              <option value="" disabled>
-                Select a reply
-              </option>
               {Object.entries(rsvpOptions).map(([label, rsvp]) => (
                 <option key={rsvp} value={rsvp}>
                   {label}
@@ -144,6 +142,15 @@ export function NewGuestPage() {
             </select>
             {fieldError('rsvp')}
           </div>
+
+          <label className="flex min-h-11 items-center gap-layout-xs text-body">
+            <input
+              type="checkbox"
+              name="plusOneAllowed"
+              className="size-4 shrink-0 accent-primary"
+            />
+            Allow this guest to bring a plus-one
+          </label>
 
           {optionalFields.map(({ name, label }) => (
             <div key={name} className="grid gap-layout-xxs">
