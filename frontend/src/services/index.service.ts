@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { ZodError, z } from 'zod'
+import { ApiError } from './api-error'
 
 const apiOrigin = (
   import.meta.env.VITE_API_URL ??
@@ -25,10 +26,11 @@ export function errorHelper(error: unknown, fallbackMessage?: string): Error {
         ? (parsed.data.message ?? parsed.data.error)
         : undefined
 
-      return new Error(
+      return new ApiError(
         message ||
           fallbackMessage ||
           'The server could not process the request.',
+        status,
       )
     } else if (!axios.isCancel(error)) {
       error.message =
@@ -38,7 +40,7 @@ export function errorHelper(error: unknown, fallbackMessage?: string): Error {
           : 'Could not reach the server. Check your connection and try again.'
     }
 
-    return new Error(error.message)
+    return new ApiError(error.message)
   }
 
   if (error instanceof ZodError) return error

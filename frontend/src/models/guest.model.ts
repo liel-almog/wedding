@@ -79,3 +79,10 @@ export const guestResponseSchema = guestSchema
 
 export type Guest = z.output<typeof guestResponseSchema>
 export type CreateGuestInput = z.input<typeof createGuestSchema>
+
+// An unselected affiliation, shown by the form until a guest is chosen.
+export const affiliationPlaceholder = ''
+
+export type GuestFormValues = Omit<CreateGuestInput, 'affiliation'> & {
+  affiliation: CreateGuestInput['affiliation'] | typeof affiliationPlaceholder
+}
