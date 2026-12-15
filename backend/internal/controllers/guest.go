@@ -14,10 +14,10 @@ import (
 )
 
 type GuestController struct {
-	guestService services.GuestService
+	guestService *services.GuestService
 }
 
-func NewGuestController(guests services.GuestService) *GuestController {
+func NewGuestController(guests *services.GuestService) *GuestController {
 	return &GuestController{guestService: guests}
 }
 

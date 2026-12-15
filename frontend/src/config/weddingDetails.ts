@@ -9,7 +9,7 @@ export const weddingDetails: WeddingDetails = {
 
   when: {
     // 19:30 in Jerusalem, which is UTC+02:00 on this date.
-    startsAt: '2025-03-09T19:30:00+02:00',
+    startsAt: '2027-03-09T19:30:00+02:00',
     timeZone: 'Asia/Jerusalem',
   },
 

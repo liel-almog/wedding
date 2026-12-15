@@ -2,9 +2,7 @@ package apperrors
 
 import (
 	"errors"
-	"fmt"
 	"log/slog"
-	"math"
 	"strings"
 )
 
@@ -24,15 +22,6 @@ var (
 	ErrGuestPhoneAlreadyExists       = errors.New("guest phone number already exists")
 	ErrGuestNotFound                 = errors.New("guest not found")
 )
-
-type RateLimitError struct {
-	RetryAfter float64
-}
-
-func (e *RateLimitError) Error() string {
-	retryAfter := int(math.Ceil(e.RetryAfter))
-	return fmt.Sprintf("rate limit exceeded, retry after %d seconds", retryAfter)
-}
 
 type MissingEnvError struct {
 	Env []string
