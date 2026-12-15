@@ -1,9 +1,15 @@
 import { useAuth } from '@clerk/react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { RefreshCw } from 'lucide-react'
+import { RefreshCw, Users } from 'lucide-react'
 import { GuestTable } from './GuestTable/GuestTable'
 import { Button, buttonVariants } from '#/components/ui/button'
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '#/components/ui/empty'
 import { Spinner } from '#/components/ui/spinner'
 import { guestListQuery } from './queries'
 
@@ -42,7 +48,19 @@ export function GuestList() {
       )}
 
       {isLoading && <p role="status">Loading guests…</p>}
-      {!error && guests?.length === 0 && <p role="status">No guests yet.</p>}
+      {guests?.length === 0 && (
+        <Empty role="status" className="border border-divider">
+          <EmptyHeader>
+            <EmptyMedia
+              variant="icon"
+              className="bg-surface-muted text-ink-muted"
+            >
+              <Users aria-hidden="true" />
+            </EmptyMedia>
+            <EmptyTitle className="text-body">No guests yet.</EmptyTitle>
+          </EmptyHeader>
+        </Empty>
+      )}
       {guests && guests.length > 0 && (
         <GuestTable guests={guests} isFetching={isFetching} />
       )}
