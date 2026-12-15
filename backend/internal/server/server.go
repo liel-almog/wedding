@@ -10,7 +10,6 @@ import (
 
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
-	"github.com/liel-almog/wedding/internal/auth"
 	"github.com/liel-almog/wedding/internal/configs"
 	"github.com/liel-almog/wedding/internal/errors/apperrors"
 	"github.com/liel-almog/wedding/internal/routes"
@@ -59,9 +58,9 @@ func New() (*Server, error) {
 	})
 
 	api := app.Group("/api")
-	protected := api.Group("", auth.RequireClerk())
+	protected := routes.Protected(api)
 
-	routes.RegisterProtectedGuest(protected)
+	routes.RegisterProtectedGuests(protected)
 	routes.RegisterProtectedAdmin(protected)
 
 	return &Server{httpServer: &http.Server{

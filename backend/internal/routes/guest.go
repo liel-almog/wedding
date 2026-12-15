@@ -8,20 +8,17 @@ import (
 	"github.com/liel-almog/wedding/internal/services"
 )
 
-func RegisterProtectedGuest(protected *echo.Group) {
+func RegisterProtectedGuests(protected *echo.Group) {
 	guestRepository := repositories.NewGuestRepository(database.Pool())
 	guestService := services.NewGuestService(guestRepository)
 	guestController := controllers.NewGuestController(guestService)
 
+	bindGuestHandlers(protected, guestController)
+}
+
+func bindGuestHandlers(protected *echo.Group, guestController *controllers.GuestController) {
 	guests := protected.Group("/guests")
 	guests.POST("", guestController.Create, noStore)
 	guests.GET("", guestController.List, noStore)
 	guests.POST("/:id/invitation/rotate", guestController.RotateInvitation)
-}
-
-func noStore(next echo.HandlerFunc) echo.HandlerFunc {
-	return func(c *echo.Context) error {
-		c.Response().Header().Set(echo.HeaderCacheControl, "no-store")
-		return next(c)
-	}
 }
