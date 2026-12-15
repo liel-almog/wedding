@@ -1,34 +1,54 @@
 import { getToken } from '@clerk/react'
-import { isAxiosError } from 'axios'
-import type { CreateGuestInput, Guest } from '#/models/guest.model'
-import { createGuestSchema, guestResponseSchema } from '#/models/guest.model'
-import { apiInstance, errorHelper, parseResponse } from './index.service'
+import type {
+  CreateGuestInput,
+  Guest,
+  GuestListItem,
+} from '#/models/guest.model'
+import {
+  createGuestSchema,
+  guestListSchema,
+  guestResponseSchema,
+} from '#/models/guest.model'
+import {
+  apiInstance,
+  AuthError,
+  errorHelper,
+  parseResponse,
+} from './index.service'
 
-const sessionExpired = 'Your session expired. Sign in again to add a guest.'
+async function getAuthHeaders() {
+  const token = await getToken().catch((error: unknown) => {
+    throw errorHelper(error, 'Could not verify your session. Please try again.')
+  })
+  if (!token) throw new AuthError()
+
+  return { Authorization: `Bearer ${token}` }
+}
 
 export const guestService = {
+  async listGuests(): Promise<GuestListItem[]> {
+    const headers = await getAuthHeaders()
+    const response = await apiInstance
+      .get<unknown>('/guests', { headers })
+      .catch((error: unknown) => {
+        throw errorHelper(error, 'Could not load guests. Please try again.')
+      })
+
+    return parseResponse(guestListSchema, response.data)
+  },
+
   async createGuest(input: CreateGuestInput): Promise<Guest> {
     const data = createGuestSchema.safeParse(input)
     if (!data.success) {
       throw new Error('Check the guest details and try again.')
     }
 
-    const token = await getToken().catch((error: unknown) => {
-      throw errorHelper(
-        error,
-        'Could not verify your session. Please try again.',
-      )
-    })
-    if (!token) throw new Error(sessionExpired)
-
+    const headers = await getAuthHeaders()
     const response = await apiInstance
       .post<unknown>('/guests', data.data, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers,
       })
       .catch((error: unknown) => {
-        const status = isAxiosError(error) ? error.response?.status : undefined
-        if (status === 401 || status === 403) throw new Error(sessionExpired)
-
         throw errorHelper(error, 'Could not add the guest. Please try again.')
       })
 

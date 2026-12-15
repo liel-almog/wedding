@@ -4,13 +4,15 @@ import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { z } from 'zod'
 import { Button, buttonVariants } from '#/components/ui/button'
+import { Checkbox } from '#/components/ui/checkbox'
 import { createGuestMutation } from '#/features/guests/mutations'
 import type { CreateGuestInput } from '#/models/guest.model'
 import {
   affiliationOptions,
   languageOptions,
   createGuestSchema,
-  rsvpOptions,
+  createRsvpOptions,
+  rsvpLabels,
 } from '#/models/guest.model'
 
 const inputClass =
@@ -45,8 +47,8 @@ const selectFields = [
   {
     name: 'rsvp',
     label: 'RSVP',
-    options: rsvpOptions,
-    defaultValue: rsvpOptions.AwaitingReply,
+    options: createRsvpOptions,
+    defaultValue: createRsvpOptions.AwaitingReply,
   },
 ] as const
 
@@ -171,8 +173,8 @@ export function NewGuestPage() {
                   ) : null}
                   {Object.entries(options).map(([text, value]) => (
                     <option key={value} value={value}>
-                      {value === rsvpOptions.AwaitingReply
-                        ? 'Awaiting reply'
+                      {value === createRsvpOptions.AwaitingReply
+                        ? rsvpLabels[createRsvpOptions.AwaitingReply]
                         : text}
                     </option>
                   ))}
@@ -182,14 +184,16 @@ export function NewGuestPage() {
             ))}
           </div>
 
-          <label className="flex min-h-11 items-center gap-layout-xs text-body">
-            <input
-              type="checkbox"
+          <div className="flex min-h-11 items-center gap-layout-xs text-body">
+            <Checkbox
+              id="plusOneAllowed"
               name="plusOneAllowed"
-              className="size-4 shrink-0 accent-primary"
+              className="border-control-border focus-visible:ring-primary data-checked:text-canvas"
             />
-            Allow this guest to bring a plus-one
-          </label>
+            <label htmlFor="plusOneAllowed">
+              Allow this guest to bring a plus-one
+            </label>
+          </div>
 
           {optionalFields.map(({ name, label }) => (
             <div key={name} className="grid gap-layout-xxs">
