@@ -1,3 +1,4 @@
+import { getToken } from '@clerk/react'
 import axios from 'axios'
 import { ZodError, z } from 'zod'
 
@@ -15,6 +16,15 @@ export class AuthError extends Error {
   constructor(message = 'Your session expired. Sign in again.') {
     super(message)
   }
+}
+
+export async function getAuthHeaders() {
+  const token = await getToken().catch((error: unknown) => {
+    throw errorHelper(error, 'Could not verify your session. Please try again.')
+  })
+  if (!token) throw new AuthError()
+
+  return { Authorization: `Bearer ${token}` }
 }
 
 const apiErrorSchema = z.object({

@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
+import type { GuestListItem } from '#/models/guest.model'
 import { guestService } from '#/services/guest.service'
 import { AuthError } from '#/services/index.service'
 
@@ -9,12 +10,18 @@ export function guestListQuery(sessionId: string | null | undefined) {
     networkMode: 'always',
     gcTime: 0,
     staleTime: 0,
-    queryFn: async () => {
+    queryFn: async ({
+      client,
+      queryKey,
+      signal,
+    }): Promise<GuestListItem[] | null> => {
       try {
-        return await guestService.listGuests()
+        return await guestService.listGuests(signal)
       } catch (error) {
-        // Replace any cached rows when access is denied, even on a refetch.
-        if (error instanceof AuthError) return error
+        // A failed refetch normally retains the previous rows. Access denial must clear them.
+        if (error instanceof AuthError && !signal.aborted) {
+          client.setQueryData(queryKey, null)
+        }
         throw error
       }
     },

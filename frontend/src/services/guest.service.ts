@@ -1,4 +1,3 @@
-import { getToken } from '@clerk/react'
 import type {
   CreateGuestInput,
   Guest,
@@ -11,25 +10,16 @@ import {
 } from '#/models/guest.model'
 import {
   apiInstance,
-  AuthError,
+  getAuthHeaders,
   errorHelper,
   parseResponse,
 } from './index.service'
 
-async function getAuthHeaders() {
-  const token = await getToken().catch((error: unknown) => {
-    throw errorHelper(error, 'Could not verify your session. Please try again.')
-  })
-  if (!token) throw new AuthError()
-
-  return { Authorization: `Bearer ${token}` }
-}
-
 export const guestService = {
-  async listGuests(): Promise<GuestListItem[]> {
+  async listGuests(signal?: AbortSignal): Promise<GuestListItem[]> {
     const headers = await getAuthHeaders()
     const response = await apiInstance
-      .get<unknown>('/guests', { headers })
+      .get<unknown>('/guests', { headers, signal })
       .catch((error: unknown) => {
         throw errorHelper(error, 'Could not load guests. Please try again.')
       })

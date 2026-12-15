@@ -21,13 +21,36 @@ const rsvpColors: Record<GuestListItem['rsvp'], string> = {
   [rsvpOptions.Cancelled]: 'bg-primary-subtle text-primary-deep',
 }
 
+const affiliationColors: Record<GuestListItem['affiliation'], string> = {
+  [affiliationOptions.Groom]: 'bg-side-groom-bg text-side-groom',
+  [affiliationOptions.Bride]: 'bg-side-bride-bg text-side-bride',
+  [affiliationOptions.Both]: 'bg-status-neutral-bg text-status-neutral',
+}
+
+const badgeSize = 'h-6 px-2.5 text-sm'
+
+interface AffiliationBadgeProps {
+  side: GuestListItem['affiliation']
+}
+
+function AffiliationBadge({ side }: AffiliationBadgeProps) {
+  return (
+    <Badge
+      variant="ghost"
+      className={`${badgeSize} capitalize ${affiliationColors[side]}`}
+    >
+      {side}
+    </Badge>
+  )
+}
+
 interface RsvpBadgeProps {
   status: GuestListItem['rsvp']
 }
 
 function RsvpBadge({ status }: RsvpBadgeProps) {
   return (
-    <Badge variant="ghost" className={rsvpColors[status]}>
+    <Badge variant="ghost" className={`${badgeSize} ${rsvpColors[status]}`}>
       {rsvpLabels[status]}
     </Badge>
   )
@@ -55,20 +78,7 @@ export const columns = helper.columns([
   helper.accessor('affiliation', {
     header: 'Side',
     enableSorting: false,
-    cell: ({ getValue }) => {
-      const side = getValue()
-      const colors =
-        side === affiliationOptions.Groom
-          ? 'bg-side-groom-bg text-side-groom'
-          : side === affiliationOptions.Bride
-            ? 'bg-side-bride-bg text-side-bride'
-            : 'bg-status-neutral-bg text-status-neutral'
-      return (
-        <Badge variant="ghost" className={`capitalize ${colors}`}>
-          {side}
-        </Badge>
-      )
-    },
+    cell: ({ getValue }) => <AffiliationBadge side={getValue()} />,
   }),
   helper.accessor('language', {
     header: 'Language',

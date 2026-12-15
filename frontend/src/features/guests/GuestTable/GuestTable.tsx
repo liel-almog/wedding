@@ -5,6 +5,12 @@ import type { ReactNode, MouseEventHandler } from 'react'
 import type { GuestListItem } from '#/models/guest.model'
 import { features, columns } from './guestColumns'
 
+const sortIndicators = {
+  asc: { Icon: ArrowUp, ariaSort: 'ascending' },
+  desc: { Icon: ArrowDown, ariaSort: 'descending' },
+  none: { Icon: ArrowUpDown, ariaSort: undefined },
+} as const
+
 interface GuestColumnHeaderProps {
   children: ReactNode
   direction: false | SortDirection
@@ -16,22 +22,11 @@ function GuestColumnHeader({
   direction,
   onSort,
 }: GuestColumnHeaderProps) {
-  const Icon =
-    direction === 'asc'
-      ? ArrowUp
-      : direction === 'desc'
-        ? ArrowDown
-        : ArrowUpDown
-  const ariaSort =
-    direction === 'asc'
-      ? 'ascending'
-      : direction === 'desc'
-        ? 'descending'
-        : undefined
+  const { Icon, ariaSort } = sortIndicators[direction || 'none']
   return (
     <th
       scope="col"
-      className="px-layout-md py-1 font-semibold whitespace-nowrap"
+      className="px-layout-sm py-1 sm:px-layout-md font-semibold whitespace-nowrap"
       aria-sort={ariaSort}
     >
       {onSort ? (
@@ -102,7 +97,7 @@ export function GuestTable({ guests, isFetching }: GuestTableProps) {
               {row.getAllCells().map((cell) => (
                 <td
                   key={cell.id}
-                  className="px-layout-md py-3 first:font-medium first:wrap-anywhere"
+                  className="px-layout-sm py-3 sm:px-layout-md first:font-medium first:wrap-anywhere"
                 >
                   <table.FlexRender cell={cell} />
                 </td>
