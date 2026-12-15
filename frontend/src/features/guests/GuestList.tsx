@@ -12,42 +12,74 @@ import {
 } from '#/components/ui/empty'
 import { Spinner } from '#/components/ui/spinner'
 import { guestListQuery } from './queries'
+import type { Maybe } from '#/types/utils'
+
+interface GuestListHeaderProps {
+  sessionId: Maybe<string>
+  isFetching: boolean
+  refetch: () => void
+}
+
+const GuestListHeader = ({
+  sessionId,
+  isFetching,
+  refetch,
+}: GuestListHeaderProps) => {
+  return (
+    <header className="mb-layout-lg flex flex-wrap items-center justify-between gap-layout-md">
+      <h1 id="guest-list">Guest list</h1>
+      <div className="flex flex-wrap gap-layout-xs">
+        <Button
+          variant="outline"
+          disabled={!sessionId || isFetching}
+          onClick={() => void refetch()}
+        >
+          {isFetching ? <Spinner /> : <RefreshCw aria-hidden />}
+          Refresh
+        </Button>
+        <Link to="/guests/new" className={buttonVariants()}>
+          Add guest
+        </Link>
+      </div>
+    </header>
+  )
+}
 
 export function GuestList() {
   const { sessionId } = useAuth()
   const {
     data: guests,
     error,
-    isLoading,
     isFetching,
     refetch,
+    isError,
   } = useQuery(guestListQuery(sessionId))
+
+  if (isError) {
+    return (
+      <>
+        <GuestListHeader
+          sessionId={sessionId}
+          isFetching={isFetching}
+          refetch={refetch}
+        />
+        <div className="flex min-h-48 items-center justify-center rounded-panel border border-divider bg-surface-muted p-layout-lg text-center">
+          <p role="alert" className="max-w-md text-body text-danger">
+            {error.message}
+          </p>
+        </div>
+      </>
+    )
+  }
+
   return (
     <>
-      <header className="mb-layout-lg flex flex-wrap items-center justify-between gap-layout-md">
-        <h1 id="guest-list">Guest list</h1>
-        <div className="flex flex-wrap gap-layout-xs">
-          <Button
-            variant="outline"
-            disabled={!sessionId || isFetching}
-            onClick={() => void refetch()}
-          >
-            {isFetching ? <Spinner /> : <RefreshCw aria-hidden />}
-            Refresh
-          </Button>
-          <Link to="/guests/new" className={buttonVariants()}>
-            Add guest
-          </Link>
-        </div>
-      </header>
+      <GuestListHeader
+        sessionId={sessionId}
+        isFetching={isFetching}
+        refetch={refetch}
+      />
 
-      {error && (
-        <p role="alert" className="mb-layout-md text-danger">
-          {error.message} {!!guests?.length && 'Showing the last loaded list.'}
-        </p>
-      )}
-
-      {isLoading && <p role="status">Loading guests…</p>}
       {guests?.length === 0 && (
         <Empty role="status" className="border border-divider">
           <EmptyHeader>
@@ -61,6 +93,7 @@ export function GuestList() {
           </EmptyHeader>
         </Empty>
       )}
+
       {guests && guests.length > 0 && (
         <GuestTable guests={guests} isFetching={isFetching} />
       )}
