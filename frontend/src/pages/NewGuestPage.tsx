@@ -5,6 +5,7 @@ import type { FormEvent } from 'react'
 import { z } from 'zod'
 import { Button, buttonVariants } from '#/components/ui/button'
 import { Checkbox } from '#/components/ui/checkbox'
+import { toast } from '#/components/ui/toast'
 import { createGuestMutation } from '#/features/guests/mutations'
 import type { CreateGuestInput } from '#/models/guest.model'
 import {
@@ -91,7 +92,23 @@ export function NewGuestPage() {
     setErrors({})
     submitting.current = true
     mutation.mutate(result.data, {
-      onSuccess: () => form.reset(),
+      onSuccess: (guest) => {
+        form.reset()
+        toast.add({
+          type: 'success',
+          title: 'Guest added',
+          description: `${guest.firstName} ${guest.lastName}`,
+        })
+      },
+      onError: (error) => {
+        toast.add({
+          type: 'error',
+          title: 'Could not add guest',
+          description:
+            error.message || 'Something went wrong. Please try again.',
+          priority: 'high',
+        })
+      },
       onSettled: () => {
         submitting.current = false
       },
