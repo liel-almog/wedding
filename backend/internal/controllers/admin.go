@@ -5,16 +5,17 @@ import (
 
 	"github.com/labstack/echo/v5"
 	"github.com/liel-almog/wedding/internal/auth"
+	"github.com/liel-almog/wedding/internal/dto"
 	"github.com/liel-almog/wedding/internal/models"
-	"github.com/liel-almog/wedding/internal/services"
 )
 
-type AdminController interface {
+type AdminController struct{}
+
+func NewAdminController() *AdminController {
+	return &AdminController{}
 }
 
-type adminControllerImpl struct{ adminService services.AdminService }
-
-func AdminIdentity(c *echo.Context) error {
+func (*AdminController) AdminIdentity(c *echo.Context) error {
 	userID, err := auth.UserID(c.Request().Context())
 	if err != nil {
 		return err
@@ -23,6 +24,12 @@ func AdminIdentity(c *echo.Context) error {
 	return c.JSON(http.StatusOK, models.Admin{UserID: userID})
 }
 
-func NewAdminController(ad services.AdminService) AdminController {
-	return &adminControllerImpl{adminService: ad}
+func (*AdminController) Profile(c *echo.Context) error {
+	ctx := c.Request().Context()
+	customClaims, err := auth.ClerkCustomClaims(ctx)
+	if err != nil {
+		return err
+	}
+
+	return c.JSON(http.StatusOK, dto.AdminProfileResponse{FullName: customClaims.FullName})
 }

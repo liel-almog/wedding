@@ -1,11 +1,11 @@
 package server
 
 import (
+	"net/http"
 	"time"
 
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
-	"github.com/liel-almog/wedding/internal/errors/apperrors"
 )
 
 const (
@@ -27,17 +27,18 @@ func rateLimit() echo.MiddlewareFunc {
 		ErrorHandler: func(c *echo.Context, err error) error {
 			return echo.ErrForbidden
 		},
-		DenyHandler: func(c *echo.Context, identifier string, err error) error {
-			err = &apperrors.RateLimitError{
-				RetryAfter: rateLimitExpiresIn.Seconds(),
+		DenyHandler: func(c *echo.Context, _ string, _ error) error {
+			// Echo's memory store sets Retry-After before calling this handler.
+			message := "rate limit exceeded"
+			switch seconds := c.Response().Header().Get(echo.HeaderRetryAfter); seconds {
+			case "":
+				return echo.NewHTTPError(http.StatusTooManyRequests, message)
+			case "1":
+				message += ", retry after 1 second"
+			default:
+				message += ", retry after " + seconds + " seconds"
 			}
-
-			c.Response().Header().Add("Retry-After", rateLimitExpiresIn.String())
-
-			return echo.HTTPError{
-				Code:    echo.ErrTooManyRequests.StatusCode(),
-				Message: err.Error(),
-			}.Wrap(err)
+			return echo.NewHTTPError(http.StatusTooManyRequests, message)
 		},
 	}
 

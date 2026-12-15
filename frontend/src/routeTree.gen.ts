@@ -12,10 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteRouteImport } from './routes/_auth/route'
 import { Route as SiteRouteRouteImport } from './routes/_site/route'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as AuthDashboardRouteRouteImport } from './routes/_auth/_dashboard/route'
+import { Route as AuthAdminRouteRouteImport } from './routes/_auth/_admin/route'
 import { Route as SiteIndexRouteImport } from './routes/_site/index'
-import { Route as AuthDashboardAdminIndexRouteImport } from './routes/_auth/_dashboard/admin/index'
-import { Route as AuthDashboardAdminSplatRouteImport } from './routes/_auth/_dashboard/admin/$'
+import { Route as AuthAdminAdminIndexRouteImport } from './routes/_auth/_admin/admin/index'
+import { Route as AuthAdminAdminSplatRouteImport } from './routes/_auth/_admin/admin/$'
+import { Route as AuthAdminGuestsNewRouteImport } from './routes/_auth/_admin/guests/new'
 
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/_auth',
@@ -30,8 +31,8 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthDashboardRouteRoute = AuthDashboardRouteRouteImport.update({
-  id: '/_dashboard',
+const AuthAdminRouteRoute = AuthAdminRouteRouteImport.update({
+  id: '/_admin',
   getParentRoute: () => AuthRouteRoute,
 } as any)
 const SiteIndexRoute = SiteIndexRouteImport.update({
@@ -39,53 +40,62 @@ const SiteIndexRoute = SiteIndexRouteImport.update({
   path: '/',
   getParentRoute: () => SiteRouteRoute,
 } as any)
-const AuthDashboardAdminIndexRoute = AuthDashboardAdminIndexRouteImport.update({
+const AuthAdminAdminIndexRoute = AuthAdminAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
-  getParentRoute: () => AuthDashboardRouteRoute,
+  getParentRoute: () => AuthAdminRouteRoute,
 } as any)
-const AuthDashboardAdminSplatRoute = AuthDashboardAdminSplatRouteImport.update({
+const AuthAdminAdminSplatRoute = AuthAdminAdminSplatRouteImport.update({
   id: '/admin/$',
   path: '/admin/$',
-  getParentRoute: () => AuthDashboardRouteRoute,
+  getParentRoute: () => AuthAdminRouteRoute,
+} as any)
+const AuthAdminGuestsNewRoute = AuthAdminGuestsNewRouteImport.update({
+  id: '/guests/new',
+  path: '/guests/new',
+  getParentRoute: () => AuthAdminRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
   '/login': typeof LoginRoute
-  '/admin/$': typeof AuthDashboardAdminSplatRoute
-  '/admin/': typeof AuthDashboardAdminIndexRoute
+  '/admin/$': typeof AuthAdminAdminSplatRoute
+  '/guests/new': typeof AuthAdminGuestsNewRoute
+  '/admin/': typeof AuthAdminAdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof SiteIndexRoute
   '/login': typeof LoginRoute
-  '/admin/$': typeof AuthDashboardAdminSplatRoute
-  '/admin': typeof AuthDashboardAdminIndexRoute
+  '/admin/$': typeof AuthAdminAdminSplatRoute
+  '/guests/new': typeof AuthAdminGuestsNewRoute
+  '/admin': typeof AuthAdminAdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_auth': typeof AuthRouteRouteWithChildren
   '/_site': typeof SiteRouteRouteWithChildren
   '/login': typeof LoginRoute
-  '/_auth/_dashboard': typeof AuthDashboardRouteRouteWithChildren
+  '/_auth/_admin': typeof AuthAdminRouteRouteWithChildren
   '/_site/': typeof SiteIndexRoute
-  '/_auth/_dashboard/admin/$': typeof AuthDashboardAdminSplatRoute
-  '/_auth/_dashboard/admin/': typeof AuthDashboardAdminIndexRoute
+  '/_auth/_admin/admin/$': typeof AuthAdminAdminSplatRoute
+  '/_auth/_admin/guests/new': typeof AuthAdminGuestsNewRoute
+  '/_auth/_admin/admin/': typeof AuthAdminAdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/admin/$' | '/admin/'
+  fullPaths: '/' | '/login' | '/admin/$' | '/guests/new' | '/admin/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/admin/$' | '/admin'
+  to: '/' | '/login' | '/admin/$' | '/guests/new' | '/admin'
   id:
     | '__root__'
     | '/_auth'
     | '/_site'
     | '/login'
-    | '/_auth/_dashboard'
+    | '/_auth/_admin'
     | '/_site/'
-    | '/_auth/_dashboard/admin/$'
-    | '/_auth/_dashboard/admin/'
+    | '/_auth/_admin/admin/$'
+    | '/_auth/_admin/guests/new'
+    | '/_auth/_admin/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -117,11 +127,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_auth/_dashboard': {
-      id: '/_auth/_dashboard'
+    '/_auth/_admin': {
+      id: '/_auth/_admin'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof AuthDashboardRouteRouteImport
+      preLoaderRoute: typeof AuthAdminRouteRouteImport
       parentRoute: typeof AuthRouteRoute
     }
     '/_site/': {
@@ -131,42 +141,52 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SiteIndexRouteImport
       parentRoute: typeof SiteRouteRoute
     }
-    '/_auth/_dashboard/admin/': {
-      id: '/_auth/_dashboard/admin/'
+    '/_auth/_admin/admin/': {
+      id: '/_auth/_admin/admin/'
       path: '/admin'
       fullPath: '/admin/'
-      preLoaderRoute: typeof AuthDashboardAdminIndexRouteImport
-      parentRoute: typeof AuthDashboardRouteRoute
+      preLoaderRoute: typeof AuthAdminAdminIndexRouteImport
+      parentRoute: typeof AuthAdminRouteRoute
     }
-    '/_auth/_dashboard/admin/$': {
-      id: '/_auth/_dashboard/admin/$'
+    '/_auth/_admin/admin/$': {
+      id: '/_auth/_admin/admin/$'
       path: '/admin/$'
       fullPath: '/admin/$'
-      preLoaderRoute: typeof AuthDashboardAdminSplatRouteImport
-      parentRoute: typeof AuthDashboardRouteRoute
+      preLoaderRoute: typeof AuthAdminAdminSplatRouteImport
+      parentRoute: typeof AuthAdminRouteRoute
+    }
+    '/_auth/_admin/guests/new': {
+      id: '/_auth/_admin/guests/new'
+      path: '/guests/new'
+      fullPath: '/guests/new'
+      preLoaderRoute: typeof AuthAdminGuestsNewRouteImport
+      parentRoute: typeof AuthAdminRouteRoute
     }
   }
 }
 
-interface AuthDashboardRouteRouteChildren {
-  AuthDashboardAdminSplatRoute: typeof AuthDashboardAdminSplatRoute
-  AuthDashboardAdminIndexRoute: typeof AuthDashboardAdminIndexRoute
+interface AuthAdminRouteRouteChildren {
+  AuthAdminAdminSplatRoute: typeof AuthAdminAdminSplatRoute
+  AuthAdminGuestsNewRoute: typeof AuthAdminGuestsNewRoute
+  AuthAdminAdminIndexRoute: typeof AuthAdminAdminIndexRoute
 }
 
-const AuthDashboardRouteRouteChildren: AuthDashboardRouteRouteChildren = {
-  AuthDashboardAdminSplatRoute: AuthDashboardAdminSplatRoute,
-  AuthDashboardAdminIndexRoute: AuthDashboardAdminIndexRoute,
+const AuthAdminRouteRouteChildren: AuthAdminRouteRouteChildren = {
+  AuthAdminAdminSplatRoute: AuthAdminAdminSplatRoute,
+  AuthAdminGuestsNewRoute: AuthAdminGuestsNewRoute,
+  AuthAdminAdminIndexRoute: AuthAdminAdminIndexRoute,
 }
 
-const AuthDashboardRouteRouteWithChildren =
-  AuthDashboardRouteRoute._addFileChildren(AuthDashboardRouteRouteChildren)
+const AuthAdminRouteRouteWithChildren = AuthAdminRouteRoute._addFileChildren(
+  AuthAdminRouteRouteChildren,
+)
 
 interface AuthRouteRouteChildren {
-  AuthDashboardRouteRoute: typeof AuthDashboardRouteRouteWithChildren
+  AuthAdminRouteRoute: typeof AuthAdminRouteRouteWithChildren
 }
 
 const AuthRouteRouteChildren: AuthRouteRouteChildren = {
-  AuthDashboardRouteRoute: AuthDashboardRouteRouteWithChildren,
+  AuthAdminRouteRoute: AuthAdminRouteRouteWithChildren,
 }
 
 const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(

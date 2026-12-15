@@ -36,11 +36,13 @@ type Server struct {
 func New() (*Server, error) {
 	env := configs.GetEnv()
 
-	app := echo.New()
+	appConfig := echo.Config{
+		Logger:         slog.Default(),
+		JSONSerializer: V2JSONSerializer{},
+		IPExtractor:    echo.ExtractIPFromRealIPHeader(),
+	}
 
-	app.IPExtractor = echo.ExtractIPFromRealIPHeader()
-	app.JSONSerializer = V2JSONSerializer{}
-	app.Logger = slog.Default()
+	app := echo.NewWithConfig(appConfig)
 
 	app.Use(
 		requestLogger(),
@@ -52,15 +54,15 @@ func New() (*Server, error) {
 		middleware.BodyLimit(maxBodyBytes),
 	)
 
-	api := app.Group("/api")
-
-	api.GET("/health", func(c *echo.Context) error {
+	app.GET("/health", func(c *echo.Context) error {
 		return c.String(http.StatusOK, "OK\n")
 	})
 
-	api.Use(auth.RequireClerk())
+	api := app.Group("/api")
+	protected := api.Group("", auth.RequireClerk())
 
-	api.GET("/me", routes.Profile)
+	routes.RegisterProtectedGuest(protected)
+	routes.RegisterProtectedAdmin(protected)
 
 	return &Server{httpServer: &http.Server{
 		Addr:              ":" + env.Port,

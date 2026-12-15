@@ -5,9 +5,11 @@ go 1.27.0
 require (
 	github.com/clerk/clerk-sdk-go/v2 v2.10.0
 	github.com/go-playground/validator/v10 v10.30.6
+	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/joho/godotenv v1.5.1
 	github.com/labstack/echo/v5 v5.4.6
+	github.com/nyaruka/phonenumbers/v2 v2.1.0
 )
 
 require (
@@ -24,4 +26,5 @@ require (
 	golang.org/x/sys v0.49.0 // indirect
 	golang.org/x/text v0.43.0 // indirect
 	golang.org/x/time v0.15.0 // indirect
+	google.golang.org/protobuf v1.36.11 // indirect
 )
