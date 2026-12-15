@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -22,7 +23,7 @@ func NewGuestRepository(pool *pgxpool.Pool) *GuestRepository {
 }
 
 const guestColumns = `id, first_name, last_name, phone_number, rsvp, notes,
-	allergies, affiliation, language, custom_message, plus_one_allowed, invitation_uuid::text AS invitation_uuid`
+	allergies, affiliation, language, custom_message, plus_one_allowed, invitation_uuid`
 
 func (r *GuestRepository) List(ctx context.Context) ([]models.Guest, error) {
 	rows, err := r.pool.Query(ctx, "SELECT "+guestColumns+" FROM guests ORDER BY last_name, first_name, id")
@@ -37,7 +38,7 @@ func (r *GuestRepository) List(ctx context.Context) ([]models.Guest, error) {
 	return guests, nil
 }
 
-func (r *GuestRepository) Insert(ctx context.Context, guest models.NewGuest, invitationUUID string) (models.Guest, error) {
+func (r *GuestRepository) Insert(ctx context.Context, guest models.NewGuest, invitationUUID uuid.UUID) (models.Guest, error) {
 	const query = `
 		INSERT INTO guests (
 			first_name, last_name, phone_number, rsvp, notes, allergies, affiliation, language,
@@ -45,7 +46,7 @@ func (r *GuestRepository) Insert(ctx context.Context, guest models.NewGuest, inv
 		)
 		VALUES (
 			@first_name, @last_name, @phone_number, @rsvp, @notes, @allergies, @affiliation, @language,
-			@custom_message, @plus_one_allowed, @invitation_uuid::text::uuid,
+			@custom_message, @plus_one_allowed, @invitation_uuid,
 			CASE WHEN @rsvp <> 'awaiting_reply' THEN now() END,
 			CASE WHEN @rsvp <> 'awaiting_reply' THEN NULLIF(@editor::text, '') END
 		)
@@ -85,10 +86,10 @@ func insertGuestError(err error) error {
 	return fmt.Errorf("insert guest: %w", err)
 }
 
-func (r *GuestRepository) UpdateInvitationUUID(ctx context.Context, id int64, invitationUUID string) error {
+func (r *GuestRepository) UpdateInvitationUUID(ctx context.Context, id int64, invitationUUID uuid.UUID) error {
 	result, err := r.pool.Exec(
 		ctx,
-		"UPDATE guests SET invitation_uuid = $1::text::uuid WHERE id = $2",
+		"UPDATE guests SET invitation_uuid = $1 WHERE id = $2",
 		invitationUUID,
 		id,
 	)

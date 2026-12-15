@@ -68,17 +68,21 @@ func (h *GuestController) List(c *echo.Context) error {
 
 func (h *GuestController) RotateInvitation(c *echo.Context) error {
 	var input dto.RotateInvitationRequest
-	if err := request.BindPathAndValidate(c, &input); err != nil {
+	if err := request.BindAndValidate(c, &input); err != nil {
 		return err
+	}
+
+	if err := configs.GetValidator().StructCtx(c.Request().Context(), &input); err != nil {
+		return echo.ErrBadRequest
 	}
 
 	invitationUUID, err := h.guestService.RotateInvitation(c.Request().Context(), input.ID)
 
-	if errors.Is(err, apperrors.ErrGuestNotFound) {
-		return echo.ErrNotFound.Wrap(err)
-	}
-
 	if err != nil {
+		if errors.Is(err, apperrors.ErrGuestNotFound) {
+			return echo.ErrNotFound.Wrap(err)
+		}
+
 		return err
 	}
 

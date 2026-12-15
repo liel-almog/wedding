@@ -12,7 +12,7 @@ import (
 type GuestService interface {
 	Create(ctx context.Context, guest models.NewGuest) (models.Guest, error)
 	List(ctx context.Context) ([]models.Guest, error)
-	RotateInvitation(ctx context.Context, id int64) (string, error)
+	RotateInvitation(ctx context.Context, id int64) (uuid.UUID, error)
 }
 
 type guestServiceImpl struct {
@@ -29,23 +29,21 @@ func (s *guestServiceImpl) Create(ctx context.Context, guest models.NewGuest) (m
 		return models.Guest{}, fmt.Errorf("generate invitation UUID: %w", err)
 	}
 
-	return s.guestRepository.Insert(ctx, guest, invitationUUID.String())
+	return s.guestRepository.Insert(ctx, guest, invitationUUID)
 }
 
 func (s *guestServiceImpl) List(ctx context.Context) ([]models.Guest, error) {
 	return s.guestRepository.List(ctx)
 }
 
-func (s *guestServiceImpl) RotateInvitation(ctx context.Context, id int64) (string, error) {
-	newUUID, err := uuid.NewV7()
+func (s *guestServiceImpl) RotateInvitation(ctx context.Context, id int64) (uuid.UUID, error) {
+	invitationUUID, err := uuid.NewV7()
 	if err != nil {
-		return "", fmt.Errorf("generate invitation UUID: %w", err)
+		return uuid.Nil, fmt.Errorf("generate invitation UUID: %w", err)
 	}
 
-	invitationUUID := newUUID.String()
-
 	if err := s.guestRepository.UpdateInvitationUUID(ctx, id, invitationUUID); err != nil {
-		return "", err
+		return uuid.Nil, err
 	}
 	return invitationUUID, nil
 }

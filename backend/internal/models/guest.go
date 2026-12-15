@@ -1,5 +1,7 @@
 package models
 
+import "github.com/google/uuid"
+
 // Change to stringer
 type GuestRSVP string
 
@@ -74,5 +76,5 @@ type NewGuest struct {
 type Guest struct {
 	ID int64
 	GuestFields
-	InvitationUUID string
+	InvitationUUID uuid.UUID
 }

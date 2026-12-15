@@ -3,6 +3,7 @@ package dto
 import (
 	"strings"
 
+	"github.com/google/uuid"
 	"github.com/liel-almog/wedding/internal/models"
 	"github.com/nyaruka/phonenumbers/v2"
 )
@@ -74,7 +75,7 @@ type RotateInvitationRequest struct {
 }
 
 type RotateInvitationResponse struct {
-	InvitationUUID string `json:"invitationUuid"`
+	InvitationUUID uuid.UUID `json:"invitationUuid"`
 }
 
 type GuestResponse struct {
@@ -89,7 +90,7 @@ type GuestResponse struct {
 	RSVP           models.GuestRSVP        `json:"rsvp"`
 	Notes          *string                 `json:"notes"`
 	Allergies      *string                 `json:"allergies"`
-	InvitationUUID string                  `json:"invitationUuid"`
+	InvitationUUID uuid.UUID               `json:"invitationUuid"`
 }
 
 func ToGuestResponse(guest models.Guest) GuestResponse {
