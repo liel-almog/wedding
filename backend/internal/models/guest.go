@@ -22,6 +22,10 @@ func (r GuestRSVP) Valid() bool {
 	}
 }
 
+func (r GuestRSVP) ValidForCreate() bool {
+	return r != GuestRSVPCancelled && r.Valid()
+}
+
 type GuestLanguage string
 
 const (
