@@ -15,7 +15,7 @@ type CreateGuestRequest struct {
 	FirstName      string                  `json:"firstName" validate:"required,max=100,min=1,excludesrune=\x00"`
 	LastName       string                  `json:"lastName" validate:"required,max=100,min=1,excludesrune=\x00"`
 	PhoneNumber    string                  `json:"phoneNumber" validate:"required,phone"`
-	RSVP           models.GuestRSVP        `json:"rsvp" validate:"omitempty,validateFn=Valid"`
+	RSVP           models.GuestRSVP        `json:"rsvp" validate:"omitempty,validateFn=ValidForCreate"`
 	Notes          *string                 `json:"notes,omitempty" validate:"omitempty,max=1000,excludesrune=\x00"`
 	Allergies      *string                 `json:"allergies,omitempty" validate:"omitempty,max=1000,excludesrune=\x00"`
 	Affiliation    models.GuestAffiliation `json:"affiliation" validate:"required,validateFn=Valid"`

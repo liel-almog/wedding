@@ -1,8 +1,0 @@
-default_permissions = "project-with-references"
-
-[mcp_servers.astro-docs]
-enabled = false
-
-[permissions.project-with-references.filesystem]
-"~/projects/go-algorithm-playground" = "read"
-"~/projects/go-eight-puzzle-solver/backend" = "read"

@@ -21,9 +21,23 @@ export const rsvpOptions = {
   Attending: 'attending',
   Maybe: 'maybe',
   Declined: 'declined',
+  Cancelled: 'cancelled',
 } as const
 
-const rsvpSchema = z.enum(rsvpOptions, { error: 'Select an RSVP reply.' })
+const rsvpSchema = z.enum(rsvpOptions)
+const createRsvpSchema = rsvpSchema.exclude(['Cancelled'], {
+  error: 'Select an RSVP reply.',
+})
+
+export const createRsvpOptions = createRsvpSchema.enum
+
+export const rsvpLabels = {
+  [rsvpOptions.AwaitingReply]: 'Awaiting reply',
+  [rsvpOptions.Attending]: 'Attending',
+  [rsvpOptions.Declined]: 'Declined',
+  [rsvpOptions.Cancelled]: 'Cancelled',
+  [rsvpOptions.Maybe]: 'Maybe',
+} as const satisfies Record<z.output<typeof rsvpSchema>, string>
 
 const optionalGuestText = customValidation.longText
   .nullable()
@@ -44,7 +58,7 @@ export const guestSchema = z.object({
     error: 'Select an invitation language.',
   }),
   customMessage: customValidation.longText,
-  rsvp: z.union([rsvpSchema, z.literal('cancelled')]),
+  rsvp: rsvpSchema,
   plusOneAllowed: z.boolean(),
   notes: optionalGuestText,
   allergies: optionalGuestText,
@@ -54,7 +68,7 @@ export const createGuestSchema = guestSchema
   .omit({ id: true, invitationUuid: true })
   .extend({
     language: guestSchema.shape.language.default(languageOptions.Hebrew),
-    rsvp: rsvpSchema,
+    rsvp: createRsvpSchema,
     plusOneAllowed: guestSchema.shape.plusOneAllowed.default(false),
   })
 
@@ -79,3 +93,17 @@ export const guestResponseSchema = guestSchema
 
 export type Guest = z.output<typeof guestResponseSchema>
 export type CreateGuestInput = z.input<typeof createGuestSchema>
+
+// Keep private invitation and contact details out of the list cache.
+export const guestListSchema = guestResponseSchema
+  .pick({
+    id: true,
+    firstName: true,
+    lastName: true,
+    affiliation: true,
+    language: true,
+    rsvp: true,
+  })
+  .array()
+
+export type GuestListItem = z.output<typeof guestListSchema>[number]

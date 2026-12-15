@@ -25,9 +25,16 @@
     var(--color-ink-muted) 12%,
     transparent
   );
+  --color-side-groom: #174c8c;
+  --color-side-groom-bg: #e6f0fc;
+  --color-side-bride: #912452;
+  --color-side-bride-bg: #fce9f1;
   --color-success: #026b3f;
   --color-success-bg: rgb(20 158 97 / 16%);
   --color-danger: #a11d36;
+  --color-danger-bg: color-mix(in srgb, var(--color-danger) 12%, transparent);
+  --color-warning: #805000;
+  --color-warning-bg: #fff1d2;
 
   --font-display:
     'Kraken-Brand', 'IBM Plex Sans', 'Geist Variable', Helvetica, Arial,

@@ -1,3 +1,4 @@
+import { getToken } from '@clerk/react'
 import axios from 'axios'
 import { ZodError, z } from 'zod'
 
@@ -11,6 +12,21 @@ const baseURL = (
 
 export const apiInstance = axios.create({ baseURL, timeout: 15_000 })
 
+export class AuthError extends Error {
+  constructor(message = 'Your session expired. Sign in again.') {
+    super(message)
+  }
+}
+
+export async function getAuthHeaders() {
+  const token = await getToken().catch((error: unknown) => {
+    throw errorHelper(error, 'Could not verify your session. Please try again.')
+  })
+  if (!token) throw new AuthError()
+
+  return { Authorization: `Bearer ${token}` }
+}
+
 const apiErrorSchema = z.object({
   message: z.string().optional(),
   error: z.string().optional(),
@@ -20,6 +36,9 @@ export function errorHelper(error: unknown, fallbackMessage?: string): Error {
   if (axios.isAxiosError(error)) {
     if (error.response) {
       const { status, data } = error.response
+      if (status === axios.HttpStatusCode.Unauthorized) return new AuthError()
+      if (status === axios.HttpStatusCode.Forbidden)
+        return new AuthError('You do not have access.')
       const parsed = status < 500 ? apiErrorSchema.safeParse(data) : undefined
       const message = parsed?.success
         ? (parsed.data.message ?? parsed.data.error)
