@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { GlobalContext } from '#/context/GlobalContext'
+import { Toaster } from '#/components/ui/toast'
 import '#/styles.css'
 
 interface RootRouteContext {
@@ -21,6 +22,7 @@ function RootLayout() {
     <GlobalContext queryClient={queryClient}>
       <div className="flex size-full flex-col items-center justify-center">
         <Outlet />
+        <Toaster />
         {import.meta.env.DEV && (
           <TanStackDevtools
             config={{ position: 'bottom-right', triggerHidden: true }}

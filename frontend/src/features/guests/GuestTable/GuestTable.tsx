@@ -2,6 +2,7 @@ import { useTable } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import type { SortDirection } from '@tanstack/react-table'
 import type { ReactNode, MouseEventHandler } from 'react'
+import { Button } from '#/components/ui/button'
 import type { GuestListItem } from '#/models/guest.model'
 import { features, columns } from './guestColumns'
 
@@ -30,14 +31,15 @@ function GuestColumnHeader({
       aria-sort={ariaSort}
     >
       {onSort ? (
-        <button
+        <Button
           type="button"
-          className="flex min-h-11 cursor-pointer items-center gap-2 hover:text-primary-outline"
+          variant="ghost"
+          className="min-h-11 cursor-pointer gap-2"
           onClick={onSort}
         >
           {children}
           <Icon className="size-4" aria-hidden />
-        </button>
+        </Button>
       ) : (
         children
       )}
