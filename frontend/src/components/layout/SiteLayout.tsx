@@ -19,10 +19,10 @@ function SiteHeader() {
           <Logo />
           <span
             translate="no"
-            title={`${couple.groom} & ${couple.bride}`}
+            title={`${couple.bride} & ${couple.groom}`}
             className="truncate"
           >
-            {couple.groom} &amp; {couple.bride}
+            {couple.bride} &amp; {couple.groom}
           </span>
         </Link>
         <Link
