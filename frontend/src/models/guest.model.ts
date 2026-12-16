@@ -51,7 +51,8 @@ export const guestSchema = z.object({
     .refine(Boolean, 'Enter a first name.'),
   lastName: customValidation.text
     .max(100)
-    .refine(Boolean, 'Enter a last name.'),
+    .nullish()
+    .transform((value) => value || null),
   phoneNumber: customValidation.phone,
   affiliation: affiliationSchema,
   language: z.enum(languageOptions, {
@@ -84,7 +85,7 @@ export const guestResponseSchema = guestSchema
   })
   .extend({
     firstName: z.string(),
-    lastName: z.string(),
+    lastName: z.string().nullable(),
     phoneNumber: z.string(),
     customMessage: z.string(),
     notes: z.string().nullable(),

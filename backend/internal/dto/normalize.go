@@ -2,8 +2,15 @@ package dto
 
 import "strings"
 
-func trimSpace[T ~string](value *T) {
-	if value != nil {
-		*value = T(strings.TrimSpace(string(*value)))
+func trimSpace[T ~string](value *T) *T {
+	if value == nil {
+		return nil
 	}
+
+	trimmed := T(strings.TrimSpace(string(*value)))
+	if trimmed == "" {
+		return nil
+	}
+
+	return &trimmed
 }

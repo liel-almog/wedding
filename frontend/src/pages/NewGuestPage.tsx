@@ -27,7 +27,7 @@ const nameFields = [
   },
   {
     name: 'lastName',
-    label: 'Last name',
+    label: 'Last name (optional)',
     autoComplete: 'section-guest family-name',
   },
 ] as const
@@ -97,7 +97,7 @@ export function NewGuestPage() {
         toast.add({
           type: 'success',
           title: 'Guest added',
-          description: `${guest.firstName} ${guest.lastName}`,
+          description: `${guest.firstName} ${guest.lastName}`.trim(),
         })
       },
       onError: (error) => {
@@ -138,7 +138,7 @@ export function NewGuestPage() {
                   name={name}
                   className={inputClass}
                   autoComplete={autoComplete}
-                  required
+                  required={name === 'firstName'}
                   aria-invalid={Boolean(errors[name])}
                   aria-describedby={errors[name] ? `${name}-error` : undefined}
                 />
