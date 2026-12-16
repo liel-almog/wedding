@@ -62,7 +62,7 @@ func (a GuestAffiliation) Valid() bool {
 type GuestFields struct {
 	Affiliation    GuestAffiliation
 	FirstName      string
-	LastName       string
+	LastName       *string
 	PhoneNumber    string
 	RSVP           GuestRSVP
 	Notes          *string

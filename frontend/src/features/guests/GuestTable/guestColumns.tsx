@@ -13,6 +13,12 @@ import {
   rsvpOptions,
 } from '#/models/guest.model'
 
+type GuestName = Pick<GuestListItem, 'firstName' | 'lastName'>
+
+export function guestName({ firstName, lastName }: GuestName) {
+  return lastName ? `${firstName} ${lastName}` : firstName
+}
+
 const rsvpColors: Record<GuestListItem['rsvp'], string> = {
   [rsvpOptions.AwaitingReply]: 'bg-status-neutral-bg text-status-neutral',
   [rsvpOptions.Attending]: 'bg-success-bg text-success',
@@ -56,18 +62,23 @@ function RsvpBadge({ status }: RsvpBadgeProps) {
   )
 }
 
+function compareGuestNames(a: GuestListItem, b: GuestListItem) {
+  return (
+    (a.lastName || a.firstName).localeCompare(b.lastName || b.firstName) ||
+    a.firstName.localeCompare(b.firstName)
+  )
+}
+
 export const features = tableFeatures({
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
 })
 const helper = createColumnHelper<typeof features, GuestListItem>()
 export const columns = helper.columns([
-  helper.accessor((guest) => `${guest.firstName} ${guest.lastName}`, {
+  helper.accessor(guestName, {
     id: 'name',
     header: 'Name',
-    sortFn: (a, b) =>
-      a.original.lastName.localeCompare(b.original.lastName) ||
-      a.original.firstName.localeCompare(b.original.firstName),
+    sortFn: (a, b) => compareGuestNames(a.original, b.original),
     cell: ({ getValue }) => <bdi>{getValue()}</bdi>,
   }),
   helper.accessor('rsvp', {

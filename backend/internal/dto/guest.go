@@ -13,7 +13,7 @@ type CreateGuestRequest struct {
 	CustomMessage  string                  `json:"customMessage,omitempty" validate:"max=1000,excludesrune=\x00"`
 	PlusOneAllowed bool                    `json:"plusOneAllowed,omitempty"`
 	FirstName      string                  `json:"firstName" validate:"required,max=100,min=1,excludesrune=\x00"`
-	LastName       string                  `json:"lastName" validate:"required,max=100,min=1,excludesrune=\x00"`
+	LastName       *string                 `json:"lastName" validate:"omitempty,max=100,excludesrune=\x00"`
 	PhoneNumber    string                  `json:"phoneNumber" validate:"required,phone"`
 	RSVP           models.GuestRSVP        `json:"rsvp" validate:"omitempty,validateFn=ValidForCreate"`
 	Notes          *string                 `json:"notes,omitempty" validate:"omitempty,max=1000,excludesrune=\x00"`
@@ -35,10 +35,10 @@ func (input *CreateGuestRequest) SetDefaults() error {
 
 func (input *CreateGuestRequest) Normalize() error {
 	input.FirstName = strings.TrimSpace(input.FirstName)
-	input.LastName = strings.TrimSpace(input.LastName)
 	input.PhoneNumber = strings.TrimSpace(input.PhoneNumber)
 	input.CustomMessage = strings.TrimSpace(input.CustomMessage)
 
+	trimSpace(input.LastName)
 	trimSpace(input.Notes)
 	trimSpace(input.Allergies)
 
@@ -85,7 +85,7 @@ type GuestResponse struct {
 	PlusOneAllowed bool                    `json:"plusOneAllowed"`
 	ID             int64                   `json:"id"`
 	FirstName      string                  `json:"firstName"`
-	LastName       string                  `json:"lastName"`
+	LastName       *string                 `json:"lastName"`
 	PhoneNumber    string                  `json:"phoneNumber"`
 	RSVP           models.GuestRSVP        `json:"rsvp"`
 	Notes          *string                 `json:"notes"`
