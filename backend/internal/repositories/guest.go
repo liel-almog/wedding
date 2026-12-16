@@ -26,7 +26,7 @@ const guestColumns = `id, first_name, last_name, phone_number, rsvp, notes,
 	allergies, affiliation, language, custom_message, plus_one_allowed, invitation_uuid`
 
 func (r *GuestRepository) List(ctx context.Context) ([]models.Guest, error) {
-	rows, err := r.pool.Query(ctx, "SELECT "+guestColumns+" FROM guests ORDER BY last_name, first_name, id")
+	rows, err := r.pool.Query(ctx, "SELECT "+guestColumns+" FROM guests ORDER BY COALESCE(last_name, first_name), first_name, id")
 	if err != nil {
 		return nil, fmt.Errorf("list guests: %w", err)
 	}

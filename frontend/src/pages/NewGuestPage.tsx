@@ -7,6 +7,7 @@ import { Button, buttonVariants } from '#/components/ui/button'
 import { Checkbox } from '#/components/ui/checkbox'
 import { toast } from '#/components/ui/toast'
 import { createGuestMutation } from '#/features/guests/mutations'
+import { guestName } from '#/features/guests/utils'
 import type { CreateGuestInput } from '#/models/guest.model'
 import {
   affiliationOptions,
@@ -27,7 +28,7 @@ const nameFields = [
   },
   {
     name: 'lastName',
-    label: 'Last name',
+    label: 'Last name (optional)',
     autoComplete: 'section-guest family-name',
   },
 ] as const
@@ -97,7 +98,7 @@ export function NewGuestPage() {
         toast.add({
           type: 'success',
           title: 'Guest added',
-          description: `${guest.firstName} ${guest.lastName}`,
+          description: guestName(guest),
         })
       },
       onError: (error) => {
@@ -138,7 +139,7 @@ export function NewGuestPage() {
                   name={name}
                   className={inputClass}
                   autoComplete={autoComplete}
-                  required
+                  required={name === 'firstName'}
                   aria-invalid={Boolean(errors[name])}
                   aria-describedby={errors[name] ? `${name}-error` : undefined}
                 />

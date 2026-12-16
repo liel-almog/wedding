@@ -6,6 +6,7 @@ import {
   tableFeatures,
 } from '@tanstack/react-table'
 import { Badge } from '#/components/ui/badge'
+import { guestName } from '#/features/guests/utils'
 import type { GuestListItem } from '#/models/guest.model'
 import {
   affiliationOptions,
@@ -56,18 +57,23 @@ function RsvpBadge({ status }: RsvpBadgeProps) {
   )
 }
 
+function compareGuestNames(a: GuestListItem, b: GuestListItem) {
+  return (
+    (a.lastName || a.firstName).localeCompare(b.lastName || b.firstName) ||
+    a.firstName.localeCompare(b.firstName)
+  )
+}
+
 export const features = tableFeatures({
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
 })
 const helper = createColumnHelper<typeof features, GuestListItem>()
 export const columns = helper.columns([
-  helper.accessor((guest) => `${guest.firstName} ${guest.lastName}`, {
+  helper.accessor(guestName, {
     id: 'name',
     header: 'Name',
-    sortFn: (a, b) =>
-      a.original.lastName.localeCompare(b.original.lastName) ||
-      a.original.firstName.localeCompare(b.original.firstName),
+    sortFn: (a, b) => compareGuestNames(a.original, b.original),
     cell: ({ getValue }) => <bdi>{getValue()}</bdi>,
   }),
   helper.accessor('rsvp', {
