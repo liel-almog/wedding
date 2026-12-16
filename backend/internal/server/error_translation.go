@@ -29,6 +29,10 @@ func translateErrors() echo.MiddlewareFunc {
 				return err
 			}
 
+			if validationErr, ok := asValidationError(err); ok {
+				return validationErr
+			}
+
 			switch {
 			case hasType[*echo.HTTPError](err):
 				return err
