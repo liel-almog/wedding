@@ -7,7 +7,6 @@ import { Button, buttonVariants } from '#/components/ui/button'
 import { Checkbox } from '#/components/ui/checkbox'
 import { toast } from '#/components/ui/toast'
 import { createGuestMutation } from '#/features/guests/mutations'
-import { guestName } from '#/features/guests/utils'
 import type { CreateGuestInput } from '#/models/guest.model'
 import {
   affiliationOptions,
@@ -98,7 +97,7 @@ export function NewGuestPage() {
         toast.add({
           type: 'success',
           title: 'Guest added',
-          description: guestName(guest),
+          description: `${guest.firstName} ${guest.lastName}`.trim(),
         })
       },
       onError: (error) => {

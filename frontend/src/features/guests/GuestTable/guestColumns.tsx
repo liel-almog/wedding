@@ -6,13 +6,18 @@ import {
   tableFeatures,
 } from '@tanstack/react-table'
 import { Badge } from '#/components/ui/badge'
-import { guestName } from '#/features/guests/utils'
 import type { GuestListItem } from '#/models/guest.model'
 import {
   affiliationOptions,
   rsvpLabels,
   rsvpOptions,
 } from '#/models/guest.model'
+
+type GuestName = Pick<GuestListItem, 'firstName' | 'lastName'>
+
+export function guestName({ firstName, lastName }: GuestName) {
+  return lastName ? `${firstName} ${lastName}` : firstName
+}
 
 const rsvpColors: Record<GuestListItem['rsvp'], string> = {
   [rsvpOptions.AwaitingReply]: 'bg-status-neutral-bg text-status-neutral',

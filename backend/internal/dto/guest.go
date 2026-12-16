@@ -39,10 +39,6 @@ func (input *CreateGuestRequest) Normalize() error {
 	input.CustomMessage = strings.TrimSpace(input.CustomMessage)
 
 	trimSpace(input.LastName)
-	if input.LastName != nil && *input.LastName == "" {
-		input.LastName = nil
-	}
-
 	trimSpace(input.Notes)
 	trimSpace(input.Allergies)
 
