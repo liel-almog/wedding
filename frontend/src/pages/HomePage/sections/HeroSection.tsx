@@ -20,11 +20,11 @@ export function HeroSection() {
         translate="no"
         className="mt-layout-sm font-serif text-[clamp(2.5rem,11vw,4.5rem)] leading-[1.05] font-normal tracking-normal wrap-break-word text-ink"
       >
-        {couple.groom}
+        {couple.bride}
         <span className="my-1 block text-[0.55em] text-primary italic">
           &amp;
         </span>
-        {couple.bride}
+        {couple.groom}
       </h1>
       <p className="mt-layout-lg font-serif text-feature-title font-normal text-ink">
         <time dateTime={when.startsAt}>{weddingDateLabel}</time>

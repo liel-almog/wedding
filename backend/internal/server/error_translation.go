@@ -29,7 +29,10 @@ func translateErrors() echo.MiddlewareFunc {
 				return err
 			}
 
+			fields, hasValidationErrors := errors.AsType[validator.ValidationErrors](err)
 			switch {
+			case hasValidationErrors:
+				return &validationError{fields: fields}
 			case hasType[*echo.HTTPError](err):
 				return err
 			case hasType[*validator.InvalidValidationError](err):

@@ -8,7 +8,7 @@ export function ClosingSection() {
       <p className="font-serif text-feature-title font-normal text-ink italic">
         With love,{' '}
         <span translate="no">
-          {couple.groom} &amp; {couple.bride}
+          {couple.bride} &amp; {couple.groom}
         </span>
       </p>
     </footer>

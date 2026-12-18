@@ -32,7 +32,7 @@ func (h *GuestController) Create(c *echo.Context) error {
 	}
 
 	if err := configs.GetValidator().StructCtx(req.Context(), &input); err != nil {
-		return echo.ErrBadRequest
+		return err
 	}
 
 	editor, err := auth.UserID(req.Context())
@@ -73,7 +73,7 @@ func (h *GuestController) RotateInvitation(c *echo.Context) error {
 	}
 
 	if err := configs.GetValidator().StructCtx(c.Request().Context(), &input); err != nil {
-		return echo.ErrBadRequest
+		return err
 	}
 
 	invitationUUID, err := h.guestService.RotateInvitation(c.Request().Context(), input.ID)
