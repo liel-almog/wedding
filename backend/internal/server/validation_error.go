@@ -2,12 +2,10 @@ package server
 
 import (
 	"encoding/json"
-	"errors"
 	"net/http"
 	"strings"
 
 	"github.com/go-playground/validator/v10"
-	"github.com/liel-almog/wedding/internal/configs"
 )
 
 // validationError is the 400 response for a request body that failed validation.
@@ -20,32 +18,35 @@ func (e *validationError) Error() string   { return e.fields.Error() }
 func (e *validationError) Unwrap() error   { return e.fields }
 func (e *validationError) StatusCode() int { return http.StatusBadRequest }
 
-// MarshalJSON maps each failing field path, such as "items[0].quantity", to the
-// validator's English messages for it.
-func (e *validationError) MarshalJSON() ([]byte, error) {
-	translated := e.fields.Translate(configs.GetTranslator())
+type validationIssue struct {
+	Path    string            `json:"path"`
+	Code    string            `json:"code"`
+	Params  map[string]string `json:"params,omitempty"`
+	Message string            `json:"message"`
+}
 
-	fields := make(map[string][]string, len(translated))
-	for namespace, message := range translated {
-		path := fieldPath(namespace)
-		fields[path] = append(fields[path], message)
+func (e *validationError) MarshalJSON() ([]byte, error) {
+	issues := make([]validationIssue, 0, len(e.fields))
+	for _, field := range e.fields {
+		issue := validationIssue{
+			Path:    fieldPath(field.Namespace()),
+			Code:    field.Tag(),
+			Message: "Enter a valid value",
+		}
+		// Only expose limits. Other parameters can contain Go method names or control characters.
+		if issue.Code == "min" || issue.Code == "max" || issue.Code == "gt" {
+			issue.Params = map[string]string{"limit": field.Param(), "kind": field.Kind().String()}
+		}
+		issues = append(issues, issue)
 	}
 
 	return json.Marshal(struct {
-		Message string              `json:"message"`
-		Errors  map[string][]string `json:"errors"`
+		Message string            `json:"message"`
+		Errors  []validationIssue `json:"errors"`
 	}{
 		Message: "Validation failed",
-		Errors:  fields,
+		Errors:  issues,
 	})
-}
-
-func asValidationError(err error) (*validationError, bool) {
-	fields, ok := errors.AsType[validator.ValidationErrors](err)
-	if !ok {
-		return nil, false
-	}
-	return &validationError{fields: fields}, true
 }
 
 // fieldPath drops the root struct name from a validator namespace, so

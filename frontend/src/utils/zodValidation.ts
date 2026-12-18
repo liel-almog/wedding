@@ -1,38 +1,16 @@
 import { isValidPhoneNumber } from 'libphonenumber-js/max'
 import { z } from 'zod'
 
-export const errorMessages = {
-  url: 'כתובת ה-URL מכילה נתיב לא חוקי',
-  mongoId: 'צריך להיות מזהה יחודי תקין',
-  date: 'פורמט תאריך לא תקין',
-  minNumber: 'חייב להיות מעל או שווה ל',
-  maxNumber: 'חייב להיות עד',
-  numberString: 'חייב להיות מספר חיובי/שלילי/שלם/עשרוני',
-  fixedNumber: 'חייב להיות מספר שלם',
-  phone: 'מספר טלפון לא תקין',
-  positive: 'חייב להיות מספר חיובי',
-  idNumber: 'תעודת זהות לא תקינה',
-  required: 'חובה להזין ערך בשדה זה',
-  enumOption: 'יש לבחור ערך מהרשימה',
-  alphabet: 'צריך להיות אותיות באנגלית או בעברית בלבד',
-  english: 'צריך להיות אותיות באנגלית בלבד',
-  israeliID: 'מספר תעודת זהות אינו תקין',
-  localPhone: 'מספר טלפון אינו תקין',
-  email: 'האימייל אינו תקין',
-  alphanumericHebEn: 'חייב להיות טקסט בעברית או אנגלית, יכול להכיל גם מספרים',
-  longText: 'יש להסיר תווים מיוחדים מהטקסט',
-  text: "חייב להיות טקסט תקין, ללא סימנים מיוחדים (@,#,%,&,$,*,^,+,=,<,>,~,`,|,',/,_)",
-}
-
-export class ValidationError extends Error {
-  public name = 'ValidationError'
-
-  public inner: Array<{ path: string; message: string }> = []
-
-  public constructor(message: string) {
-    super(message)
-  }
-}
+const customErrorMessages = {
+  alphabet: 'Use English or Hebrew letters only.',
+  english: 'Use English letters only.',
+  phoneFormat: 'Use international format, for example +972502345678.',
+  phone: 'Enter a valid phone number.',
+  date: 'Enter a valid date.',
+  alphanumericHebEn: 'Use English or Hebrew letters and numbers only.',
+  enumOption: 'Select a value from the list.',
+  invalidCharacters: 'Remove invalid characters from the text.',
+} as const
 
 const stringSchema = z.string().trim().max(255)
 const dateLike = z.union([z.number(), z.string(), z.date()])
@@ -44,51 +22,41 @@ const hebrewOrEnglishWord = /^(?:[\u05D0-\u05EA0-9]+|[a-z0-9]+)$/i
 export const customValidation = {
   alphabet: stringSchema.regex(
     /^[a-zA-Z\u0590-\u05FF() ,.'-]*$/i,
-    errorMessages.alphabet,
+    customErrorMessages.alphabet,
   ),
 
-  english: stringSchema.regex(/^[a-zA-Z]*$/i, errorMessages.english),
+  english: stringSchema.regex(/^[a-zA-Z]*$/i, customErrorMessages.english),
 
   url: z.url().trim().max(1000),
   phone: z
-    .e164({ error: errorMessages.phone, abort: true })
+    .e164({
+      abort: true,
+      error: customErrorMessages.phoneFormat,
+    })
     .refine((number) => isValidPhoneNumber(number), {
-      error: errorMessages.phone,
+      error: customErrorMessages.phone,
     }),
 
-  email: z.email({ error: errorMessages.email }),
-  dateLikeToDate: dateLike.pipe(z.coerce.date({ error: errorMessages.date })),
+  email: z.email(),
+  dateLikeToDate: dateLike.pipe(
+    z.coerce.date({ error: customErrorMessages.date }),
+  ),
 
   alphanumericHebEn: stringSchema.refine(
     (value) => hebrewOrEnglishWord.test(value.replace(/[-, ]/g, '')),
-    errorMessages.alphanumericHebEn,
+    customErrorMessages.alphanumericHebEn,
   ),
 
   enumOption: stringSchema.refine(
     (value) => hebrewOrEnglishWord.test(value.replace(/['\\ /]/g, '')),
-    errorMessages.enumOption,
+    customErrorMessages.enumOption,
   ),
 
-  text: stringSchema.regex(validRegex, errorMessages.text),
+  text: stringSchema.regex(validRegex, customErrorMessages.invalidCharacters),
 
   longText: z
     .string()
     .trim()
     .max(1000)
-    .regex(longTextRegex, errorMessages.longText),
-}
-
-export const customErrorMap: z.core.$ZodErrorMap = (issue) => {
-  switch (issue.code) {
-    case 'invalid_type':
-      if (issue.input === undefined) return errorMessages.required
-      if (issue.expected === 'date') return errorMessages.date
-      return `סוג הערך שגוי, הסוג הרצוי הוא ${issue.expected}`
-    case 'invalid_value':
-      return errorMessages.enumOption
-    case 'too_big':
-      return errorMessages.maxNumber
-    case 'too_small':
-      return errorMessages.minNumber
-  }
+    .regex(longTextRegex, customErrorMessages.invalidCharacters),
 }
