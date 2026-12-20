@@ -88,7 +88,7 @@ export const columns = helper.columns([
   }),
   helper.accessor('affiliation', {
     header: 'Side',
-    enableSorting: false,
+    enableSorting: true,
     cell: ({ getValue }) => <AffiliationBadge side={getValue()} />,
   }),
   helper.accessor('language', {

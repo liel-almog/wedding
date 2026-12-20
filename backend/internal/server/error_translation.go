@@ -6,6 +6,7 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
+	"github.com/liel-almog/wedding/internal/configs"
 	"github.com/liel-almog/wedding/internal/errors/apperrors"
 )
 
@@ -29,7 +30,10 @@ func translateErrors() echo.MiddlewareFunc {
 				return err
 			}
 
+			fields, hasValidationErrors := errors.AsType[validator.ValidationErrors](err)
 			switch {
+			case hasValidationErrors:
+				return &configs.ValidationError{Fields: fields}
 			case hasType[*echo.HTTPError](err):
 				return err
 			case hasType[*validator.InvalidValidationError](err):

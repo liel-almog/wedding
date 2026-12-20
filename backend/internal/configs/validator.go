@@ -1,31 +1,85 @@
 package configs
 
 import (
+	"reflect"
+	"strings"
+
+	"github.com/go-playground/locales/en"
+	ut "github.com/go-playground/universal-translator"
 	"github.com/go-playground/validator/v10"
+	translations "github.com/go-playground/validator/v10/translations/en"
 	"github.com/nyaruka/phonenumbers/v2"
 )
 
-func phoneValidationFunc(fl validator.FieldLevel) bool {
-	phone := fl.Field().String()
+var validate, english = newValidator()
 
-	num, err := phonenumbers.Parse(phone, "")
-	if err != nil {
-		return false
-	}
-	return phonenumbers.IsValidNumber(num)
-}
-
-var validate = newValidator()
-
-func newValidator() *validator.Validate {
+func newValidator() (*validator.Validate, ut.Translator) {
 	v := validator.New(validator.WithRequiredStructEnabled())
 
-	err := v.RegisterValidation("phone", phoneValidationFunc)
+	// Report fields by their JSON names so clients can match errors to inputs.
+	v.RegisterTagNameFunc(func(field reflect.StructField) string {
+		name, _, _ := strings.Cut(field.Tag.Get("json"), ",")
+		if name == "-" {
+			return ""
+		}
+
+		if name == "" {
+			return field.Name
+		}
+
+		return name
+	})
+
+	trans := ut.New(en.New()).GetFallback()
+	if err := translations.RegisterDefaultTranslations(v, trans); err != nil {
+		panic(err)
+	}
+
+	registerPhoneValidator(v, trans)
+	// The default translation would include the forbidden null byte.
+	registerTranslation(v, trans, "excludesrune", "Remove invalid characters from the text.")
+
+	return v, trans
+}
+
+func registerPhoneValidator(v *validator.Validate, trans ut.Translator) {
+	const tag = "phone"
+	err := v.RegisterValidation(tag, func(fl validator.FieldLevel) bool {
+		num, err := phonenumbers.Parse(fl.Field().String(), "")
+		return err == nil && phonenumbers.IsValidNumber(num)
+	})
+
 	if err != nil {
 		panic(err)
 	}
 
-	return v
+	registerTranslation(v, trans, tag, "Enter a valid phone number.")
+}
+
+func registerTranslation(v *validator.Validate, trans ut.Translator, tag, message string) {
+	err := v.RegisterTranslation(tag, trans, func(t ut.Translator) error {
+		return t.Add(tag, message, true)
+	}, func(t ut.Translator, field validator.FieldError) string {
+		text, err := t.T(field.Tag())
+		if err != nil {
+			return "Enter a valid value."
+		}
+
+		return text
+	})
+
+	if err != nil {
+		panic(err)
+	}
+}
+
+func ValidationMessage(field validator.FieldError) string {
+	message := field.Translate(english)
+	// An unregistered rule falls back to the validator's internal error.
+	if message == "" || message == field.Error() {
+		return "Enter a valid value."
+	}
+	return message
 }
 
 func GetValidator() *validator.Validate {

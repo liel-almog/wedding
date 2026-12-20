@@ -39,6 +39,15 @@ export const rsvpLabels = {
   [rsvpOptions.Maybe]: 'Maybe',
 } as const satisfies Record<z.output<typeof rsvpSchema>, string>
 
+export const guestName = z
+  .string()
+  .trim()
+  .max(100)
+  .refine(
+    (name) => !name.includes('\0'),
+    'Remove invalid characters from the name.',
+  )
+
 const optionalGuestText = customValidation.longText
   .nullable()
   .transform((value) => value || null)
@@ -46,13 +55,8 @@ const optionalGuestText = customValidation.longText
 export const guestSchema = z.object({
   invitationUuid: z.uuid(),
   id: z.int().positive(),
-  firstName: customValidation.text
-    .max(100)
-    .refine(Boolean, 'Enter a first name.'),
-  lastName: customValidation.text
-    .max(100)
-    .nullish()
-    .transform((value) => value || null),
+  firstName: guestName.refine(Boolean, 'Enter a first name.'),
+  lastName: guestName.nullish().transform((value) => value || null),
   phoneNumber: customValidation.phone,
   affiliation: affiliationSchema,
   language: z.enum(languageOptions, {
