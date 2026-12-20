@@ -39,7 +39,7 @@ export const rsvpLabels = {
   [rsvpOptions.Maybe]: 'Maybe',
 } as const satisfies Record<z.output<typeof rsvpSchema>, string>
 
-const guestName = z
+export const guestName = z
   .string()
   .trim()
   .max(100)
