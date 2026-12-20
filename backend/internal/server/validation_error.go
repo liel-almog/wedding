@@ -3,9 +3,11 @@ package server
 import (
 	"encoding/json"
 	"net/http"
+
 	"strings"
 
 	"github.com/go-playground/validator/v10"
+	"github.com/liel-almog/wedding/internal/configs"
 )
 
 // validationError is the 400 response for a request body that failed validation.
@@ -31,7 +33,7 @@ func (e *validationError) MarshalJSON() ([]byte, error) {
 		issue := validationIssue{
 			Path:    fieldPath(field.Namespace()),
 			Code:    field.Tag(),
-			Message: "Enter a valid value",
+			Message: configs.ValidationMessage(field),
 		}
 		// Only expose limits. Other parameters can contain Go method names or control characters.
 		if issue.Code == "min" || issue.Code == "max" || issue.Code == "gt" {

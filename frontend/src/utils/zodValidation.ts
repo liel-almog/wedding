@@ -12,8 +12,11 @@ const customErrorMessages = {
   invalidCharacters: 'Remove invalid characters from the text.',
 } as const
 
-const stringSchema = z.string().trim().max(255)
-const dateLike = z.union([z.number(), z.string(), z.date()])
+const trimmedString = z.string().trim()
+const stringSchema = trimmedString.max(255)
+const dateLike = z.union([z.number(), z.string(), z.date()], {
+  error: customErrorMessages.date,
+})
 
 const longTextRegex = /^[^\0]*$/u
 const validRegex = /^[a-zA-Z0-9\u0590-\u05FF.,?!:';"(){}[\]/+\\ \n\t-]*$/u
@@ -52,11 +55,9 @@ export const customValidation = {
     customErrorMessages.enumOption,
   ),
 
-  text: stringSchema.regex(validRegex, customErrorMessages.invalidCharacters),
+  text: trimmedString.regex(validRegex, customErrorMessages.invalidCharacters),
 
-  longText: z
-    .string()
-    .trim()
+  longText: trimmedString
     .max(1000)
     .regex(longTextRegex, customErrorMessages.invalidCharacters),
 }

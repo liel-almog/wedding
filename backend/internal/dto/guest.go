@@ -42,12 +42,10 @@ func (input *CreateGuestRequest) Normalize() error {
 	trimSpace(input.Notes)
 	trimSpace(input.Allergies)
 
-	phone, err := phonenumbers.Parse(input.PhoneNumber, "")
-	if err != nil {
-		return err
+	// Leave unparseable input for the required and phone validators to report by field.
+	if phone, err := phonenumbers.Parse(input.PhoneNumber, ""); err == nil {
+		input.PhoneNumber = phonenumbers.Format(phone, phonenumbers.E164)
 	}
-
-	input.PhoneNumber = phonenumbers.Format(phone, phonenumbers.E164)
 
 	return nil
 }

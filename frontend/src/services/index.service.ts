@@ -32,8 +32,7 @@ export async function getAuthHeaders() {
 }
 
 const apiErrorSchema = z.object({
-  message: z.string().optional(),
-  error: z.string().optional(),
+  message: z.string().trim().min(1),
 })
 
 export function errorHelper(error: unknown, fallbackMessage?: string): Error {
@@ -52,15 +51,14 @@ export function errorHelper(error: unknown, fallbackMessage?: string): Error {
           )
         }
       }
-      const parsed = status < 500 ? apiErrorSchema.safeParse(data) : undefined
-      const message = parsed?.success
-        ? (parsed.data.message ?? parsed.data.error)
-        : undefined
+      if (status >= 400 && status < 500) {
+        const parsed = apiErrorSchema.safeParse(data)
+
+        if (parsed.success) return new Error(parsed.data.message)
+      }
 
       return new Error(
-        message ||
-          fallbackMessage ||
-          'The server could not process the request.',
+        fallbackMessage || 'The server could not process the request.',
       )
     } else if (!axios.isCancel(error)) {
       error.message =
