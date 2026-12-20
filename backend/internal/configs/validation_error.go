@@ -20,25 +20,19 @@ func (e *ValidationError) Unwrap() error   { return e.Fields }
 func (e *ValidationError) StatusCode() int { return http.StatusBadRequest }
 
 type validationIssue struct {
-	Path    string            `json:"path"`
-	Code    string            `json:"code"`
-	Params  map[string]string `json:"params,omitempty"`
-	Message string            `json:"message"`
+	Path    string `json:"path"`
+	Code    string `json:"code"`
+	Message string `json:"message"`
 }
 
 func (e *ValidationError) MarshalJSON() ([]byte, error) {
 	issues := make([]validationIssue, 0, len(e.Fields))
 	for _, field := range e.Fields {
-		issue := validationIssue{
+		issues = append(issues, validationIssue{
 			Path:    fieldPath(field.Namespace()),
 			Code:    field.Tag(),
 			Message: ValidationMessage(field),
-		}
-		// Only expose limits. Other parameters can contain Go method names or control characters.
-		if issue.Code == "min" || issue.Code == "max" || issue.Code == "gt" {
-			issue.Params = map[string]string{"limit": field.Param(), "kind": field.Kind().String()}
-		}
-		issues = append(issues, issue)
+		})
 	}
 
 	return json.Marshal(struct {
