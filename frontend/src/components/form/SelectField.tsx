@@ -2,18 +2,23 @@ import { mergeProps } from '@base-ui/react/merge-props'
 import { cn } from 'cn'
 import type { ComponentProps } from 'react'
 import { FieldError } from './FieldError'
-import { inputClass, useControl } from './form-context'
-import type { ControlProps, FieldProps } from './form-context'
+import { inputClass, useControl, useFieldContext } from './form-context'
+import type { ControlProps } from './form-context'
 
-interface SelectFieldProps<T extends string>
-  extends FieldProps<T>, ControlProps<'select', 'multiple'> {
-  options: Record<string, NoInfer<T>>
+interface SelectFieldProps<T extends string> extends ControlProps<
+  'select',
+  'multiple'
+> {
+  options: Record<string, T>
   placeholder?: string
   labels?: Partial<Record<NoInfer<T>, string>>
 }
 
 export function SelectField<T extends string>(props: SelectFieldProps<T>) {
-  const { field, label, control, feedback, rest } = useControl(props)
+  const { label, control, feedback, rest } = useControl<T, typeof props>(
+    props,
+  )
+  const field = useFieldContext<T>()
   const { className, options, placeholder, labels, ...userProps } = rest
   const entries = Object.entries<T>(options)
 

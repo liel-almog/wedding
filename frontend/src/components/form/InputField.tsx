@@ -2,21 +2,26 @@ import { mergeProps } from '@base-ui/react/merge-props'
 import { cn } from 'cn'
 import { Input } from '../ui/input'
 import { FieldError } from './FieldError'
-import { inputClass, useControl } from './form-context'
-import type { ControlProps, FieldProps } from './form-context'
+import { useControl, useFieldContext } from './form-context'
+import type { ControlProps } from './form-context'
 import type { ComponentProps } from 'react'
 
-interface InputFieldProps
-  extends FieldProps<string>, ControlProps<typeof Input> {}
+interface InputFieldProps extends ControlProps<typeof Input, 'type'> {
+  type?: 'text' | 'tel' | 'email' | 'url' | 'password' | 'search'
+}
 
 export function InputField(props: InputFieldProps) {
-  const { field, label, control, feedback, rest } = useControl(props)
+  const { label, control, feedback, rest } = useControl<string, typeof props>(
+    props,
+  )
   const { className, type, ...userProps } = rest
+  const field = useFieldContext<string>()
 
   const fieldProps: ComponentProps<typeof Input> = {
     ...control,
     value: field.state.value,
     onChange: (event) => field.handleChange(event.target.value),
+    onBlur: field.handleBlur,
   }
 
   const mergedProps = mergeProps<typeof Input>(fieldProps, userProps)
@@ -27,7 +32,7 @@ export function InputField(props: InputFieldProps) {
       <Input
         dir={type === 'tel' ? 'ltr' : 'auto'}
         {...mergedProps}
-        className={cn(inputClass, className)}
+        className={cn(className)}
         type={type}
       />
       <FieldError {...feedback} />

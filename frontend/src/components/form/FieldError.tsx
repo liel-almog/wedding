@@ -12,9 +12,14 @@ export function FieldError({ id, message, description }: FieldErrorProps) {
       </p>
     )
   }
-  return description ? (
-    <p id={id} className="text-caption">
-      {description}
-    </p>
-  ) : null
+
+  if (description) {
+    return (
+      <p id={id} className="text-caption">
+        {description}
+      </p>
+    )
+  }
+
+  return null
 }

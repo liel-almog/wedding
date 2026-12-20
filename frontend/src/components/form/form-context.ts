@@ -1,13 +1,10 @@
 import { createFormHookContexts } from '@tanstack/react-form'
 import { useId } from 'react'
-import type {
-  AnyFieldApi,
-  AnyFieldMeta,
-  StandardSchemaV1Issue,
-} from '@tanstack/react-form'
+import type { StandardSchemaV1Issue } from '@tanstack/react-form'
 import type { ComponentProps, ElementType } from 'react'
 
-export const { fieldContext, formContext } = createFormHookContexts()
+export const { fieldContext, formContext, useFieldContext } =
+  createFormHookContexts()
 
 // TanStack owns the current value and initial defaults.
 export type ControlProps<
@@ -21,16 +18,7 @@ export type ControlProps<
   | 'value'
   | 'defaultValue'
   | 'children'
->
-
-export interface FieldProps<T> {
-  field: Pick<AnyFieldApi, 'name' | 'handleBlur'> & {
-    state: {
-      value: T
-      meta: Pick<AnyFieldMeta, 'isTouched' | 'isValidating' | 'errors'>
-    }
-    handleChange: (value: T) => void
-  }
+> & {
   label: string
   description?: string
 }
@@ -43,26 +31,25 @@ function errorMessage(error?: string | StandardSchemaV1Issue) {
 }
 
 type ControlOptions = Pick<
-  ComponentProps<'input' | 'textarea' | 'select'>,
-  'name' | 'id' | 'required' | 'aria-describedby'
+  ControlProps<'input' | 'textarea' | 'select'>,
+  'name' | 'id' | 'required' | 'aria-describedby' | 'label' | 'description'
 >
 
 export function useControl<TValue, TProps extends ControlOptions>(
-  props: TProps & FieldProps<TValue>,
+  props: TProps,
 ) {
+  const field = useFieldContext<TValue>()
   const generatedId = useId()
   const {
-    field,
     label,
     description,
     id = generatedId,
-    name = field.name,
     'aria-describedby': describedBy,
     ...rest
   } = props
 
-  const { isTouched, errors, isValidating } = field.state.meta
-  const message = isTouched ? errorMessage(errors[0]) : undefined
+  const { isBlurred, errors, isValidating } = field.state.meta
+  const message = isBlurred ? errorMessage(errors[0]) : undefined
   const feedbackId = id + '-feedback'
   const descriptionIds = [
     describedBy,
@@ -72,12 +59,10 @@ export function useControl<TValue, TProps extends ControlOptions>(
     .join(' ')
 
   return {
-    field,
     label,
     rest,
     control: {
       id,
-      name,
       onBlur: field.handleBlur,
       'aria-required': props.required,
       'aria-invalid': Boolean(message),

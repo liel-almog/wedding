@@ -3,14 +3,17 @@ import { cn } from 'cn'
 import type { ComponentProps } from 'react'
 import { Textarea } from '../ui/textarea'
 import { FieldError } from './FieldError'
-import { inputClass, useControl } from './form-context'
-import type { ControlProps, FieldProps } from './form-context'
+import { inputClass, useControl, useFieldContext } from './form-context'
+import type { ControlProps } from './form-context'
 
-interface TextareaFieldProps
-  extends FieldProps<string>, ControlProps<typeof Textarea> {}
+interface TextareaFieldProps extends ControlProps<typeof Textarea> {}
 
 export function TextareaField(props: TextareaFieldProps) {
-  const { field, label, control, feedback, rest } = useControl(props)
+  const { label, control, feedback, rest } = useControl<
+    string,
+    typeof props
+  >(props)
+  const field = useFieldContext<string>()
   const { className, rows = 3, ...userProps } = rest
 
   const fieldProps: ComponentProps<typeof Textarea> = {

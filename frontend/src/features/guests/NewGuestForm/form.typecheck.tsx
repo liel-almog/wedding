@@ -15,7 +15,8 @@ export function GuestFieldChecks({ validate }: GuestFieldChecksProps) {
   // @ts-expect-error A checkbox stores a boolean.
   form.setFieldValue('plusOneAllowed', 'yes')
 
-  const wrong = { label: 'Language', options: affiliationOptions }
+  // @ts-expect-error Affiliation values cannot populate language.
+  form.setFieldValue('language', affiliationOptions.Bride)
 
   return (
     <>
@@ -28,9 +29,8 @@ export function GuestFieldChecks({ validate }: GuestFieldChecksProps) {
       >
         {(field) => (
           <>
-            <field.InputField field={field} label="Name" />
+            <field.InputField label="Name" />
             <field.TextareaField
-              field={field}
               label="Name"
               name="guest-name"
               onChange={(event) => event.currentTarget.value.trim()}
@@ -39,11 +39,9 @@ export function GuestFieldChecks({ validate }: GuestFieldChecksProps) {
               maxLength={100}
             />
             {/* @ts-expect-error The form owns the textarea value. */}
-            <field.TextareaField field={field} label="Name" value="override" />
+            <field.TextareaField label="Name" value="override" />
             {/* @ts-expect-error Checkbox state uses checked, not a text input value. */}
-            <field.InputField field={field} type="checkbox" label="Name" />
-            {/* @ts-expect-error A checkbox cannot edit text. */}
-            <field.CheckboxField field={field} label="Name" />
+            <field.InputField type="checkbox" label="Name" />
           </>
         )}
       </form.AppField>
@@ -51,27 +49,24 @@ export function GuestFieldChecks({ validate }: GuestFieldChecksProps) {
         {(field) => (
           <>
             <field.CheckboxField
-              field={field}
               label="Plus one"
               onCheckedChange={(checked) => !checked}
             />
-            {/* @ts-expect-error Textareas cannot edit booleans. */}
-            <field.TextareaField field={field} label="Plus one" />
-            {/* @ts-expect-error Text inputs cannot edit booleans. */}
-            <field.InputField field={field} label="Plus one" />
+            {/* @ts-expect-error The form owns the checkbox state. */}
+            <field.CheckboxField label="Plus one" checked />
           </>
         )}
       </form.AppField>
       <form.AppField name="language">
         {(field) => (
           <>
+            <field.SelectField label="Language" options={languageOptions} />
             <field.SelectField
-              field={field}
               label="Language"
               options={languageOptions}
+              // @ts-expect-error The form owns the select value.
+              value="hebrew"
             />
-            {/* @ts-expect-error Affiliation values cannot populate language. */}
-            <field.SelectField field={field} {...wrong} />
           </>
         )}
       </form.AppField>
