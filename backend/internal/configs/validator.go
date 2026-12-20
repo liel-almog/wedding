@@ -36,10 +36,8 @@ func newValidator() (*validator.Validate, ut.Translator) {
 	}
 
 	registerPhoneValidator(v, trans)
-
-	// i do not think those are necessary right now
-	// registerTranslation(v, trans, "validateFn", "Select a value from the list.")
-	// registerTranslation(v, trans, "excludesrune", "Remove invalid characters from the text.")
+	// The default translation would include the forbidden null byte.
+	registerTranslation(v, trans, "excludesrune", "Remove invalid characters from the text.")
 
 	return v, trans
 }
