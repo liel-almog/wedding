@@ -4,7 +4,10 @@ import { useId } from 'react'
 import { useAppForm } from '#/components/form/form'
 import { Button, buttonVariants } from '#/components/ui/button'
 import { toast } from '#/components/ui/toast'
-import { guestFormOptions, guestFormSchema } from '#/features/guests/form'
+import {
+  guestFormOptions,
+  guestFormSchema,
+} from '#/features/guests/NewGuestForm/form'
 import { createGuestMutation } from '#/features/guests/mutations'
 import {
   affiliationOptions,
@@ -45,6 +48,11 @@ export function NewGuestPage() {
           .join(' '),
       })
     },
+    validators: {
+      onChange: guestFormSchema,
+      onSubmit: guestFormSchema,
+      onSubmitAsync: guestFormSchema,
+    },
   })
 
   return (
@@ -83,9 +91,7 @@ export function NewGuestPage() {
               <div className="grid items-start gap-layout-md sm:grid-cols-2">
                 <form.AppField
                   name="firstName"
-                  validators={{ onChange: guestFormSchema.shape.firstName }}
-                >
-                  {(field) => (
+                  children={(field) => (
                     <field.InputField
                       field={field}
                       label="First name"
@@ -93,25 +99,21 @@ export function NewGuestPage() {
                       required
                     />
                   )}
-                </form.AppField>
+                />
                 <form.AppField
                   name="lastName"
-                  validators={{ onChange: guestFormSchema.shape.lastName }}
-                >
-                  {(field) => (
+                  children={(field) => (
                     <field.InputField
                       field={field}
                       label="Last name (optional)"
                       autoComplete="section-guest family-name"
                     />
                   )}
-                </form.AppField>
+                />
               </div>
               <form.AppField
                 name="phoneNumber"
-                validators={{ onChange: guestFormSchema.shape.phoneNumber }}
-              >
-                {(field) => (
+                children={(field) => (
                   <field.InputField
                     field={field}
                     label="Phone number"
@@ -121,13 +123,11 @@ export function NewGuestPage() {
                     description="Use the international format, for example +972502345678."
                   />
                 )}
-              </form.AppField>
+              />
               <div className="grid items-start gap-layout-md sm:grid-cols-3">
                 <form.AppField
                   name="affiliation"
-                  validators={{ onChange: guestFormSchema.shape.affiliation }}
-                >
-                  {(field) => (
+                  children={(field) => (
                     <field.SelectField
                       field={field}
                       label="Guest affiliation"
@@ -136,12 +136,10 @@ export function NewGuestPage() {
                       required
                     />
                   )}
-                </form.AppField>
+                />
                 <form.AppField
                   name="language"
-                  validators={{ onChange: guestFormSchema.shape.language }}
-                >
-                  {(field) => (
+                  children={(field) => (
                     <field.SelectField
                       field={field}
                       label="Invitation language"
@@ -149,12 +147,11 @@ export function NewGuestPage() {
                       required
                     />
                   )}
-                </form.AppField>
+                />
                 <form.AppField
                   name="rsvp"
                   validators={{ onChange: guestFormSchema.shape.rsvp }}
-                >
-                  {(field) => (
+                  children={(field) => (
                     <field.SelectField
                       field={field}
                       label="RSVP"
@@ -163,20 +160,19 @@ export function NewGuestPage() {
                       required
                     />
                   )}
-                </form.AppField>
+                />
               </div>
               <form.AppField
                 name="plusOneAllowed"
-                validators={{ onChange: guestFormSchema.shape.plusOneAllowed }}
-              >
-                {(field) => (
+                children={(field) => (
                   <field.CheckboxField
                     disabled={isSubmitting}
                     field={field}
                     label="Allow this guest to bring a plus-one"
                   />
                 )}
-              </form.AppField>
+              />
+
               {optionalFields.map(({ name, label }) => (
                 <form.AppField
                   key={name}
@@ -191,18 +187,6 @@ export function NewGuestPage() {
             </fieldset>
           )}
         </form.Subscribe>
-        {mutation.isError ? (
-          <p role="alert" className="mt-layout-md text-danger">
-            {mutation.error.message}
-          </p>
-        ) : null}
-        <div role="status">
-          {mutation.isSuccess ? (
-            <p className="mt-layout-md text-success">
-              Guest added. Guest ID {mutation.data.id}.
-            </p>
-          ) : null}
-        </div>
         <div className="mt-layout-lg flex flex-wrap gap-layout-xs">
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(isSubmitting) => (

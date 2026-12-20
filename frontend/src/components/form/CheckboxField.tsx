@@ -1,5 +1,6 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { cn } from 'cn'
+import type { ComponentProps } from 'react'
 import { FieldError } from './FieldError'
 import { useControl } from './form-context'
 import type { ControlProps, FieldProps } from './form-context'
@@ -11,8 +12,17 @@ interface CheckboxFieldProps
 }
 
 export function CheckboxField(props: CheckboxFieldProps) {
-  const { field, label, description, className, ...rest } = props
-  const { control, feedback } = useControl(props)
+  const { field, label, control, feedback, rest } = useControl(props)
+  const { className, ...userProps } = rest
+
+  const fieldProps: ComponentProps<typeof Checkbox> = {
+    ...control,
+    checked: field.state.value,
+    onCheckedChange: field.handleChange,
+  }
+
+  const mergedProps = mergeProps<typeof Checkbox>(fieldProps, userProps)
+
   return (
     <div>
       <label
@@ -20,11 +30,7 @@ export function CheckboxField(props: CheckboxFieldProps) {
         className="flex min-h-11 items-center gap-layout-xs text-body"
       >
         <Checkbox
-          {...mergeProps<typeof Checkbox>(rest, {
-            ...control,
-            onCheckedChange: (checked) => field.handleChange(checked),
-          })}
-          checked={field.state.value}
+          {...mergedProps}
           className={cn(
             'border-control-border focus-visible:ring-primary data-checked:text-canvas',
             className,

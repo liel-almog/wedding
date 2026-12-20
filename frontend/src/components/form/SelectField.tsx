@@ -1,5 +1,6 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { cn } from 'cn'
+import type { ComponentProps } from 'react'
 import { FieldError } from './FieldError'
 import { inputClass, useControl } from './form-context'
 import type { ControlProps, FieldProps } from './form-context'
@@ -12,34 +13,25 @@ interface SelectFieldProps<T extends string>
 }
 
 export function SelectField<T extends string>(props: SelectFieldProps<T>) {
-  const {
-    field,
-    label,
-    description,
-    className,
-    options,
-    placeholder,
-    labels,
-    ...rest
-  } = props
-  const { control, feedback } = useControl(props)
+  const { field, label, control, feedback, rest } = useControl(props)
+  const { className, options, placeholder, labels, ...userProps } = rest
   const entries = Object.entries<T>(options)
+
+  const fieldProps: ComponentProps<'select'> = {
+    ...control,
+    value: field.state.value,
+    onChange: (event) => {
+      const option = entries.find(([, value]) => value === event.target.value)
+      if (option) field.handleChange(option[1])
+    },
+  }
+
+  const mergedProps = mergeProps<'select'>(fieldProps, userProps)
+
   return (
     <div className="grid gap-layout-xxs">
       <label htmlFor={control.id}>{label}</label>
-      <select
-        {...mergeProps<'select'>(rest, {
-          ...control,
-          onChange: (event) => {
-            const option = entries.find(
-              ([, value]) => value === event.target.value,
-            )
-            if (option) field.handleChange(option[1])
-          },
-        })}
-        className={cn(inputClass, className)}
-        value={field.state.value}
-      >
+      <select {...mergedProps} className={cn(inputClass, className)}>
         {placeholder && (
           <option value="" disabled>
             {placeholder}

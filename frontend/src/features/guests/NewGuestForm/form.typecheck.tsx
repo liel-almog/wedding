@@ -40,6 +40,8 @@ export function GuestFieldChecks({ validate }: GuestFieldChecksProps) {
             />
             {/* @ts-expect-error The form owns the textarea value. */}
             <field.TextareaField field={field} label="Name" value="override" />
+            {/* @ts-expect-error Checkbox state uses checked, not a text input value. */}
+            <field.InputField field={field} type="checkbox" label="Name" />
             {/* @ts-expect-error A checkbox cannot edit text. */}
             <field.CheckboxField field={field} label="Name" />
           </>
@@ -53,6 +55,8 @@ export function GuestFieldChecks({ validate }: GuestFieldChecksProps) {
               label="Plus one"
               onCheckedChange={(checked) => !checked}
             />
+            {/* @ts-expect-error Textareas cannot edit booleans. */}
+            <field.TextareaField field={field} label="Plus one" />
             {/* @ts-expect-error Text inputs cannot edit booleans. */}
             <field.InputField field={field} label="Plus one" />
           </>
