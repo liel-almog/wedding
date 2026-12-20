@@ -1,6 +1,6 @@
-# Prompt: move all form logic to TanStack Form
+# Prompt: migrate the Add guest form to TanStack Form
 
-You are the **orchestrator**. Move every form in `frontend/` to **TanStack Form** (`@tanstack/react-form`, already in `package.json`) by delegating to subagents with the Agent tool. Do not write the code yourself. Plan, delegate, gather results, and make the final call.
+You are the **orchestrator**. Move `NewGuestPage` to **TanStack Form** (`@tanstack/react-form`, already in `package.json`) by delegating to subagents with the Agent tool. Do not write the code yourself. Plan, delegate, gather results, and make the final call.
 
 ## Product context (read first)
 
@@ -13,41 +13,36 @@ This is a wedding site for one couple. It holds real guest data and guests are n
 - Do not commit or push. Do not add dependencies beyond `@tanstack/react-form`, which is already added.
 - Never log guest data and never put it in URLs.
 
-Design follows the GitHub issues, so read these with the GitHub MCP before designing anything:
+Read #28 and #8 with the GitHub MCP for the migration and guest form requirements.
 
-- #8 Guest form (this branch, `8-guest-form`)
-- #13 Guest invitation and RSVP page
-- #10 Edit invitations and record RSVPs from the dashboard
-- #26 Plus one
-- #11 Concurrent edits
+## Scope
 
-If GitHub access fails, stop and ask. Do not design from assumptions.
+Use the existing Button and keep submission and status feedback inline in `NewGuestPage`. Do not create SubmitButton, FormStatus or array-row components. Limit implementation and verification to the current flat guest fields. Skip nested objects and arrays. Leave server field error mapping to #45 and localization to #16.
 
 ## Current state
 
 - The only form today is `frontend/src/pages/NewGuestPage.tsx`. It uses `FormData`, a manual `createGuestSchema.safeParse`, `useState` for errors, and a `useRef` double-submit guard. It posts through `createGuestMutation()` in `src/features/guests/mutations.ts`.
 - `LoginPage` uses Clerk's UI. It is not a form to migrate.
-- Zod 4 schemas live in `src/models/guest.model.ts` and `src/utils/zodValidation.ts`. Error messages are Hebrew. Enums are objects whose keys and values are extracted.
-- The RSVP form (#13) and the dashboard edit form (#10) are coming. They will need a nested companion object, possibly arrays, and revision-conflict handling. The shared form layer must be ready for them without inventing endpoints or UI that don't exist yet.
+- Zod 4 schemas live in `src/models/guest.model.ts` and `src/utils/zodValidation.ts`. The admin form uses English. Enums are objects whose keys and values are extracted.
+- The API service already parses structured validation errors. Preserve the current form-level feedback.
 
 ## Target
 
 A small, headless, accessible form layer built on TanStack Form, with `NewGuestPage` fully migrated to it. The layer must show all of these:
 
-1. **Typed form and field APIs.** Use `formOptions` and `createFormHook` with `createFormHookContexts` (`useAppForm`, `withForm`, `withFieldGroup`). Field names are type-checked, including deep paths such as `companion.name` and `items[0].name`. No `any`. No `as` casts on form values.
+1. **Typed form and field APIs.** Use `formOptions` and `createFormHook` with `createFormHookContexts` (`useAppForm`, `withForm`, `withFieldGroup`). Type-check field names, control compatibility and select options. No `any`. No `as` casts on form values.
 2. **Zod 4 through Standard Schema.** Pass the existing schemas straight to `validators`. Do not use an adapter and do not copy rules into field validators. Field-level validators reuse `schema.shape.*`. Form values use the schema's **input** type. Submit parses to the **output** type. Handle the existing `affiliation: ''` placeholder, the defaults, and the `'' -> null` transforms in a typed way.
 3. **Synchronous and debounced async validation.** Sync validators run `onChange` or `onBlur`, and the rest of the time they run on submit. Async validators use `onChangeAsync` with `onChangeAsyncDebounceMs` and honor the abort `signal`. No backend route exists for duplicate phone numbers, and none may be created now. Do not add one, do not call a fake endpoint, and do not wire async validation into `NewGuestPage`. Instead, the kit supports async validators generically: the field helpers accept `onChangeAsync` and `onChangeAsyncDebounceMs` and pass the abort `signal` through. Prove the async path, including debounce and abort, only in the typecheck fixture and in a local, temporary check that uses an injected function. Remove that check before finishing.
-4. **Deeply nested object and array fields.** The kit must support `mode="array"` fields (`pushValue`, `removeValue`) and nested objects, with the correct keys and error paths. Prove it with a typecheck-only fixture such as `*.typecheck.ts`, using `// @ts-expect-error` for bad paths. Do not ship demo UI or routes.
-5. **Granular subscriptions.** Read state through `form.Subscribe` with a `selector`, or `useStore(store, selector)`. Never subscribe to the whole form store and never read `form.state` during render. For example, the submit button selects only `canSubmit` and `isSubmitting`, and a field error selects only that field's `meta.errors`. Typing in one field must not re-render the others.
-6. **Server errors.** Map backend field errors into the form's field errors. Show a form-level error in a `role="alert"` region. Keep all values on failure, and keep the existing success `role="status"` message.
-7. **Submit behavior.** Block double submits through the form state, so no manual `useRef`. On an invalid submit, focus the first invalid field. Disable the form while submitting. Keep the existing `autoComplete` values, `dir="auto"` on free text, the phone help text, and 44px (`min-h-11`) touch targets.
+4. **Granular subscriptions.** Read state through `form.Subscribe` with a `selector`, or `useStore(store, selector)`. Never subscribe to the whole form store and never read `form.state` during render. For example, the submit button selects only `canSubmit` and `isSubmitting`, and a field error selects only that field's `meta.errors`. Typing in one field must not re-render the others.
+5. **Page feedback.** Show a form-level error in a `role="alert"` region. Keep all values on failure, and keep the existing success `role="status"` message.
+6. **Submit behavior.** Block double submits through the form state, so no manual `useRef`. On an invalid submit, focus the first invalid field. Disable the form while submitting. Keep the existing `autoComplete` values, `dir="auto"` on free text, the phone help text, and 44px (`min-h-11`) touch targets.
 
 ## Headless and accessible controls
 
-- Build small product-specific controls in `src/components/form/`: text, textarea, native select, checkbox, a field-error component, a submit button, a form-status component, and an array-row helper. Native `select` stays, because it is best on phones.
+- Build small product-specific controls in `src/components/form/`: text, textarea, native select, checkbox and a field-error component. Native `select` stays, because it is best on phones.
 - Controls get their label, description, and error through context. Generate ids with `useId` and wire `htmlFor`, `aria-describedby`, `aria-invalid`, and `aria-required`.
 - Show a field's errors only after it is touched or after a submit attempt. Show an `aria-busy` state during async validation.
-- Group related fields with `fieldset` and `legend`. Array add and remove buttons need names such as "Remove companion 1", and focus must move sensibly after a removal.
+- Group related fields with `fieldset` and `legend`.
 - Use logical Tailwind utilities (`ms-`, `ps-`, `text-start`) so Hebrew RTL works.
 - Every component with props declares an `interface <Component>Props`.
 
@@ -64,8 +59,8 @@ Run `npm exec --no -- intent list` in `frontend/` and load any matching skills, 
 **Phase 0: recon (parallel, read-only `Explore` agents).**
 
 - R1 Frontend: the forms, the UI primitives, the tokens, `DESIGN.md`, the mutation and service layer, and how server errors reach the UI.
-- R2 Backend contract: the guest create endpoint and its validation and error response shape, any RSVP, companion, or revision contract.
-- R3 TanStack Form: the installed version's real API from `node_modules/@tanstack/*form*` types and docs, covering `createFormHook`, array fields, async debounce, listeners, `onSubmitInvalid`, and server-error mapping. Do not rely on memory.
+- R2 Backend contract: the guest create endpoint and its validation and error response shape.
+- R3 TanStack Form: the installed version's real API from `node_modules/@tanstack/*form*` types and docs, covering `createFormHook`, typed field bindings, async debounce, listeners and `onSubmitInvalid`. Do not rely on memory.
 
 **Phase 1: design (one `Plan` agent).** Use R1 to R3 to produce:
 
@@ -78,9 +73,9 @@ You approve this contract before any builder starts.
 **Phase 2: build (parallel `general-purpose` agents with disjoint files).**
 
 - B1 Kit core: `src/components/form/*`, the hook and context setup, and the controls.
-- B2 Guest form definition: `formOptions`, the typed values, schema wiring, and server-error mapping (no async validator for the guest form) in `src/features/guests/` and `src/models/`.
+- B2 Guest form definition: `formOptions`, typed values and schema wiring (no async validator for the guest form) in `src/features/guests/` and `src/models/`.
 - B3 Page migration: `NewGuestPage.tsx`. Start after B1 and B2 publish their signatures. Delete the old `FormData`, `useState`, and `useRef` logic.
-- B4 Type fixtures: the nested and array `*.typecheck.ts` cases, with `@ts-expect-error` for invalid paths and value types.
+- B4 Type fixtures: use `@ts-expect-error` in a typecheck-only fixture for unknown guest fields, mismatched controls and incompatible select options.
 
 Each builder runs `tsc` and `eslint` on its own files before reporting. Builders report file paths and any contract deviation.
 
@@ -88,7 +83,7 @@ Each builder runs `tsc` and `eslint` on its own files before reporting. Builders
 
 - V1 Types and validation: a clean `tsc --noEmit` with no new errors against the baseline. Look for `any`, `as` casts, and `@ts-ignore`. Check that schemas drive all validation with no duplicated rules, and that invalid paths fail to compile.
 - V2 Accessibility, mobile, and design: drive the page at `localhost:3000` through the browser tools (load the relevant skill first). Check 375px width, keyboard-only use, focus order, error announcements, accessible names, RTL, and 44px targets. Check compliance with `DESIGN.md`, Tailwind-first styling, and token-only colors.
-- V3 Behavior and data safety: values survive a failed submit. Reset happens only after success. No double submit. Server field errors land on the right field. The kit's async validation is debounced and aborts stale requests, as shown by the injected-function check. The first invalid field is focused. No guest data is logged. The behavior matches the old page.
+- V3 Behavior and data safety: values survive a failed submit. Reset happens only after success. No double submit. Client validation errors appear beside the right field. Server failures appear in the page alert. The kit's async validation is debounced and aborts stale requests, as shown by the injected-function check. The first invalid field is focused. No guest data is logged. The behavior matches the old page.
 - V4 Subscriptions: show with render counters or `<Profiler>` that typing in one field re-renders only that field and the subscribed parts. Remove all instrumentation afterwards.
 
 Each validator returns a list of findings, each with `file:line`, severity, and evidence. A validator reports. It does not fix.

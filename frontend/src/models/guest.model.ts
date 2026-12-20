@@ -39,7 +39,14 @@ export const rsvpLabels = {
   [rsvpOptions.Maybe]: 'Maybe',
 } as const satisfies Record<z.output<typeof rsvpSchema>, string>
 
-const guestName = customValidation.text.max(100)
+const guestName = z
+  .string()
+  .trim()
+  .max(100)
+  .refine(
+    (name) => !name.includes('\0'),
+    'Remove invalid characters from the name.',
+  )
 
 const optionalGuestText = customValidation.longText
   .nullable()
