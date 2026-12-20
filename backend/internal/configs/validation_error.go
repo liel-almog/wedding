@@ -1,4 +1,4 @@
-package server
+package configs
 
 import (
 	"encoding/json"
@@ -7,18 +7,17 @@ import (
 	"strings"
 
 	"github.com/go-playground/validator/v10"
-	"github.com/liel-almog/wedding/internal/configs"
 )
 
-// validationError is the 400 response for a request body that failed validation.
+// ValidationError is the 400 response for a request body that failed validation.
 // Echo's default error handler uses StatusCode for the status and MarshalJSON for the body.
-type validationError struct {
-	fields validator.ValidationErrors
+type ValidationError struct {
+	Fields validator.ValidationErrors
 }
 
-func (e *validationError) Error() string   { return e.fields.Error() }
-func (e *validationError) Unwrap() error   { return e.fields }
-func (e *validationError) StatusCode() int { return http.StatusBadRequest }
+func (e *ValidationError) Error() string   { return e.Fields.Error() }
+func (e *ValidationError) Unwrap() error   { return e.Fields }
+func (e *ValidationError) StatusCode() int { return http.StatusBadRequest }
 
 type validationIssue struct {
 	Path    string            `json:"path"`
@@ -27,13 +26,13 @@ type validationIssue struct {
 	Message string            `json:"message"`
 }
 
-func (e *validationError) MarshalJSON() ([]byte, error) {
-	issues := make([]validationIssue, 0, len(e.fields))
-	for _, field := range e.fields {
+func (e *ValidationError) MarshalJSON() ([]byte, error) {
+	issues := make([]validationIssue, 0, len(e.Fields))
+	for _, field := range e.Fields {
 		issue := validationIssue{
 			Path:    fieldPath(field.Namespace()),
 			Code:    field.Tag(),
-			Message: configs.ValidationMessage(field),
+			Message: ValidationMessage(field),
 		}
 		// Only expose limits. Other parameters can contain Go method names or control characters.
 		if issue.Code == "min" || issue.Code == "max" || issue.Code == "gt" {
