@@ -63,7 +63,7 @@ export function SelectField<T extends string>(props: SelectFieldProps<T>) {
         items={items}
         value={field.state.value}
         onValueChange={(value) => {
-          if (value) field.handleChange(value)
+          if (value !== null) field.handleChange(value)
         }}
       >
         <SelectTrigger
