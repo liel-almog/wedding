@@ -1,6 +1,5 @@
+import type { AnyFieldApi, StandardSchemaV1Issue } from '@tanstack/react-form'
 import { createFormHookContexts } from '@tanstack/react-form'
-import { useId } from 'react'
-import type { StandardSchemaV1Issue } from '@tanstack/react-form'
 import type { ComponentProps, ElementType } from 'react'
 
 export const { fieldContext, formContext, useFieldContext } =
@@ -32,4 +31,16 @@ export function fieldErrors(
   return errors.map((error) =>
     typeof error === 'string' ? { message: error } : error,
   )
+}
+
+// The field value and change handler must agree with the rendered control.
+export interface ControlField<T> {
+  name: string
+  state: {
+    value: T
+    meta: AnyFieldApi['state']['meta']
+  }
+  form: { state: { submissionAttempts: number } }
+  handleBlur: () => void
+  handleChange: (value: T) => void
 }

@@ -5,20 +5,22 @@ import { useId } from 'react'
 import { Field, FieldLabel } from '../ui/field'
 import { Input } from '../ui/input'
 import { CustomFieldFooter } from './CustomFieldError'
-import type { ControlProps } from './form-context'
-import { inputClass, useFieldContext } from './form-context'
+import type { ControlField, ControlProps } from './form-context'
+import { inputClass } from './form-context'
 
-interface InputFieldProps extends ControlProps<typeof Input> {}
+interface InputFieldProps extends ControlProps<typeof Input> {
+  field: ControlField<string>
+}
 
 export function InputField(props: InputFieldProps) {
-  const field = useFieldContext<string>()
+  const { field, ...restProps } = props
   const isInvalid =
     (field.state.meta.isBlurred || field.form.state.submissionAttempts > 0) &&
     !field.state.meta.isValid
 
   const id = useId()
 
-  const { label, description, className, type, ...userProps } = props
+  const { label, description, className, type, ...userProps } = restProps
 
   const fieldProps: ComponentProps<typeof Input> = {
     value: field.state.value,

@@ -29,8 +29,11 @@ export function GuestFieldChecks({ validate }: GuestFieldChecksProps) {
       >
         {(field) => (
           <>
-            <field.InputField label="Name" />
+            <field.InputField field={field} label="Name" />
+            {/* @ts-expect-error A string field cannot be used by a checkbox. */}
+            <field.CheckboxField field={field} label="Name" />
             <field.TextareaField
+              field={field}
               label="Name"
               name="guest-name"
               onChange={(event) => event.currentTarget.value.trim()}
@@ -39,9 +42,9 @@ export function GuestFieldChecks({ validate }: GuestFieldChecksProps) {
               maxLength={100}
             />
             {/* @ts-expect-error The form owns the textarea value. */}
-            <field.TextareaField label="Name" value="override" />
+            <field.TextareaField field={field} label="Name" value="override" />
             {/* @ts-expect-error Checkbox state uses checked, not a text input value. */}
-            <field.InputField type="checkbox" label="Name" />
+            <field.InputField field={field} type="checkbox" label="Name" />
           </>
         )}
       </form.AppField>
@@ -49,19 +52,33 @@ export function GuestFieldChecks({ validate }: GuestFieldChecksProps) {
         {(field) => (
           <>
             <field.CheckboxField
+              field={field}
               label="Plus one"
               onCheckedChange={(checked) => !checked}
             />
+            {/* @ts-expect-error A boolean field cannot be used by a text input. */}
+            <field.InputField field={field} label="Plus one" />
             {/* @ts-expect-error The form owns the checkbox state. */}
-            <field.CheckboxField label="Plus one" checked />
+            <field.CheckboxField field={field} label="Plus one" checked />
           </>
         )}
       </form.AppField>
       <form.AppField name="language">
         {(field) => (
           <>
-            <field.SelectField label="Language" options={languageOptions} />
             <field.SelectField
+              field={field}
+              label="Language"
+              options={languageOptions}
+            />
+            <field.SelectField
+              field={field}
+              label="Language"
+              // @ts-expect-error Affiliation options do not match a language field.
+              options={affiliationOptions}
+            />
+            <field.SelectField
+              field={field}
               label="Language"
               options={languageOptions}
               // @ts-expect-error The form owns the select value.

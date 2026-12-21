@@ -10,22 +10,23 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/select'
-import type { ControlProps } from './form-context'
-import { fieldErrors, inputClass, useFieldContext } from './form-context'
+import type { ControlField, ControlProps } from './form-context'
+import { fieldErrors, inputClass } from './form-context'
 import { cn } from 'cn'
 
 interface SelectFieldProps<T extends string> extends ControlProps<
   typeof SelectTrigger,
   'onChange'
 > {
-  options: Record<string, T>
+  field: ControlField<T>
+  options: Record<string, NoInfer<T>>
   placeholder?: string
   labels?: Partial<Record<NoInfer<T>, string>>
   required?: boolean
 }
 
 export function SelectField<T extends string>(props: SelectFieldProps<T>) {
-  const field = useFieldContext<T>()
+  const { field, ...restProps } = props
 
   const isInvalid =
     (field.state.meta.isBlurred || field.form.state.submissionAttempts > 0) &&
@@ -41,7 +42,7 @@ export function SelectField<T extends string>(props: SelectFieldProps<T>) {
     labels,
     className,
     ...userProps
-  } = props
+  } = restProps
 
   const items = Object.entries<T>(options).map(([text, value]) => ({
     value,

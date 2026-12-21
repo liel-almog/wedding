@@ -4,18 +4,21 @@ import { useId } from 'react'
 import type { ComponentProps } from 'react'
 import { Field, FieldError, FieldLabel } from '../ui/field'
 import { Textarea } from '../ui/textarea'
-import type { ControlProps } from './form-context'
-import { fieldErrors, inputClass, useFieldContext } from './form-context'
+import type { ControlField, ControlProps } from './form-context'
+import { fieldErrors, inputClass } from './form-context'
 
-interface TextareaFieldProps extends ControlProps<typeof Textarea> {}
+interface TextareaFieldProps extends ControlProps<typeof Textarea> {
+  field: ControlField<string>
+}
 
 export function TextareaField(props: TextareaFieldProps) {
-  const field = useFieldContext<string>()
+  const { field, ...restProps } = props
+
   const isInvalid = field.state.meta.isBlurred && !field.state.meta.isValid
 
   const id = useId()
 
-  const { label, description, className, ...userProps } = props
+  const { label, description, className, ...userProps } = restProps
 
   const fieldProps: ComponentProps<typeof Textarea> = {
     onBlur: field.handleBlur,

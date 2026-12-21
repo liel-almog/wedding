@@ -4,20 +4,20 @@ import { cn } from 'cn'
 import { useId } from 'react'
 import type { ComponentProps } from 'react'
 import { Field, FieldLabel } from '../ui/field'
-import type { ControlProps } from './form-context'
-import { useFieldContext } from './form-context'
+import type { ControlField, ControlProps } from './form-context'
 
 interface CheckboxFieldProps extends ControlProps<typeof Checkbox> {
   className?: string
+  field: ControlField<boolean>
 }
 
 export function CheckboxField(props: CheckboxFieldProps) {
-  const field = useFieldContext<boolean>()
+  const { field, ...restProps } = props
   const isInvalid = field.state.meta.isBlurred && !field.state.meta.isValid
 
   const id = useId()
 
-  const { label, description, className, ...userProps } = props
+  const { label, description, className, ...userProps } = restProps
 
   const fieldProps: ComponentProps<typeof Checkbox> = {
     onBlur: field.handleBlur,

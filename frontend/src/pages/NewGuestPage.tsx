@@ -99,6 +99,7 @@ export function NewGuestPage() {
                   name="firstName"
                   children={(field) => (
                     <field.InputField
+                      field={field}
                       label="First name"
                       autoComplete="section-guest given-name"
                       required
@@ -109,6 +110,7 @@ export function NewGuestPage() {
                   name="lastName"
                   children={(field) => (
                     <field.InputField
+                      field={field}
                       label="Last name (optional)"
                       autoComplete="section-guest family-name"
                     />
@@ -119,6 +121,7 @@ export function NewGuestPage() {
                 name="phoneNumber"
                 children={(field) => (
                   <field.InputField
+                    field={field}
                     label="Phone number"
                     type="tel"
                     autoComplete="section-guest tel"
@@ -131,6 +134,7 @@ export function NewGuestPage() {
                   name="affiliation"
                   children={(field) => (
                     <field.SelectField
+                      field={field}
                       label="Guest affiliation"
                       options={affiliationOptions}
                       placeholder="Select affiliation"
@@ -142,6 +146,7 @@ export function NewGuestPage() {
                   name="language"
                   children={(field) => (
                     <field.SelectField
+                      field={field}
                       label="Invitation language"
                       options={languageOptions}
                       required
@@ -153,6 +158,7 @@ export function NewGuestPage() {
                   validators={{ onChange: guestFormSchema.shape.rsvp }}
                   children={(field) => (
                     <field.SelectField
+                      field={field}
                       label="RSVP"
                       options={createRsvpOptions}
                       labels={rsvpLabels}
@@ -165,8 +171,8 @@ export function NewGuestPage() {
                 name="plusOneAllowed"
                 children={(field) => (
                   <field.CheckboxField
+                    field={field}
                     disabled={isSubmitting}
-
                     label="Allow this guest to bring a plus-one"
                   />
                 )}
@@ -178,7 +184,9 @@ export function NewGuestPage() {
                   name={name}
                   validators={{ onChange: guestFormSchema.shape[name] }}
                 >
-                  {(field) => <field.TextareaField label={label} />}
+                  {(field) => (
+                    <field.TextareaField field={field} label={label} />
+                  )}
                 </form.AppField>
               ))}
             </FieldSet>
