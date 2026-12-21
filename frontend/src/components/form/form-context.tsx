@@ -1,5 +1,6 @@
 import type { StandardSchemaV1Issue } from '@tanstack/react-form'
 import { createFormHookContexts } from '@tanstack/react-form'
+import { useId } from 'react'
 import type { ComponentProps, ElementType } from 'react'
 
 export const { fieldContext, formContext, useFieldContext } =
@@ -38,3 +39,11 @@ export type ControlField<T> = Pick<
   ReturnType<typeof useFieldContext<T>>,
   'name' | 'state' | 'handleBlur' | 'handleChange' | 'form'
 >
+
+export const useFormIds = () => {
+  const id = useId()
+  const descriptionId = id + '-description'
+  const errorId = id + '-error'
+
+  return { id, descriptionId, errorId }
+}

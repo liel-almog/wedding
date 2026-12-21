@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from '../ui/select'
 import type { ControlField, ControlProps } from './form-context'
-import { fieldErrors, inputClass } from './form-context'
+import { fieldErrors, inputClass, useFormIds } from './form-context'
 import { cn } from 'cn'
 
 interface SelectFieldProps<T extends string> extends ControlProps<
@@ -32,7 +32,7 @@ export function SelectField<T extends string>(props: SelectFieldProps<T>) {
     (field.state.meta.isBlurred || field.form.state.submissionAttempts > 0) &&
     !field.state.meta.isValid
 
-  const id = useId()
+  const { id, descriptionId, errorId } = useFormIds()
 
   const {
     label,
@@ -90,7 +90,10 @@ export function SelectField<T extends string>(props: SelectFieldProps<T>) {
         </SelectContent>
       </Select>
       {isInvalid && (
-        <FieldError id={id} errors={fieldErrors(field.state.meta.errors)} />
+        <FieldError
+          id={errorId}
+          errors={fieldErrors(field.state.meta.errors)}
+        />
       )}
     </Field>
   )

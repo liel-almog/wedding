@@ -1,12 +1,11 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { cn } from 'cn'
 import type { ComponentProps, HTMLInputTypeAttribute } from 'react'
-import { useId } from 'react'
 import { Field, FieldLabel } from '../ui/field'
 import { Input } from '../ui/input'
 import { CustomFieldFooter } from './CustomFieldError'
 import type { ControlField, ControlProps } from './form-context'
-import { inputClass } from './form-context'
+import { inputClass, useFormIds } from './form-context'
 
 type KnownInputType<T = HTMLInputTypeAttribute> = T extends string
   ? string extends T
@@ -33,7 +32,7 @@ export function InputField(props: InputFieldProps) {
     (field.state.meta.isBlurred || field.form.state.submissionAttempts > 0) &&
     !field.state.meta.isValid
 
-  const id = useId()
+  const { id, descriptionId, errorId } = useFormIds()
 
   const { label, description, className, type, ...userProps } = restProps
 
@@ -55,13 +54,14 @@ export function InputField(props: InputFieldProps) {
         aria-invalid={isInvalid}
         aria-required={props.required}
         aria-busy={field.state.meta.isValidating}
-        aria-describedby={description ? id : undefined}
+        aria-describedby={descriptionId}
         className={cn(inputClass, className)}
         type={type}
       />
       <CustomFieldFooter
-        id={id}
+        descriptionId={descriptionId}
         description={description}
+        errorId={errorId}
         errors={field.state.meta.errors}
       />
     </Field>
