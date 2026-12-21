@@ -1,18 +1,18 @@
 import { FieldDescription, FieldError } from '../ui/field'
-import { useFieldContext } from './form-context'
 
 interface FieldErrorProps {
   id: string
   description?: string
+  message?: string
 }
 
-export function CustomFieldError({ id, description }: FieldErrorProps) {
-  const field = useFieldContext()
-
-  const isInvalid = field.state.meta.isBlurred && !field.state.meta.isValid
-
-  if (isInvalid) {
-    return <FieldError errors={field.state.meta.errors} />
+export function CustomFieldError({
+  id,
+  description,
+  message,
+}: FieldErrorProps) {
+  if (message) {
+    return <FieldError id={id}>{message}</FieldError>
   }
 
   if (description) {

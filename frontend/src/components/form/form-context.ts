@@ -37,6 +37,7 @@ type ControlOptions = Pick<
 
 export function useControl<TValue, TProps extends ControlOptions>(
   props: TProps,
+  isInvalid: boolean,
 ) {
   const field = useFieldContext<TValue>()
   const generatedId = useId()
@@ -48,8 +49,8 @@ export function useControl<TValue, TProps extends ControlOptions>(
     ...rest
   } = props
 
-  const { isBlurred, errors, isValidating } = field.state.meta
-  const message = isBlurred ? errorMessage(errors[0]) : undefined
+  const { errors, isValidating } = field.state.meta
+  const message = isInvalid ? errorMessage(errors[0]) : undefined
   const feedbackId = id + '-feedback'
   const descriptionIds = [
     describedBy,
@@ -64,9 +65,10 @@ export function useControl<TValue, TProps extends ControlOptions>(
     control: {
       id,
       'aria-required': props.required,
-      'aria-invalid': Boolean(message),
+      'aria-invalid': isInvalid,
       'aria-busy': isValidating,
       'aria-describedby': descriptionIds || undefined,
+      onBlur: field.handleBlur,
     },
     feedback: { id: feedbackId, message, description },
   }

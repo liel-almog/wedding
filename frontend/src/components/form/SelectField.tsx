@@ -16,8 +16,13 @@ interface SelectFieldProps<T extends string> extends ControlProps<
 }
 
 export function SelectField<T extends string>(props: SelectFieldProps<T>) {
-  const { label, control, feedback, rest } = useControl<T, typeof props>(props)
   const field = useFieldContext<T>()
+  const isInvalid = field.state.meta.isBlurred && !field.state.meta.isValid
+  const { label, control, feedback, rest } = useControl<T, typeof props>(
+    props,
+    isInvalid,
+  )
+
   const { className, options, placeholder, labels, ...userProps } = rest
   const entries = Object.entries<T>(options)
 

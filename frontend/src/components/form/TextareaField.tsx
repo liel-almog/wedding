@@ -10,10 +10,13 @@ import { inputClass, useControl, useFieldContext } from './form-context'
 interface TextareaFieldProps extends ControlProps<typeof Textarea> {}
 
 export function TextareaField(props: TextareaFieldProps) {
+  const field = useFieldContext<string>()
+  const isInvalid = field.state.meta.isBlurred && !field.state.meta.isValid
+
   const { label, control, feedback, rest } = useControl<string, typeof props>(
     props,
+    isInvalid,
   )
-  const field = useFieldContext<string>()
   const { className, rows = 3, ...userProps } = rest
 
   const fieldProps: ComponentProps<typeof Textarea> = {
