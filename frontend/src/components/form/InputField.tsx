@@ -8,11 +8,17 @@ import { CustomFieldFooter } from './CustomFieldError'
 import type { ControlField, ControlProps } from './form-context'
 import { inputClass } from './form-context'
 
-interface InputFieldProps extends ControlProps<typeof Input> {
+interface InputFieldProps<T extends string> extends ControlProps<
+  typeof Input,
+  'type'
+> {
   field: ControlField<string>
+  type?: T extends 'checkbox' | 'radio' | 'number' | 'file' ? never : T
 }
 
-export function InputField(props: InputFieldProps) {
+export function InputField<T extends string = 'text'>(
+  props: InputFieldProps<T>,
+) {
   const { field, ...restProps } = props
   const isInvalid =
     (field.state.meta.isBlurred || field.form.state.submissionAttempts > 0) &&

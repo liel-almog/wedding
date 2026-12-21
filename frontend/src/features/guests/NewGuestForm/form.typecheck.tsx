@@ -45,6 +45,12 @@ export function GuestFieldChecks({ validate }: GuestFieldChecksProps) {
             <field.TextareaField field={field} label="Name" value="override" />
             {/* @ts-expect-error Checkbox state uses checked, not a text input value. */}
             <field.InputField field={field} type="checkbox" label="Name" />
+            {/* @ts-expect-error Radio inputs use checked state. */}
+            <field.InputField field={field} type="radio" label="Name" />
+            {/* @ts-expect-error Numeric fields need explicit conversion. */}
+            <field.InputField field={field} type="number" label="Name" />
+            {/* @ts-expect-error File inputs need separate handling. */}
+            <field.InputField field={field} type="file" label="Name" />
           </>
         )}
       </form.AppField>
