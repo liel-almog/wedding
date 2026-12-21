@@ -1,9 +1,35 @@
 @layer theme, base, clerk, components, utilities;
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 @import './design-tokens.css';
 @import '@fontsource-variable/geist';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --animate-tile-in: tile-in 0.25s ease both;
+  --animate-cut-dash: cut-dash 1s linear infinite;
+
+  @keyframes tile-in {
+    from {
+      transform: scale(0.94);
+      opacity: 0.65;
+    }
+  }
+
+  @keyframes cut-dash {
+    to {
+      stroke-dashoffset: -13;
+    }
+  }
+}
+
 @layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
   :root {
     color-scheme: light;
   }

@@ -150,3 +150,7 @@ The public home page (`/`) is for wedding guests, not admins, and deliberately d
 - A soft lavender-to-white hero gradient (`from-preview to-canvas`) built from the existing purple tokens
 - One centered column (`max-w-xl`), mobile first, with cards that reuse the panel radius, border and shadow
 - A plain header with the couple's names and one link to the admin area; no sign-in or account UI
+
+## 11. Tailwind and shadcn Tokens
+
+`src/design-tokens.css` is the source of the Kraken palette, typography, and scales. Its semantic aliases map shadcn utilities such as `bg-background`, `text-foreground`, `border-border`, and `ring-ring` to those existing tokens. Add new colors to the palette once and refer to them through these aliases where appropriate. `src/styles.css` imports the tokens and defines global base styles and animations. The site currently uses the light color scheme.
