@@ -1,6 +1,6 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { cn } from 'cn'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, HTMLInputTypeAttribute } from 'react'
 import { useId } from 'react'
 import { Field, FieldLabel } from '../ui/field'
 import { Input } from '../ui/input'
@@ -8,17 +8,26 @@ import { CustomFieldFooter } from './CustomFieldError'
 import type { ControlField, ControlProps } from './form-context'
 import { inputClass } from './form-context'
 
-interface InputFieldProps<T extends string> extends ControlProps<
-  typeof Input,
-  'type'
-> {
+type KnownInputType<T = HTMLInputTypeAttribute> = T extends string
+  ? string extends T
+    ? never
+    : T
+  : never
+
+const unsupportedInputTypes = [
+  'checkbox',
+  'radio',
+  'number',
+  'file',
+] as const satisfies readonly KnownInputType[]
+type UnsupportedInputType = (typeof unsupportedInputTypes)[number]
+
+interface InputFieldProps extends ControlProps<typeof Input, 'type'> {
   field: ControlField<string>
-  type?: T extends 'checkbox' | 'radio' | 'number' | 'file' ? never : T
+  type?: Exclude<KnownInputType, UnsupportedInputType>
 }
 
-export function InputField<T extends string = 'text'>(
-  props: InputFieldProps<T>,
-) {
+export function InputField(props: InputFieldProps) {
   const { field, ...restProps } = props
   const isInvalid =
     (field.state.meta.isBlurred || field.form.state.submissionAttempts > 0) &&
