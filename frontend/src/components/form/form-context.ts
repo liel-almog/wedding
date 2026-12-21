@@ -1,4 +1,4 @@
-import type { AnyFieldApi, StandardSchemaV1Issue } from '@tanstack/react-form'
+import type { StandardSchemaV1Issue } from '@tanstack/react-form'
 import { createFormHookContexts } from '@tanstack/react-form'
 import type { ComponentProps, ElementType } from 'react'
 
@@ -33,14 +33,8 @@ export function fieldErrors(
   )
 }
 
-// The field value and change handler must agree with the rendered control.
-export interface ControlField<T> {
-  name: string
-  state: {
-    value: T
-    meta: AnyFieldApi['state']['meta']
-  }
-  form: { state: { submissionAttempts: number } }
-  handleBlur: () => void
-  handleChange: (value: T) => void
-}
+// Keep the field value typed without requiring the entire form-specific API.
+export type ControlField<T> = Pick<
+  ReturnType<typeof useFieldContext<T>>,
+  'name' | 'state' | 'handleBlur' | 'handleChange' | 'form'
+>

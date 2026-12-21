@@ -1,5 +1,6 @@
 import { guestFormOptions } from './form'
 import { useAppForm } from '#/components/form/form'
+import type { ControlField } from '#/components/form/form-context'
 import { affiliationOptions, languageOptions } from '#/models/guest.model'
 
 // Compile only. This component is never imported by the application.
@@ -95,4 +96,12 @@ export function GuestFieldChecks({ validate }: GuestFieldChecksProps) {
       </form.AppField>
     </>
   )
+}
+
+// Compile only: the change handler follows the field's value type.
+export function checkControlField(field: ControlField<'hebrew' | 'english'>) {
+  field.handleChange('hebrew')
+  field.handleChange((previous) => previous)
+  // @ts-expect-error Values outside the field's union must fail.
+  field.handleChange('french')
 }
