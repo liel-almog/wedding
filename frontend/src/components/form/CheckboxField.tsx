@@ -7,10 +7,7 @@ import { Field, FieldLabel } from '../ui/field'
 import type { ControlProps } from './form-context'
 import { useFieldContext } from './form-context'
 
-interface CheckboxFieldProps extends ControlProps<
-  typeof Checkbox,
-  'className'
-> {
+interface CheckboxFieldProps extends ControlProps<typeof Checkbox> {
   className?: string
 }
 

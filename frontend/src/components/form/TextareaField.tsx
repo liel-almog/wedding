@@ -1,15 +1,11 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { cn } from 'cn'
+import { useId } from 'react'
 import type { ComponentProps } from 'react'
-import { Field, FieldDescription, FieldError, FieldLabel } from '../ui/field'
+import { Field, FieldError, FieldLabel } from '../ui/field'
 import { Textarea } from '../ui/textarea'
 import type { ControlProps } from './form-context'
-import {
-  inputClass,
-  fieldErrors,
-  useFieldIds,
-  useFieldContext,
-} from './form-context'
+import { fieldErrors, inputClass, useFieldContext } from './form-context'
 
 interface TextareaFieldProps extends ControlProps<typeof Textarea> {}
 
@@ -17,7 +13,8 @@ export function TextareaField(props: TextareaFieldProps) {
   const field = useFieldContext<string>()
   const isInvalid = field.state.meta.isBlurred && !field.state.meta.isValid
 
-  const { id, errorId, describedBy } = useFieldIds(props, isInvalid)
+  const id = useId()
+
   const { label, description, className, ...userProps } = props
 
   const fieldProps: ComponentProps<typeof Textarea> = {
@@ -38,14 +35,10 @@ export function TextareaField(props: TextareaFieldProps) {
         aria-invalid={isInvalid}
         aria-required={props.required}
         aria-busy={field.state.meta.isValidating}
-        aria-describedby={describedBy}
-        className={cn(inputClass, className)}
+        className={cn(inputClass, 'resize-none', className)}
       />
       {isInvalid && (
-        <FieldError
-          id={errorId}
-          errors={fieldErrors(field.state.meta.errors)}
-        />
+        <FieldError id={id} errors={fieldErrors(field.state.meta.errors)} />
       )}
     </Field>
   )

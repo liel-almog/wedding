@@ -24,7 +24,7 @@ export type ControlProps<
 }
 
 export const inputClass =
-  'min-h-11 w-full rounded-field border border-control-border bg-canvas px-layout-sm py-layout-xs text-body aria-invalid:border-danger'
+  'min-h-11 w-full rounded-field border border-control-border bg-canvas px-layout-sm py-layout-xs text-body aria-invalid:not-focus-visible:ring-0'
 
 export function fieldErrors(
   errors: Array<string | StandardSchemaV1Issue | undefined>,
@@ -32,19 +32,4 @@ export function fieldErrors(
   return errors.map((error) =>
     typeof error === 'string' ? { message: error } : error,
   )
-}
-
-export function useFieldIds(
-  props: Pick<ControlProps<'input'>, 'id' | 'description' | 'aria-describedby'>,
-  isInvalid: boolean,
-) {
-  const generatedId = useId()
-  const id = props.id ?? generatedId
-  const descriptionId = props.description ? id + '-description' : undefined
-  const errorId = isInvalid ? id + '-error' : undefined
-  const describedBy =
-    [props['aria-describedby'], descriptionId, errorId]
-      .filter(Boolean)
-      .join(' ') || undefined
-  return { id, descriptionId, errorId, describedBy }
 }

@@ -11,7 +11,7 @@ export function CustomFieldFooter({
   description,
   errors,
 }: CustomFieldFooterProps) {
-  if (errors) {
+  if (errors?.length) {
     return <FieldError id={id} errors={errors} />
   }
 

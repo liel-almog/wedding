@@ -2,17 +2,19 @@ import { mergeProps } from '@base-ui/react/merge-props'
 import { cn } from 'cn'
 import type { ComponentProps } from 'react'
 import { useId } from 'react'
-import { Field, FieldDescription, FieldError, FieldLabel } from '../ui/field'
+import { Field, FieldLabel } from '../ui/field'
 import { Input } from '../ui/input'
-import type { ControlProps } from './form-context'
-import { useFieldContext } from './form-context'
 import { CustomFieldFooter } from './CustomFieldError'
+import type { ControlProps } from './form-context'
+import { inputClass, useFieldContext } from './form-context'
 
 interface InputFieldProps extends ControlProps<typeof Input> {}
 
 export function InputField(props: InputFieldProps) {
   const field = useFieldContext<string>()
-  const isInvalid = field.state.meta.isBlurred && !field.state.meta.isValid
+  const isInvalid =
+    (field.state.meta.isBlurred || field.form.state.submissionAttempts > 0) &&
+    !field.state.meta.isValid
 
   const id = useId()
 
@@ -37,7 +39,7 @@ export function InputField(props: InputFieldProps) {
         aria-required={props.required}
         aria-busy={field.state.meta.isValidating}
         aria-describedby={description ? id : undefined}
-        className={cn(className)}
+        className={cn(inputClass, className)}
         type={type}
       />
       <CustomFieldFooter

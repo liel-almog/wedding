@@ -1,8 +1,7 @@
 import { mergeProps } from '@base-ui/react/merge-props'
+import { useId } from 'react'
 import type { ComponentProps } from 'react'
-import { fieldErrors, useFieldIds, useFieldContext } from './form-context'
-import type { ControlProps } from './form-context'
-import { Field, FieldDescription, FieldError, FieldLabel } from '../ui/field'
+import { Field, FieldError, FieldLabel } from '../ui/field'
 import {
   Select,
   SelectContent,
@@ -11,6 +10,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/select'
+import type { ControlProps } from './form-context'
+import { fieldErrors, inputClass, useFieldContext } from './form-context'
+import { cn } from 'cn'
 
 interface SelectFieldProps<T extends string> extends ControlProps<
   typeof SelectTrigger,
@@ -24,14 +26,22 @@ interface SelectFieldProps<T extends string> extends ControlProps<
 
 export function SelectField<T extends string>(props: SelectFieldProps<T>) {
   const field = useFieldContext<T>()
-  const isInvalid = field.state.meta.isBlurred && !field.state.meta.isValid
 
-  const { id, descriptionId, errorId, describedBy } = useFieldIds(
-    props,
-    isInvalid,
-  )
-  const { label, description, options, placeholder, labels, ...userProps } =
-    props
+  const isInvalid =
+    (field.state.meta.isBlurred || field.form.state.submissionAttempts > 0) &&
+    !field.state.meta.isValid
+
+  const id = useId()
+
+  const {
+    label,
+    description,
+    options,
+    placeholder,
+    labels,
+    className,
+    ...userProps
+  } = props
 
   const items = Object.entries<T>(options).map(([text, value]) => ({
     value,
@@ -61,13 +71,13 @@ export function SelectField<T extends string>(props: SelectFieldProps<T>) {
           aria-invalid={isInvalid}
           aria-required={props.required}
           aria-busy={field.state.meta.isValidating}
-          aria-describedby={describedBy}
+          className={cn(inputClass, className)}
         >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent
           alignItemWithTrigger={false}
-          // className="motion-reduce:animate-none!"
+          className="motion-reduce:animate-none!"
         >
           <SelectGroup>
             {items.map((item) => (
@@ -78,14 +88,8 @@ export function SelectField<T extends string>(props: SelectFieldProps<T>) {
           </SelectGroup>
         </SelectContent>
       </Select>
-      {description && (
-        <FieldDescription id={descriptionId}>{description}</FieldDescription>
-      )}
       {isInvalid && (
-        <FieldError
-          id={errorId}
-          errors={fieldErrors(field.state.meta.errors)}
-        />
+        <FieldError id={id} errors={fieldErrors(field.state.meta.errors)} />
       )}
     </Field>
   )
