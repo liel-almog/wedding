@@ -3,13 +3,10 @@ import { cn } from 'cn'
 import type { ComponentProps } from 'react'
 import { Field, FieldError, FieldLabel } from '../ui/field'
 import { Input } from '../ui/input'
-import { CustomFieldError } from './CustomFieldError'
 import type { ControlProps } from './form-context'
 import { useControl, useFieldContext } from './form-context'
 
-interface InputFieldProps extends ControlProps<typeof Input, 'type'> {
-  type?: 'text' | 'tel' | 'email' | 'url' | 'password' | 'search'
-}
+interface InputFieldProps extends ControlProps<typeof Input> {}
 
 export function InputField(props: InputFieldProps) {
   const { label, control, rest } = useControl<string, typeof props>(props)
@@ -25,7 +22,9 @@ export function InputField(props: InputFieldProps) {
 
   const mergedProps = mergeProps<typeof Input>(fieldProps, userProps)
 
-  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
+  const isInvalid =
+    (field.state.meta.isBlurred || field.form.state.submissionAttempts > 0) &&
+    !field.state.meta.isValid
 
   return (
     <Field data-invalid={isInvalid}>

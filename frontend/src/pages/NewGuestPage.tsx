@@ -1,5 +1,6 @@
 import { useAppForm } from '#/components/form/form'
 import { Button, buttonVariants } from '#/components/ui/button'
+import { FieldSet } from '#/components/ui/field'
 import { Spinner } from '#/components/ui/spinner'
 import { toast } from '#/components/ui/toast'
 import {
@@ -15,6 +16,7 @@ import {
   rsvpLabels,
 } from '#/models/guest.model'
 import { useMutation } from '@tanstack/react-query'
+import { revalidateLogic } from '@tanstack/react-form'
 import { Link } from '@tanstack/react-router'
 import { useId } from 'react'
 
@@ -49,9 +51,13 @@ export function NewGuestPage() {
           .join(' '),
       })
     },
+    // Didn't decide
+    validationLogic: revalidateLogic({
+      mode: 'submit',
+      modeAfterSubmission: 'change',
+    }),
     validators: {
-      onBlur: guestFormSchema,
-      onSubmit: guestFormSchema,
+      onDynamic: guestFormSchema,
     },
   })
 
@@ -83,7 +89,7 @@ export function NewGuestPage() {
       >
         <form.Subscribe selector={(state) => state.isSubmitting}>
           {(isSubmitting) => (
-            <fieldset
+            <FieldSet
               disabled={isSubmitting}
               className="grid min-w-0 gap-layout-md"
             >
@@ -116,7 +122,6 @@ export function NewGuestPage() {
                     label="Phone number"
                     type="tel"
                     autoComplete="section-guest tel"
-                    required
                     description="Use the international format, for example +972502345678."
                   />
                 )}
@@ -176,7 +181,7 @@ export function NewGuestPage() {
                   {(field) => <field.TextareaField label={label} />}
                 </form.AppField>
               ))}
-            </fieldset>
+            </FieldSet>
           )}
         </form.Subscribe>
         <div className="mt-layout-lg flex flex-wrap gap-layout-xs">

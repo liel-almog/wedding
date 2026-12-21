@@ -63,7 +63,6 @@ export function useControl<TValue, TProps extends ControlOptions>(
     rest,
     control: {
       id,
-      onBlur: field.handleBlur,
       'aria-required': props.required,
       'aria-invalid': Boolean(message),
       'aria-busy': isValidating,
