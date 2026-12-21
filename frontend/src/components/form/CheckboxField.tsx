@@ -1,11 +1,11 @@
 import { Checkbox } from '#/components/ui/checkbox'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { cn } from 'cn'
+import { useId } from 'react'
 import type { ComponentProps } from 'react'
-import { CustomFieldError } from './CustomFieldError'
-import type { ControlProps } from './form-context'
-import { useControl, useFieldContext } from './form-context'
 import { Field, FieldLabel } from '../ui/field'
+import type { ControlProps } from './form-context'
+import { useFieldContext } from './form-context'
 
 interface CheckboxFieldProps extends ControlProps<
   typeof Checkbox,
@@ -18,35 +18,29 @@ export function CheckboxField(props: CheckboxFieldProps) {
   const field = useFieldContext<boolean>()
   const isInvalid = field.state.meta.isBlurred && !field.state.meta.isValid
 
-  const { label, control, feedback, rest } = useControl<boolean, typeof props>(
-    props,
-    isInvalid,
-  )
+  const id = useId()
 
-  const { className, ...userProps } = rest
+  const { label, description, className, ...userProps } = props
 
   const fieldProps: ComponentProps<typeof Checkbox> = {
-    ...control,
+    onBlur: field.handleBlur,
     checked: field.state.value,
     onCheckedChange: field.handleChange,
-    onBlur: field.handleBlur,
   }
 
   const mergedProps = mergeProps<typeof Checkbox>(fieldProps, userProps)
 
   return (
-    <div>
-      <Field orientation="horizontal">
-        <Checkbox
-          {...mergedProps}
-          className={cn(
-            'border-control-border focus-visible:ring-primary data-checked:text-canvas',
-            className,
-          )}
-        />
-        <FieldLabel htmlFor={control.id}>{label}</FieldLabel>
-      </Field>
-      <CustomFieldError {...feedback} />
-    </div>
+    <Field data-invalid={isInvalid} orientation="horizontal">
+      <Checkbox
+        {...mergedProps}
+        id={id}
+        aria-invalid={isInvalid}
+        aria-required={props.required}
+        aria-busy={field.state.meta.isValidating}
+        className={cn(className)}
+      />
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+    </Field>
   )
 }

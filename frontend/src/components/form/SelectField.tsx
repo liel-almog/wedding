@@ -1,58 +1,92 @@
 import { mergeProps } from '@base-ui/react/merge-props'
-import { cn } from 'cn'
 import type { ComponentProps } from 'react'
-import { CustomFieldError } from './CustomFieldError'
-import { inputClass, useControl, useFieldContext } from './form-context'
+import { fieldErrors, useFieldIds, useFieldContext } from './form-context'
 import type { ControlProps } from './form-context'
-import { FieldLabel } from '../ui/field'
+import { Field, FieldDescription, FieldError, FieldLabel } from '../ui/field'
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/select'
 
 interface SelectFieldProps<T extends string> extends ControlProps<
-  'select',
-  'multiple'
+  typeof SelectTrigger,
+  'onChange'
 > {
   options: Record<string, T>
   placeholder?: string
   labels?: Partial<Record<NoInfer<T>, string>>
+  required?: boolean
 }
 
 export function SelectField<T extends string>(props: SelectFieldProps<T>) {
   const field = useFieldContext<T>()
   const isInvalid = field.state.meta.isBlurred && !field.state.meta.isValid
-  const { label, control, feedback, rest } = useControl<T, typeof props>(
+
+  const { id, descriptionId, errorId, describedBy } = useFieldIds(
     props,
     isInvalid,
   )
+  const { label, description, options, placeholder, labels, ...userProps } =
+    props
 
-  const { className, options, placeholder, labels, ...userProps } = rest
-  const entries = Object.entries<T>(options)
+  const items = Object.entries<T>(options).map(([text, value]) => ({
+    value,
+    label: labels?.[value] ?? text,
+  }))
 
-  const fieldProps: ComponentProps<'select'> = {
-    ...control,
-    value: field.state.value,
-    onChange: (event) => {
-      const option = entries.find(([, value]) => value === event.target.value)
-      if (option) field.handleChange(option[1])
-    },
+  const triggerProps: ComponentProps<typeof SelectTrigger> = {
+    onBlur: field.handleBlur,
   }
 
-  const mergedProps = mergeProps<'select'>(fieldProps, userProps)
+  const mergedProps = mergeProps<typeof SelectTrigger>(triggerProps, userProps)
 
   return (
-    <div className="grid gap-layout-xxs">
-      <FieldLabel htmlFor={control.id}>{label}</FieldLabel>
-      <select {...mergedProps} className={cn(inputClass, className)}>
-        {placeholder && (
-          <option value="" disabled>
-            {placeholder}
-          </option>
-        )}
-        {entries.map(([text, value]) => (
-          <option key={value} value={value}>
-            {labels?.[value] ?? text}
-          </option>
-        ))}
-      </select>
-      <CustomFieldError {...feedback} />
-    </div>
+    <Field data-invalid={isInvalid}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Select
+        name={field.name}
+        items={items}
+        value={field.state.value}
+        onValueChange={(value) => {
+          if (value) field.handleChange(value)
+        }}
+      >
+        <SelectTrigger
+          {...mergedProps}
+          id={id}
+          aria-invalid={isInvalid}
+          aria-required={props.required}
+          aria-busy={field.state.meta.isValidating}
+          aria-describedby={describedBy}
+        >
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+        <SelectContent
+          alignItemWithTrigger={false}
+          // className="motion-reduce:animate-none!"
+        >
+          <SelectGroup>
+            {items.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+      {description && (
+        <FieldDescription id={descriptionId}>{description}</FieldDescription>
+      )}
+      {isInvalid && (
+        <FieldError
+          id={errorId}
+          errors={fieldErrors(field.state.meta.errors)}
+        />
+      )}
+    </Field>
   )
 }

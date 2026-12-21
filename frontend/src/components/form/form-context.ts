@@ -26,50 +26,25 @@ export type ControlProps<
 export const inputClass =
   'min-h-11 w-full rounded-field border border-control-border bg-canvas px-layout-sm py-layout-xs text-body aria-invalid:border-danger'
 
-function errorMessage(error?: string | StandardSchemaV1Issue) {
-  return typeof error === 'string' ? error : error?.message
+export function fieldErrors(
+  errors: Array<string | StandardSchemaV1Issue | undefined>,
+) {
+  return errors.map((error) =>
+    typeof error === 'string' ? { message: error } : error,
+  )
 }
 
-type ControlOptions = Pick<
-  ControlProps<'input' | 'textarea' | 'select'>,
-  'name' | 'id' | 'required' | 'aria-describedby' | 'label' | 'description'
->
-
-export function useControl<TValue, TProps extends ControlOptions>(
-  props: TProps,
+export function useFieldIds(
+  props: Pick<ControlProps<'input'>, 'id' | 'description' | 'aria-describedby'>,
   isInvalid: boolean,
 ) {
-  const field = useFieldContext<TValue>()
   const generatedId = useId()
-  const {
-    label,
-    description,
-    id = generatedId,
-    'aria-describedby': describedBy,
-    ...rest
-  } = props
-
-  const { errors, isValidating } = field.state.meta
-  const message = isInvalid ? errorMessage(errors[0]) : undefined
-  const feedbackId = id + '-feedback'
-  const descriptionIds = [
-    describedBy,
-    message || description ? feedbackId : undefined,
-  ]
-    .filter(Boolean)
-    .join(' ')
-
-  return {
-    label,
-    rest,
-    control: {
-      id,
-      'aria-required': props.required,
-      'aria-invalid': isInvalid,
-      'aria-busy': isValidating,
-      'aria-describedby': descriptionIds || undefined,
-      onBlur: field.handleBlur,
-    },
-    feedback: { id: feedbackId, message, description },
-  }
+  const id = props.id ?? generatedId
+  const descriptionId = props.description ? id + '-description' : undefined
+  const errorId = isInvalid ? id + '-error' : undefined
+  const describedBy =
+    [props['aria-describedby'], descriptionId, errorId]
+      .filter(Boolean)
+      .join(' ') || undefined
+  return { id, descriptionId, errorId, describedBy }
 }

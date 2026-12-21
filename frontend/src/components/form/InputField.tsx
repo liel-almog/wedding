@@ -1,11 +1,12 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { cn } from 'cn'
 import type { ComponentProps } from 'react'
-import { Field, FieldLabel } from '../ui/field'
+import { useId } from 'react'
+import { Field, FieldDescription, FieldError, FieldLabel } from '../ui/field'
 import { Input } from '../ui/input'
-import { CustomFieldError } from './CustomFieldError'
 import type { ControlProps } from './form-context'
-import { useControl, useFieldContext } from './form-context'
+import { useFieldContext } from './form-context'
+import { CustomFieldFooter } from './CustomFieldError'
 
 interface InputFieldProps extends ControlProps<typeof Input> {}
 
@@ -13,31 +14,37 @@ export function InputField(props: InputFieldProps) {
   const field = useFieldContext<string>()
   const isInvalid = field.state.meta.isBlurred && !field.state.meta.isValid
 
-  const { label, control, feedback, rest } = useControl<string, typeof props>(
-    props,
-    isInvalid,
-  )
+  const id = useId()
 
-  const { className, type, ...userProps } = rest
+  const { label, description, className, type, ...userProps } = props
 
   const fieldProps: ComponentProps<typeof Input> = {
-    ...control,
     value: field.state.value,
     onChange: (event) => field.handleChange(event.target.value),
+    onBlur: field.handleBlur,
   }
 
   const mergedProps = mergeProps<typeof Input>(fieldProps, userProps)
 
   return (
     <Field data-invalid={isInvalid}>
-      <FieldLabel htmlFor={control.id}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Input
         dir={type === 'tel' ? 'ltr' : 'auto'}
         {...mergedProps}
+        id={id}
+        aria-invalid={isInvalid}
+        aria-required={props.required}
+        aria-busy={field.state.meta.isValidating}
+        aria-describedby={description ? id : undefined}
         className={cn(className)}
         type={type}
       />
-      <CustomFieldError {...feedback} />
+      <CustomFieldFooter
+        id={id}
+        description={description}
+        errors={field.state.meta.errors}
+      />
     </Field>
   )
 }

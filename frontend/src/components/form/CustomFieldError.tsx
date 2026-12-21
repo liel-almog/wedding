@@ -1,18 +1,18 @@
 import { FieldDescription, FieldError } from '../ui/field'
 
-interface FieldErrorProps {
+interface CustomFieldFooterProps {
   id: string
   description?: string
-  message?: string
+  errors?: any[]
 }
 
-export function CustomFieldError({
+export function CustomFieldFooter({
   id,
   description,
-  message,
-}: FieldErrorProps) {
-  if (message) {
-    return <FieldError id={id}>{message}</FieldError>
+  errors,
+}: CustomFieldFooterProps) {
+  if (errors) {
+    return <FieldError id={id} errors={errors} />
   }
 
   if (description) {
