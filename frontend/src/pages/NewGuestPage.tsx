@@ -1,25 +1,16 @@
-import { useAppForm } from '#/components/form/form'
 import { Button, buttonVariants } from '#/components/ui/button'
 import { FieldLegend, FieldSet } from '#/components/ui/field'
 import { Spinner } from '#/components/ui/spinner'
 import { toast } from '#/components/ui/toast'
-import {
-  guestFormOptions,
-  guestFormSchema,
-} from '#/features/guests/NewGuestForm/form'
-import { createGuestMutation } from '#/features/guests/mutations'
+import { guestFormSchema } from '#/features/guests/CreateGuestForm/form'
+import { useCreateGuestForm } from '#/features/guests/CreateGuestForm/useCreateGuestForm'
 import {
   affiliationOptions,
-  createGuestSchema,
   createRsvpOptions,
   languageOptions,
   rsvpLabels,
 } from '#/models/guest.model'
-import { useMutation } from '@tanstack/react-query'
-import { revalidateLogic } from '@tanstack/react-form'
 import { Link } from '@tanstack/react-router'
-import { useId } from 'react'
-import { useCreateGuestForm } from '#/features/guests/NewGuestForm/useForm'
 
 const optionalFields = [
   { name: 'customMessage', label: 'Custom invitation message (optional)' },
@@ -147,11 +138,7 @@ export function NewGuestPage() {
               />
 
               {optionalFields.map(({ name, label }) => (
-                <form.AppField
-                  key={name}
-                  name={name}
-                  validators={{ onChange: guestFormSchema.shape[name] }}
-                >
+                <form.AppField key={name} name={name}>
                   {(field) => (
                     <field.TextareaField field={field} label={label} />
                   )}

@@ -1,12 +1,12 @@
 import {
   createGuestSchema,
-  guestName,
   createRsvpOptions,
+  guestName,
   languageOptions,
 } from '#/models/guest.model'
-import { formOptions } from '@tanstack/react-form'
-import { z } from 'zod'
 import { customValidation } from '#/utils/zodValidation'
+import { formOptions, revalidateLogic } from '@tanstack/react-form'
+import { z } from 'zod'
 
 const fields = createGuestSchema.shape
 
@@ -36,8 +36,13 @@ const defaultValues: z.input<typeof guestFormSchema> = {
   allergies: '',
 }
 
-export const guestFormOptions = formOptions({
+export const createGuestFormOptions = formOptions({
   defaultValues,
   // Validate every field on submit even if a previous edit already failed.
   canSubmitWhenInvalid: true,
+  validationLogic: revalidateLogic({
+    mode: 'submit',
+    modeAfterSubmission: 'change',
+  }),
+  validators: { onDynamic: guestFormSchema },
 })

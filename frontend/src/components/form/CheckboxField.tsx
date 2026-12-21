@@ -1,10 +1,10 @@
 import { Checkbox } from '#/components/ui/checkbox'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { cn } from 'cn'
-import { useId } from 'react'
 import type { ComponentProps } from 'react'
-import { Field, FieldLabel } from '../ui/field'
+import { Field, FieldContent, FieldError, FieldLabel } from '../ui/field'
 import type { ControlField, ControlProps } from './form-context'
+import { fieldErrors, useFormIds } from './form-context'
 
 interface CheckboxFieldProps extends ControlProps<typeof Checkbox> {
   className?: string
@@ -13,9 +13,11 @@ interface CheckboxFieldProps extends ControlProps<typeof Checkbox> {
 
 export function CheckboxField(props: CheckboxFieldProps) {
   const { field, ...restProps } = props
-  const isInvalid = field.state.meta.isBlurred && !field.state.meta.isValid
+  const isInvalid =
+    (field.state.meta.isBlurred || field.form.state.submissionAttempts > 0) &&
+    !field.state.meta.isValid
 
-  const id = useId()
+  const { id, errorId } = useFormIds()
 
   const { label, description, className, ...userProps } = restProps
 
@@ -33,11 +35,21 @@ export function CheckboxField(props: CheckboxFieldProps) {
         {...mergedProps}
         id={id}
         aria-invalid={isInvalid}
+        aria-describedby={
+          [userProps['aria-describedby'], isInvalid && errorId]
+            .filter(Boolean)
+            .join(' ') || undefined
+        }
         aria-required={props.required}
         aria-busy={field.state.meta.isValidating}
         className={cn(className)}
       />
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldContent>
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
+        {isInvalid && (
+          <FieldError id={errorId} errors={fieldErrors(field.state.meta.errors)} />
+        )}
+      </FieldContent>
     </Field>
   )
 }

@@ -1,4 +1,5 @@
 import { FieldDescription, FieldError } from '../ui/field'
+import { fieldErrors } from './form-context'
 
 interface CustomFieldFooterProps {
   descriptionId: string
@@ -14,7 +15,7 @@ export function CustomFieldFooter({
   errors,
 }: CustomFieldFooterProps) {
   if (errors?.length) {
-    return <FieldError id={errorId} errors={errors} />
+    return <FieldError id={errorId} errors={fieldErrors(errors)} />
   }
 
   if (description) {

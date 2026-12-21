@@ -1,4 +1,4 @@
-import { guestFormOptions } from './form'
+import { createGuestFormOptions } from './form'
 import { useAppForm } from '#/components/form/form'
 import type { ControlField } from '#/components/form/form-context'
 import { affiliationOptions, languageOptions } from '#/models/guest.model'
@@ -9,7 +9,7 @@ interface GuestFieldChecksProps {
 }
 
 export function GuestFieldChecks({ validate }: GuestFieldChecksProps) {
-  const form = useAppForm(guestFormOptions)
+  const form = useAppForm(createGuestFormOptions)
 
   // @ts-expect-error Unknown field names must fail.
   form.getFieldValue('firstNames')

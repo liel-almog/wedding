@@ -1,6 +1,5 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { cn } from 'cn'
-import { useId } from 'react'
 import type { ComponentProps } from 'react'
 import { Field, FieldError, FieldLabel } from '../ui/field'
 import { Textarea } from '../ui/textarea'
@@ -14,7 +13,9 @@ interface TextareaFieldProps extends ControlProps<typeof Textarea> {
 export function TextareaField(props: TextareaFieldProps) {
   const { field, ...restProps } = props
 
-  const isInvalid = field.state.meta.isBlurred && !field.state.meta.isValid
+  const isInvalid =
+    (field.state.meta.isBlurred || field.form.state.submissionAttempts > 0) &&
+    !field.state.meta.isValid
 
   const { id, descriptionId, errorId } = useFormIds()
 
