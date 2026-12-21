@@ -6,6 +6,7 @@ interface CustomFieldFooterProps {
   description?: string
   errorId: string
   errors?: any[]
+  isInvalid?: boolean
 }
 
 export function CustomFieldFooter({
@@ -13,8 +14,9 @@ export function CustomFieldFooter({
   description,
   errorId,
   errors,
+  isInvalid,
 }: CustomFieldFooterProps) {
-  if (errors?.length) {
+  if (errors?.length && isInvalid) {
     return <FieldError id={errorId} errors={fieldErrors(errors)} />
   }
 

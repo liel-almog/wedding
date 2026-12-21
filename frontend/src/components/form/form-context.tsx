@@ -40,6 +40,7 @@ export type ControlField<T> = Pick<
   'name' | 'state' | 'handleBlur' | 'handleChange' | 'form'
 >
 
+// Will be changed in `https://github.com/liel-almog/wedding/issues/52`, accessability is not a concern right now
 export const useFormIds = () => {
   const id = useId()
   const descriptionId = id + '-description'

@@ -1,8 +1,6 @@
 import { Button, buttonVariants } from '#/components/ui/button'
 import { FieldLegend, FieldSet } from '#/components/ui/field'
 import { Spinner } from '#/components/ui/spinner'
-import { toast } from '#/components/ui/toast'
-import { guestFormSchema } from '#/features/guests/CreateGuestForm/form'
 import { useCreateGuestForm } from '#/features/guests/CreateGuestForm/useCreateGuestForm'
 import {
   affiliationOptions,
@@ -19,7 +17,7 @@ const optionalFields = [
 ] as const
 
 export function NewGuestPage() {
-  const { form, formId, mutation } = useCreateGuestForm()
+  const { form, formId, handleSubmit } = useCreateGuestForm()
 
   return (
     <section className="mx-auto max-w-[42rem] py-[clamp(2rem,5vw,var(--spacing-layout-xxl))]">
@@ -28,23 +26,7 @@ export function NewGuestPage() {
         id={formId}
         className="mt-layout-lg"
         noValidate
-        onSubmit={async (event) => {
-          event.preventDefault()
-          event.stopPropagation()
-
-          if (form.state.isSubmitting) return
-          mutation.reset()
-          try {
-            await form.handleSubmit()
-          } catch (error) {
-            toast.add({
-              type: 'error',
-              title: 'Could not add guest',
-              description: 'Something went wrong. Please try again.',
-              priority: 'high',
-            })
-          }
-        }}
+        onSubmit={handleSubmit}
       >
         <form.Subscribe selector={(state) => state.isSubmitting}>
           {(isSubmitting) => (
@@ -114,7 +96,6 @@ export function NewGuestPage() {
                 />
                 <form.AppField
                   name="rsvp"
-                  validators={{ onChange: guestFormSchema.shape.rsvp }}
                   children={(field) => (
                     <field.SelectField
                       field={field}
@@ -130,8 +111,8 @@ export function NewGuestPage() {
                 name="plusOneAllowed"
                 children={(field) => (
                   <field.CheckboxField
-                    field={field}
                     disabled={isSubmitting}
+                    field={field}
                     label="Allow this guest to bring a plus-one"
                   />
                 )}

@@ -59,6 +59,7 @@ export function InputField(props: InputFieldProps) {
         type={type}
       />
       <CustomFieldFooter
+        isInvalid={isInvalid}
         descriptionId={descriptionId}
         description={description}
         errorId={errorId}

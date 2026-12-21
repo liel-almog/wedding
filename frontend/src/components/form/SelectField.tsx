@@ -1,7 +1,7 @@
 import { mergeProps } from '@base-ui/react/merge-props'
-import { useId } from 'react'
+import { cn } from 'cn'
 import type { ComponentProps } from 'react'
-import { Field, FieldError, FieldLabel } from '../ui/field'
+import { Field, FieldLabel } from '../ui/field'
 import {
   Select,
   SelectContent,
@@ -11,8 +11,8 @@ import {
   SelectValue,
 } from '../ui/select'
 import type { ControlField, ControlProps } from './form-context'
-import { fieldErrors, inputClass, useFormIds } from './form-context'
-import { cn } from 'cn'
+import { inputClass, useFormIds } from './form-context'
+import { CustomFieldFooter } from './CustomFieldError'
 
 interface SelectFieldProps<T extends string> extends ControlProps<
   typeof SelectTrigger,
@@ -70,6 +70,7 @@ export function SelectField<T extends string>(props: SelectFieldProps<T>) {
           {...mergedProps}
           id={id}
           aria-invalid={isInvalid}
+          aria-describedby={descriptionId}
           aria-required={props.required}
           aria-busy={field.state.meta.isValidating}
           className={cn(inputClass, className)}
@@ -89,12 +90,13 @@ export function SelectField<T extends string>(props: SelectFieldProps<T>) {
           </SelectGroup>
         </SelectContent>
       </Select>
-      {isInvalid && (
-        <FieldError
-          id={errorId}
-          errors={fieldErrors(field.state.meta.errors)}
-        />
-      )}
+      <CustomFieldFooter
+        descriptionId={descriptionId}
+        description={description}
+        errorId={errorId}
+        errors={field.state.meta.errors}
+        isInvalid={isInvalid}
+      />
     </Field>
   )
 }
