@@ -1,9 +1,12 @@
-import { createRootRouteWithContext, Outlet } from '@tanstack/react-router'
-import type { QueryClient } from '@tanstack/react-query'
-import { TanStackDevtools } from '@tanstack/react-devtools'
-import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
-import { GlobalContext } from '#/context/GlobalContext'
 import { Toaster } from '#/components/ui/toast'
+import { GlobalContext } from '#/context/GlobalContext'
+import { TanStackDevtools } from '@tanstack/react-devtools'
+import { formDevtoolsPlugin } from '@tanstack/react-form-devtools'
+import type { QueryClient } from '@tanstack/react-query'
+import { ReactQueryDevtoolsPanel } from '@tanstack/react-query-devtools'
+import { createRootRouteWithContext, Outlet } from '@tanstack/react-router'
+import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
+
 import '#/styles.css'
 
 interface RootRouteContext {
@@ -30,6 +33,11 @@ function RootLayout() {
               {
                 name: 'TanStack Router',
                 render: <TanStackRouterDevtoolsPanel />,
+              },
+              formDevtoolsPlugin(),
+              {
+                name: 'TanStack Query',
+                render: <ReactQueryDevtoolsPanel />,
               },
             ]}
           />

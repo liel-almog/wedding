@@ -1,9 +1,10 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { cn } from 'cn'
 import type { ComponentProps } from 'react'
-import { FieldError } from './FieldError'
+import { CustomFieldError } from './CustomFieldError'
 import { inputClass, useControl, useFieldContext } from './form-context'
 import type { ControlProps } from './form-context'
+import { FieldLabel } from '../ui/field'
 
 interface SelectFieldProps<T extends string> extends ControlProps<
   'select',
@@ -15,9 +16,7 @@ interface SelectFieldProps<T extends string> extends ControlProps<
 }
 
 export function SelectField<T extends string>(props: SelectFieldProps<T>) {
-  const { label, control, feedback, rest } = useControl<T, typeof props>(
-    props,
-  )
+  const { label, control, feedback, rest } = useControl<T, typeof props>(props)
   const field = useFieldContext<T>()
   const { className, options, placeholder, labels, ...userProps } = rest
   const entries = Object.entries<T>(options)
@@ -35,7 +34,7 @@ export function SelectField<T extends string>(props: SelectFieldProps<T>) {
 
   return (
     <div className="grid gap-layout-xxs">
-      <label htmlFor={control.id}>{label}</label>
+      <FieldLabel htmlFor={control.id}>{label}</FieldLabel>
       <select {...mergedProps} className={cn(inputClass, className)}>
         {placeholder && (
           <option value="" disabled>
@@ -48,7 +47,7 @@ export function SelectField<T extends string>(props: SelectFieldProps<T>) {
           </option>
         ))}
       </select>
-      <FieldError {...feedback} />
+      <CustomFieldError {...feedback} />
     </div>
   )
 }
