@@ -1,6 +1,6 @@
 import { useAppForm } from '#/components/form/form'
 import { Button, buttonVariants } from '#/components/ui/button'
-import { FieldSet } from '#/components/ui/field'
+import { FieldLegend, FieldSet } from '#/components/ui/field'
 import { Spinner } from '#/components/ui/spinner'
 import { toast } from '#/components/ui/toast'
 import {
@@ -19,6 +19,7 @@ import { useMutation } from '@tanstack/react-query'
 import { revalidateLogic } from '@tanstack/react-form'
 import { Link } from '@tanstack/react-router'
 import { useId } from 'react'
+import { useCreateGuestForm } from '#/features/guests/NewGuestForm/useForm'
 
 const optionalFields = [
   { name: 'customMessage', label: 'Custom invitation message (optional)' },
@@ -27,39 +28,7 @@ const optionalFields = [
 ] as const
 
 export function NewGuestPage() {
-  const formId = useId()
-  const mutation = useMutation(createGuestMutation())
-  const form = useAppForm({
-    ...guestFormOptions,
-    onSubmitInvalid: () => {
-      // Wait for the controls to be enabled and their errors to render.
-      requestAnimationFrame(() => {
-        document
-          .getElementById(formId)
-          ?.querySelector<HTMLElement>('[aria-invalid="true"]')
-          ?.focus()
-      })
-    },
-    onSubmit: async ({ value, formApi }) => {
-      const guest = await mutation.mutateAsync(createGuestSchema.parse(value))
-      formApi.reset()
-      toast.add({
-        type: 'success',
-        title: 'Guest added',
-        description: [guest.firstName, guest.lastName]
-          .filter(Boolean)
-          .join(' '),
-      })
-    },
-    // Didn't decide
-    validationLogic: revalidateLogic({
-      mode: 'submit',
-      modeAfterSubmission: 'change',
-    }),
-    validators: {
-      onDynamic: guestFormSchema,
-    },
-  })
+  const { form, formId, mutation } = useCreateGuestForm()
 
   return (
     <section className="mx-auto max-w-[42rem] py-[clamp(2rem,5vw,var(--spacing-layout-xxl))]">
@@ -70,6 +39,8 @@ export function NewGuestPage() {
         noValidate
         onSubmit={async (event) => {
           event.preventDefault()
+          event.stopPropagation()
+
           if (form.state.isSubmitting) return
           mutation.reset()
           try {
@@ -78,10 +49,7 @@ export function NewGuestPage() {
             toast.add({
               type: 'error',
               title: 'Could not add guest',
-              description:
-                error instanceof Error
-                  ? error.message
-                  : 'Something went wrong. Please try again.',
+              description: 'Something went wrong. Please try again.',
               priority: 'high',
             })
           }
@@ -93,7 +61,7 @@ export function NewGuestPage() {
               disabled={isSubmitting}
               className="grid min-w-0 gap-layout-md"
             >
-              <legend className="sr-only">Guest details</legend>
+              <FieldLegend className="sr-only">Guest details</FieldLegend>
               <div className="grid items-start gap-layout-md sm:grid-cols-2">
                 <form.AppField
                   name="firstName"
