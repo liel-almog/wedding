@@ -1,9 +1,11 @@
 import { ClerkStatusNotice } from '#/components/auth/ClerkStatusNotice'
-import { ClerkLoaded, ClerkLoading, Show, SignIn } from '@clerk/react'
-import { Link, Navigate } from '@tanstack/react-router'
-import { ArrowLeft } from 'lucide-react'
 import { Logo } from '#/components/layout/Logo'
+import { Spinner } from '#/components/ui/spinner'
+import { ClerkFailed, Show, SignIn, useAuth, useClerk } from '@clerk/react'
 import type { ClerkAppearanceTheme } from '@clerk/shared/types'
+import { Link, Navigate, useRouter } from '@tanstack/react-router'
+import { ArrowLeft } from 'lucide-react'
+import { useState } from 'react'
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
@@ -24,9 +26,48 @@ const appearance: ClerkAppearanceTheme = {
   },
 }
 
+// Shows the sign-in screen only when there is a form to fill in. Otherwise a
+// spinner covers loading, finishing sign-in and redirecting. Safari can also
+// restore this page mid-sign-in on Back, so it must never look half empty.
+export function LoginPage() {
+  const { isSignedIn } = useAuth()
+  const { status } = useClerk()
+  const router = useRouter()
+
+  const hasHistory = router.history.location.state.__TSR_index > 0
+
+  // Remember the first known answer: already signed in, or signing in here.
+  const [startedSignedIn, setStartedSignedIn] = useState(isSignedIn)
+  if (startedSignedIn === undefined && isSignedIn !== undefined) {
+    setStartedSignedIn(isSignedIn)
+  }
+
+  // Going back here after signing in leads to the home page. Finishing sign-in,
+  // or opening /login directly while signed in, leads to the admin area.
+  const cameBack = startedSignedIn && hasHistory
+
+  // One spinner for every waiting step, so its animation never restarts.
+  const isWaiting = isSignedIn !== false && status !== 'error'
+
+  return (
+    <>
+      {isWaiting && <Spinner className="size-8 text-primary" />}
+      <ClerkFailed>
+        <SignInScreen />
+      </ClerkFailed>
+      <Show when="signed-out">
+        <SignInScreen />
+      </Show>
+      <Show when="signed-in">
+        <Navigate to={cameBack ? '/' : '/admin'} replace />
+      </Show>
+    </>
+  )
+}
+
 // No header: just the sign-in card, centred. m-auto inside a scrolling flex
 // column keeps the top reachable when the card is taller than the screen.
-export function LoginPage() {
+function SignInScreen() {
   return (
     <main
       id="main"
@@ -42,25 +83,14 @@ export function LoginPage() {
           Sign in to the wedding register
         </h1>
         <div className="min-h-80 min-w-0">
-          <ClerkLoading>
-            <div
-              aria-hidden="true"
-              className="h-80 rounded-panel bg-surface-muted motion-safe:animate-pulse"
+          <Show when="signed-out">
+            <SignIn
+              appearance={appearance}
+              routing="hash"
+              withSignUp={false}
+              fallbackRedirectUrl="/admin"
             />
-          </ClerkLoading>
-          <ClerkLoaded>
-            <Show when="signed-in">
-              <Navigate to="/admin" replace />
-            </Show>
-            <Show when="signed-out">
-              <SignIn
-                appearance={appearance}
-                routing="hash"
-                withSignUp={false}
-                fallbackRedirectUrl="/admin"
-              />
-            </Show>
-          </ClerkLoaded>
+          </Show>
         </div>
         <div className="mt-layout-md text-center">
           <Link

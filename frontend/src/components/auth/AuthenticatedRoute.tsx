@@ -1,3 +1,5 @@
+import { Spinner } from '#/components/ui/spinner'
+import { AuthUnavailablePage } from '#/pages/AuthUnavailablePage'
 import {
   ClerkFailed,
   ClerkLoaded,
@@ -6,8 +8,6 @@ import {
   Show,
 } from '@clerk/react'
 import { Outlet } from '@tanstack/react-router'
-import { Spinner } from '#/components/ui/spinner'
-import { AuthUnavailablePage } from '#/pages/AuthUnavailablePage'
 
 // Renders no layout of its own, only a spinner while Clerk loads, then
 // sends signed-out visitors straight to /login inside the app.

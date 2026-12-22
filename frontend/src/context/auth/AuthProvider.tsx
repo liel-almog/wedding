@@ -1,6 +1,7 @@
 import { useRouter } from '@tanstack/react-router'
 import type { ClerkProviderProps } from '@clerk/react'
-import { ClerkProvider } from '@clerk/react'
+import { ClerkProvider, useClerk } from '@clerk/react'
+import { useEffect } from 'react'
 import type { PropsWithChildren } from 'react'
 import { AuthUnavailablePage } from '#/pages/AuthUnavailablePage'
 
@@ -27,6 +28,29 @@ const appearance: ClerkProviderProps['appearance'] = {
   },
 }
 
+// Swiping back in Safari can restore a page frozen before sign-in finished:
+// - /login may still show its form, so always reload it to check the session.
+// - Any page may be blank, because Clerk clears the session to `undefined` just
+//   before the full page load that extends its Safari cookie.
+function ReloadRestoredPage() {
+  const clerk = useClerk()
+
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return
+
+      const isLogin = window.location.pathname === '/login'
+      const isSessionStuck = clerk.loaded && clerk.session === undefined
+      if (isLogin || isSessionStuck) window.location.reload()
+    }
+
+    window.addEventListener('pageshow', handlePageShow)
+    return () => window.removeEventListener('pageshow', handlePageShow)
+  }, [clerk])
+
+  return null
+}
+
 export function AuthProvider({ children }: PropsWithChildren) {
   const router = useRouter()
 
@@ -39,24 +63,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
       publishableKey={publishableKey}
       signInUrl="/login"
       // Signing out from the admin area ends on the sign-in page.
-      afterSignOutUrl="/login"
+      afterSignOutUrl="/"
       appearance={appearance}
-      // Clerk navigates through the router instead of loading a new page.
-      //
-      // Previous version: ClerkProvider without routerPush/routerReplace, and
-      // <RedirectToSignIn /> in AuthenticatedRoute. Clerk then loaded /login as
-      // a new page (history: home → /admin → /login). Pressing Back, or the
-      // previous/next page shortcuts, made the browser restore /admin from its
-      // back/forward cache: a frozen snapshot taken after the redirect had
-      // already run, so the page was blank and never redirected to sign-in.
-      //
-      // Now everything stays in one page, so there is no snapshot to restore
-      // and /admin redirects again. Clerk still pushes /login instead of
-      // replacing /admin, so Back from the sign-in page returns to it.
-
+      // Leaving sign-in should replace the form so Back skips it.
       routerPush={(to) => router.navigate({ href: to })}
       routerReplace={(to) => router.navigate({ href: to, replace: true })}
     >
+      <ReloadRestoredPage />
       {children}
     </ClerkProvider>
   )
