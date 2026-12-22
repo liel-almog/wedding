@@ -1,10 +1,24 @@
+import { Button } from '#/components/ui/button'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '#/components/ui/table'
+import type { GuestListItem } from '#/models/guest.model'
+import { useAuth } from '@clerk/react'
+import { useIsFetching } from '@tanstack/react-query'
+import type { Header } from '@tanstack/react-table'
 import { useTable } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
-import type { SortDirection } from '@tanstack/react-table'
-import type { ReactNode, MouseEventHandler } from 'react'
-import { Button } from '#/components/ui/button'
-import type { GuestListItem } from '#/models/guest.model'
-import { features, columns } from './guestColumns'
+import type { ReactNode } from 'react'
+import { guestListQuery } from '../queries'
+import { columns } from './columns'
+import type { GuestTableFeatures } from './features'
+import { features } from './features'
+import { GuestTablePagination } from './pagination'
 
 const sortIndicators = {
   asc: { Icon: ArrowUp, ariaSort: 'ascending' },
@@ -14,18 +28,19 @@ const sortIndicators = {
 
 interface GuestColumnHeaderProps {
   children: ReactNode
-  direction: false | SortDirection
-  onSort?: MouseEventHandler<HTMLButtonElement>
+  header: Header<GuestTableFeatures, GuestListItem>
 }
 
-function GuestColumnHeader({
-  children,
-  direction,
-  onSort,
-}: GuestColumnHeaderProps) {
+function GuestColumnHeader({ children, header }: GuestColumnHeaderProps) {
+  const { column } = header
+  const direction = column.getIsSorted()
+  const onSort = column.getCanSort()
+    ? column.getToggleSortingHandler()
+    : undefined
+
   const { Icon, ariaSort } = sortIndicators[direction || 'none']
   return (
-    <th
+    <TableHead
       scope="col"
       className="px-layout-sm py-1 sm:px-layout-md font-semibold whitespace-nowrap"
       aria-sort={ariaSort}
@@ -34,7 +49,7 @@ function GuestColumnHeader({
         <Button
           type="button"
           variant="ghost"
-          className="min-h-11 cursor-pointer gap-2"
+          className="min-h-11 cursor-pointer gap-2 border-0"
           onClick={onSort}
         >
           {children}
@@ -43,71 +58,88 @@ function GuestColumnHeader({
       ) : (
         children
       )}
-    </th>
+    </TableHead>
   )
 }
 
 interface GuestTableProps {
-  guests: GuestListItem[]
-  isFetching: boolean
+  data: GuestListItem[]
 }
 
-export function GuestTable({ guests, isFetching }: GuestTableProps) {
+export function GuestTable({ data }: GuestTableProps) {
   const table = useTable({
     features,
     columns,
-    data: guests,
+    data,
     getRowId: (guest) => String(guest.id),
     enableMultiSort: false,
     sortDescFirst: false,
   })
 
+  const rows = table.getRowModel().rows
+
+  const { sessionId } = useAuth()
+  const options = guestListQuery(sessionId)
+  const isFetchingGuests = useIsFetching({
+    queryKey: options.queryKey,
+    exact: true,
+  })
+
   return (
-    <div
-      className="overflow-x-auto rounded-panel border border-divider shadow-panel"
-      role="region"
-      aria-labelledby="guest-list"
-      tabIndex={0}
-    >
-      <table
-        className="w-full min-w-[36rem] text-left text-body"
+    <div className="flex flex-col gap-4">
+      <div
+        className="overflow-hidden rounded-md border"
+        role="region"
         aria-labelledby="guest-list"
-        aria-busy={isFetching}
+        tabIndex={0}
       >
-        <thead className="bg-surface-muted text-caption text-status-neutral">
-          {table.getHeaderGroups().map((group) => (
-            <tr key={group.id}>
-              {group.headers.map((header) => (
-                <GuestColumnHeader
-                  key={header.id}
-                  direction={header.column.getIsSorted()}
-                  onSort={
-                    header.column.getCanSort()
-                      ? header.column.getToggleSortingHandler()
-                      : undefined
-                  }
+        <Table
+          className="w-full min-w-[36rem] text-left text-body"
+          aria-labelledby="guest-list"
+          aria-busy={Boolean(isFetchingGuests)}
+        >
+          <TableHeader className="bg-surface-muted text-caption text-status-neutral">
+            {table.getHeaderGroups().map((group) => (
+              <TableRow key={group.id}>
+                {group.headers.map((header) => (
+                  <GuestColumnHeader key={header.id} header={header}>
+                    <table.FlexRender header={header} />
+                  </GuestColumnHeader>
+                ))}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody>
+            {rows.length === 0 && (
+              <TableRow>
+                <TableCell
+                  colSpan={table.getVisibleLeafColumns().length}
+                  className="py-6 text-center text-muted-foreground"
                 >
-                  <table.FlexRender header={header} />
-                </GuestColumnHeader>
-              ))}
-            </tr>
-          ))}
-        </thead>
-        <tbody>
-          {table.getRowModel().rows.map((row) => (
-            <tr key={row.id} className="border-t border-divider">
-              {row.getAllCells().map((cell) => (
-                <td
-                  key={cell.id}
-                  className="px-layout-sm py-3 sm:px-layout-md first:font-medium first:wrap-anywhere"
-                >
-                  <table.FlexRender cell={cell} />
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                  No guests found.
+                </TableCell>
+              </TableRow>
+            )}
+            {rows.map((row) => (
+              <TableRow
+                key={row.id}
+                data-state={row.getIsSelected() && 'selected'}
+                className="border-t border-divider"
+              >
+                {row.getVisibleCells().map((cell) => (
+                  <TableCell
+                    key={cell.id}
+                    className="px-layout-sm py-3 sm:px-layout-md first:font-medium first:wrap-anywhere"
+                  >
+                    <table.FlexRender cell={cell} />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      {rows.length > 0 && <GuestTablePagination table={table} />}
     </div>
   )
 }
