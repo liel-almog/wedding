@@ -10,7 +10,7 @@ import {
   useAuth,
 } from '@clerk/react'
 import type { ClerkAppearanceTheme } from '@clerk/shared/types'
-import { Link, Navigate } from '@tanstack/react-router'
+import { Link, Navigate, useRouter } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 
@@ -62,15 +62,13 @@ export function LoginPage() {
   )
 }
 
-// Someone already signed in when this page opens has usually come here with Back,
-// so they go to the home page. Signing in here goes to the admin area, including
-// the return from Google or Microsoft, which can arrive already signed in.
+// Going back here after signing in leads to the home page. Finishing sign-in, or
+// opening /login directly while signed in, leads to the admin area.
 function SignedInRedirect() {
   const { isSignedIn } = useAuth()
-  const [cameBack] = useState(
-    () =>
-      isSignedIn === true && !window.location.hash.startsWith('#/sso-callback'),
-  )
+  const router = useRouter()
+  const index = router.history.location.state.__TSR_index
+  const [cameBack] = useState(() => isSignedIn === true && index > 0)
 
   return (
     <Show when="signed-in">

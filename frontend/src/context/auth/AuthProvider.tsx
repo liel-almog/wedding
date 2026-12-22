@@ -28,22 +28,20 @@ const appearance: ClerkProviderProps['appearance'] = {
   },
 }
 
-// In Safari, Clerk finishes sign-in with a full page load to extend its cookie.
-// It clears the session to `undefined` just before leaving, so swiping back can
-// restore a frozen page that stays blank wherever auth is checked. Reload it, or
-// leave for the home page if it is the sign-in page they already finished with.
-function ReloadStaleSession() {
+// Swiping back in Safari can restore a page frozen before sign-in finished:
+// - /login may still show its form, so always reload it to check the session.
+// - Any page may be blank, because Clerk clears the session to `undefined` just
+//   before the full page load that extends its Safari cookie.
+function ReloadRestoredPage() {
   const clerk = useClerk()
 
   useEffect(() => {
     const handlePageShow = (event: PageTransitionEvent) => {
-      if (event.persisted && clerk.loaded && clerk.session === undefined) {
-        if (window.location.pathname === '/login') {
-          window.location.replace('/')
-        } else {
-          window.location.reload()
-        }
-      }
+      if (!event.persisted) return
+
+      const isLogin = window.location.pathname === '/login'
+      const isSessionStuck = clerk.loaded && clerk.session === undefined
+      if (isLogin || isSessionStuck) window.location.reload()
     }
 
     window.addEventListener('pageshow', handlePageShow)
@@ -71,7 +69,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       routerPush={(to) => router.navigate({ href: to })}
       routerReplace={(to) => router.navigate({ href: to, replace: true })}
     >
-      <ReloadStaleSession />
+      <ReloadRestoredPage />
       {children}
     </ClerkProvider>
   )
