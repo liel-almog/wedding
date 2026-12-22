@@ -1,10 +1,3 @@
-import {
-  createColumnHelper,
-  createSortedRowModel,
-  rowSortingFeature,
-  sortFn_text,
-  tableFeatures,
-} from '@tanstack/react-table'
 import { Badge } from '#/components/ui/badge'
 import type { GuestListItem } from '#/models/guest.model'
 import {
@@ -12,6 +5,8 @@ import {
   rsvpLabels,
   rsvpOptions,
 } from '#/models/guest.model'
+import { createColumnHelper, sortFn_text } from '@tanstack/react-table'
+import type { GuestTableFeatures } from './features'
 
 type GuestName = Pick<GuestListItem, 'firstName' | 'lastName'>
 
@@ -69,17 +64,24 @@ function compareGuestNames(a: GuestListItem, b: GuestListItem) {
   )
 }
 
-export const features = tableFeatures({
-  rowSortingFeature,
-  sortedRowModel: createSortedRowModel(),
-})
-const helper = createColumnHelper<typeof features, GuestListItem>()
+const helper = createColumnHelper<GuestTableFeatures, GuestListItem>()
 export const columns = helper.columns([
   helper.accessor(guestName, {
     id: 'name',
     header: 'Name',
     sortFn: (a, b) => compareGuestNames(a.original, b.original),
-    cell: ({ getValue }) => <bdi>{getValue()}</bdi>,
+    cell: ({ getValue }) => (
+      <bdi className="whitespace-nowrap">{getValue()}</bdi>
+    ),
+  }),
+  helper.accessor('phoneNumber', {
+    header: 'Phone number',
+    enableSorting: false,
+    cell: ({ getValue }) => (
+      <bdi dir="ltr" className="whitespace-nowrap">
+        {getValue()}
+      </bdi>
+    ),
   }),
   helper.accessor('rsvp', {
     header: 'RSVP status',
@@ -95,5 +97,34 @@ export const columns = helper.columns([
     header: 'Language',
     enableSorting: false,
     cell: ({ getValue }) => <span className="capitalize">{getValue()}</span>,
+  }),
+  helper.accessor('plusOneAllowed', {
+    header: 'Plus one allowed',
+    enableSorting: true,
+    cell: ({ getValue }) => (getValue() ? 'Yes' : 'No'),
+  }),
+  helper.accessor('notes', {
+    header: 'Notes',
+    enableSorting: false,
+    cell: ({ getValue }) => (
+      <div
+        dir="auto"
+        className="min-w-40 max-w-64 whitespace-pre-wrap wrap-anywhere"
+      >
+        {getValue() || '-'}
+      </div>
+    ),
+  }),
+  helper.accessor('allergies', {
+    header: 'Allergies',
+    enableSorting: false,
+    cell: ({ getValue }) => (
+      <div
+        dir="auto"
+        className="min-w-40 max-w-64 whitespace-pre-wrap wrap-anywhere"
+      >
+        {getValue() || '-'}
+      </div>
+    ),
   }),
 ])

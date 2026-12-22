@@ -99,7 +99,7 @@ export const guestResponseSchema = guestSchema
 export type Guest = z.output<typeof guestResponseSchema>
 export type CreateGuestInput = z.input<typeof createGuestSchema>
 
-// Keep private invitation and contact details out of the list cache.
+// Keep invitation identifiers and custom messages out of the list cache.
 export const guestListSchema = guestResponseSchema
   .pick({
     id: true,
@@ -108,6 +108,10 @@ export const guestListSchema = guestResponseSchema
     affiliation: true,
     language: true,
     rsvp: true,
+    phoneNumber: true,
+    plusOneAllowed: true,
+    notes: true,
+    allergies: true,
   })
   .array()
 

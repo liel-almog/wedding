@@ -94,9 +94,7 @@ export function GuestList() {
         </Empty>
       )}
 
-      {guests && guests.length > 0 && (
-        <GuestTable guests={guests} isFetching={isFetching} />
-      )}
+      {guests && guests.length > 0 && <GuestTable data={guests} />}
     </>
   )
 }
