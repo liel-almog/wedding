@@ -26,8 +26,11 @@ export function GuestTablePagination<TData extends RowData>({
   return (
     <nav
       aria-label="Guest table pagination"
-      className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 sm:justify-end"
+      className="flex shrink-0 flex-wrap items-center justify-center gap-x-6 gap-y-3 sm:justify-end"
     >
+      <p className="text-sm tabular-nums sm:mr-auto">
+        {table.getRowCount()} {table.getRowCount() === 1 ? 'guest' : 'guests'}
+      </p>
       <div className="flex items-center gap-2">
         <p className="text-sm font-medium">Rows per page</p>
         <Select
