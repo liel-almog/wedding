@@ -1,6 +1,7 @@
 import { useRouter } from '@tanstack/react-router'
 import type { ClerkProviderProps } from '@clerk/react'
-import { ClerkProvider } from '@clerk/react'
+import { ClerkProvider, useClerk } from '@clerk/react'
+import { useEffect } from 'react'
 import type { PropsWithChildren } from 'react'
 import { AuthUnavailablePage } from '#/pages/AuthUnavailablePage'
 
@@ -27,6 +28,31 @@ const appearance: ClerkProviderProps['appearance'] = {
   },
 }
 
+// In Safari, Clerk finishes sign-in with a full page load to extend its cookie.
+// It clears the session to `undefined` just before leaving, so swiping back can
+// restore a frozen page that stays blank wherever auth is checked. Reload it, or
+// leave for the home page if it is the sign-in page they already finished with.
+function ReloadStaleSession() {
+  const clerk = useClerk()
+
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted && clerk.loaded && clerk.session === undefined) {
+        if (window.location.pathname === '/login') {
+          window.location.replace('/')
+        } else {
+          window.location.reload()
+        }
+      }
+    }
+
+    window.addEventListener('pageshow', handlePageShow)
+    return () => window.removeEventListener('pageshow', handlePageShow)
+  }, [clerk])
+
+  return null
+}
+
 export function AuthProvider({ children }: PropsWithChildren) {
   const router = useRouter()
 
@@ -45,6 +71,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       routerPush={(to) => router.navigate({ href: to })}
       routerReplace={(to) => router.navigate({ href: to, replace: true })}
     >
+      <ReloadStaleSession />
       {children}
     </ClerkProvider>
   )

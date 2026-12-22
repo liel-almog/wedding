@@ -1,9 +1,18 @@
 import { ClerkStatusNotice } from '#/components/auth/ClerkStatusNotice'
 import { Logo } from '#/components/layout/Logo'
-import { ClerkLoaded, ClerkLoading, Show, SignIn } from '@clerk/react'
+import { Spinner } from '#/components/ui/spinner'
+import {
+  ClerkFailed,
+  ClerkLoaded,
+  ClerkLoading,
+  Show,
+  SignIn,
+  useAuth,
+} from '@clerk/react'
 import type { ClerkAppearanceTheme } from '@clerk/shared/types'
 import { Link, Navigate } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
+import { useState } from 'react'
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
@@ -24,9 +33,55 @@ const appearance: ClerkAppearanceTheme = {
   },
 }
 
+// Shows the sign-in screen only when there is a form to fill in. Otherwise a
+// spinner covers loading, finishing sign-in and redirecting. Safari can also
+// restore this page mid-sign-in on Back, so it must never look half empty.
+export function LoginPage() {
+  const { isLoaded } = useAuth()
+
+  return (
+    <>
+      <ClerkFailed>
+        <SignInScreen />
+      </ClerkFailed>
+      <ClerkLoading>
+        <Spinner className="size-8 text-primary" />
+      </ClerkLoading>
+      <ClerkLoaded>
+        {/* Show renders nothing, not even its fallback, mid-sign-in. */}
+        {!isLoaded && <Spinner className="size-8 text-primary" />}
+        <Show
+          when="signed-out"
+          fallback={<Spinner className="size-8 text-primary" />}
+        >
+          <SignInScreen />
+        </Show>
+        <SignedInRedirect />
+      </ClerkLoaded>
+    </>
+  )
+}
+
+// Someone already signed in when this page opens has usually come here with Back,
+// so they go to the home page. Signing in here goes to the admin area, including
+// the return from Google or Microsoft, which can arrive already signed in.
+function SignedInRedirect() {
+  const { isSignedIn } = useAuth()
+  const [cameBack] = useState(
+    () =>
+      isSignedIn === true && !window.location.hash.startsWith('#/sso-callback'),
+  )
+
+  return (
+    <Show when="signed-in">
+      <Navigate to={cameBack ? '/' : '/admin'} replace />
+    </Show>
+  )
+}
+
 // No header: just the sign-in card, centred. m-auto inside a scrolling flex
 // column keeps the top reachable when the card is taller than the screen.
-export function LoginPage() {
+function SignInScreen() {
   return (
     <main
       id="main"
@@ -42,25 +97,14 @@ export function LoginPage() {
           Sign in to the wedding register
         </h1>
         <div className="min-h-80 min-w-0">
-          <ClerkLoading>
-            <div
-              aria-hidden="true"
-              className="h-80 rounded-panel bg-surface-muted motion-safe:animate-pulse"
+          <Show when="signed-out">
+            <SignIn
+              appearance={appearance}
+              routing="hash"
+              withSignUp={false}
+              fallbackRedirectUrl="/admin"
             />
-          </ClerkLoading>
-          <ClerkLoaded>
-            <Show when="signed-in">
-              <Navigate to="/admin" replace />
-            </Show>
-            <Show when="signed-out">
-              <SignIn
-                appearance={appearance}
-                routing="hash"
-                withSignUp={false}
-                fallbackRedirectUrl="/admin"
-              />
-            </Show>
-          </ClerkLoaded>
+          </Show>
         </div>
         <div className="mt-layout-md text-center">
           <Link

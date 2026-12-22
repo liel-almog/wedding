@@ -12,7 +12,8 @@
     "lint": "eslint",
     "format": "prettier --write . && eslint --fix",
     "check": "prettier --check .",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "preview-deploy": "npm run build && wrangler preview"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
