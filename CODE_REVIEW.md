@@ -8,9 +8,8 @@ change. Keep the solution proportionate to a single wedding.
 
 1. Read the root and applicable directory `AGENTS.md` files. Identify the
    intended behavior from the request, PR description, and linked issues.
-2. For a PR, use GitHub for metadata, reviews, inline replies, general
-   comments, and CI results. Read resolved and outdated threads too. Note
-   decisions, unanswered questions, and work already tracked in issues.
+2. For a PR, use GitHub for metadata and CI results. Save review discussions
+   for after your first pass through the code.
 3. Read code locally. Check the branch, commit, and working tree. Compare
    the PR head with the merge base of its target branch. Distinguish local
    edits from PR changes. If reviewing uncommitted work, include staged,
@@ -22,7 +21,10 @@ change. Keep the solution proportionate to a single wedding.
 5. Walk through a successful request and realistic failure cases. Check
    existing tests and run relevant checks when permitted. Report anything
    you could not verify. Never install dependencies without explicit approval.
-6. Revisit each open thread against the current code. Answer the author's
+6. Write down your initial findings and questions. Then read GitHub reviews,
+   inline replies, and general comments, including resolved and outdated
+   threads. Note decisions, unanswered questions, and work tracked in issues.
+7. Revisit each open thread against the current code. Answer the author's
    question directly. Flag a resolved topic again only if a concrete problem
    remains or new evidence changes the conclusion.
 
@@ -46,6 +48,16 @@ change. Keep the solution proportionate to a single wedding.
   correct an error, and retry without losing their input?
 - **Coverage.** Identify a specific behavior that could regress and the
   assertion that would catch it. Follow the repository's rules on tests.
+
+## Challenge your findings
+
+Before recommending a change, consider the strongest reason to keep the
+current implementation. Weigh the benefit of your suggestion against the
+complexity it adds. Drop the suggestion if you can't explain the gain.
+
+When the author pushes back, check their argument against the requirements
+and code. If you missed something, revise or withdraw the finding and explain
+why. If it still holds, explain the evidence even if the author disagrees.
 
 ## Write short, useful comments
 

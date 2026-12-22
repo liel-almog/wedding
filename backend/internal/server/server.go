@@ -10,8 +10,10 @@ import (
 
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
+	"github.com/liel-almog/wedding/internal/auth"
 	"github.com/liel-almog/wedding/internal/configs"
 	"github.com/liel-almog/wedding/internal/errors/apperrors"
+	"github.com/liel-almog/wedding/internal/origins"
 	"github.com/liel-almog/wedding/internal/routes"
 )
 
@@ -35,7 +37,12 @@ type Server struct {
 func New() (*Server, error) {
 	env := configs.GetEnv()
 
-	corsMiddleware, err := cors(env.CORSAllowedOrigins)
+	allowed, err := origins.New(env.CORSAllowedOrigins)
+	if err != nil {
+		return nil, err
+	}
+
+	corsMiddleware, err := cors(allowed)
 	if err != nil {
 		return nil, fmt.Errorf("configure CORS: %w", err)
 	}
@@ -63,7 +70,7 @@ func New() (*Server, error) {
 	})
 
 	api := app.Group("/api")
-	protected := routes.Protected(api)
+	protected := api.Group("", auth.RequireClerk(allowed))
 
 	routes.RegisterProtectedGuests(protected)
 	routes.RegisterProtectedAdmin(protected)
