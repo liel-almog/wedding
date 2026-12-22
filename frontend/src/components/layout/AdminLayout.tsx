@@ -47,7 +47,7 @@ export function AdminLayout() {
         tabIndex={-1}
         className={styles.main}
       >
-        <div className={styles.container}>
+        <div className={`${styles.container} md:h-full`}>
           <Outlet />
         </div>
       </main>

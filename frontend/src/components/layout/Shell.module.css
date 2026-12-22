@@ -1,5 +1,11 @@
 @reference "../../styles.css";
 
+/* Main owns page scrolling while the guest or admin shell is mounted. */
+html:has(.shell),
+body:has(.shell) {
+  overflow: hidden;
+}
+
 .shell {
   height: 100vh;
   height: 100dvh;

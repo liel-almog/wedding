@@ -86,9 +86,10 @@ export function GuestTable({ data }: GuestTableProps) {
   })
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 md:min-h-0">
       <div
-        className="overflow-hidden rounded-md border"
+        key={`${table.state.pagination.pageIndex}-${table.state.pagination.pageSize}`}
+        className="overflow-auto rounded-md border md:min-h-40 md:scroll-pt-14 [&>[data-slot=table-container]]:contents"
         role="region"
         aria-labelledby="guest-list"
         tabIndex={0}
@@ -98,9 +99,9 @@ export function GuestTable({ data }: GuestTableProps) {
           aria-labelledby="guest-list"
           aria-busy={Boolean(isFetchingGuests)}
         >
-          <TableHeader className="bg-surface-muted text-caption text-status-neutral">
+          <TableHeader className="bg-canvas text-caption text-status-neutral md:sticky md:top-0 md:z-10">
             {table.getHeaderGroups().map((group) => (
-              <TableRow key={group.id}>
+              <TableRow key={group.id} className="bg-surface-muted">
                 {group.headers.map((header) => (
                   <GuestColumnHeader key={header.id} header={header}>
                     <table.FlexRender header={header} />
