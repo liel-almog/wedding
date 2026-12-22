@@ -4,9 +4,10 @@ import {
   ClerkFailed,
   ClerkLoaded,
   ClerkLoading,
+  RedirectToSignIn,
   Show,
 } from '@clerk/react'
-import { Navigate, Outlet } from '@tanstack/react-router'
+import { Outlet } from '@tanstack/react-router'
 
 // Renders no layout of its own, only a spinner while Clerk loads, then
 // sends signed-out visitors straight to /login inside the app.
@@ -31,11 +32,7 @@ function SessionGuard() {
   return (
     <>
       <Show when="signed-out">
-        <Navigate
-          to="/login"
-          search={{ redirect_url: window.location.href }}
-          replace
-        />
+        <RedirectToSignIn />
       </Show>
       <Show when="signed-in">
         <Outlet />
