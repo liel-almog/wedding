@@ -1,14 +1,7 @@
 import { ClerkStatusNotice } from '#/components/auth/ClerkStatusNotice'
 import { Logo } from '#/components/layout/Logo'
 import { Spinner } from '#/components/ui/spinner'
-import {
-  ClerkFailed,
-  ClerkLoaded,
-  ClerkLoading,
-  Show,
-  SignIn,
-  useAuth,
-} from '@clerk/react'
+import { ClerkFailed, Show, SignIn, useAuth, useClerk } from '@clerk/react'
 import type { ClerkAppearanceTheme } from '@clerk/shared/types'
 import { Link, Navigate, useRouter } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
@@ -37,43 +30,38 @@ const appearance: ClerkAppearanceTheme = {
 // spinner covers loading, finishing sign-in and redirecting. Safari can also
 // restore this page mid-sign-in on Back, so it must never look half empty.
 export function LoginPage() {
-  const { isLoaded } = useAuth()
+  const { isSignedIn } = useAuth()
+  const { status } = useClerk()
+  const router = useRouter()
+
+  const hasHistory = router.history.location.state.__TSR_index > 0
+
+  // Remember the first known answer: already signed in, or signing in here.
+  const [startedSignedIn, setStartedSignedIn] = useState(isSignedIn)
+  if (startedSignedIn === undefined && isSignedIn !== undefined) {
+    setStartedSignedIn(isSignedIn)
+  }
+
+  // Going back here after signing in leads to the home page. Finishing sign-in,
+  // or opening /login directly while signed in, leads to the admin area.
+  const cameBack = startedSignedIn && hasHistory
+
+  // One spinner for every waiting step, so its animation never restarts.
+  const isWaiting = isSignedIn !== false && status !== 'error'
 
   return (
     <>
+      {isWaiting && <Spinner className="size-8 text-primary" />}
       <ClerkFailed>
         <SignInScreen />
       </ClerkFailed>
-      <ClerkLoading>
-        <Spinner className="size-8 text-primary" />
-      </ClerkLoading>
-      <ClerkLoaded>
-        {/* Show renders nothing, not even its fallback, mid-sign-in. */}
-        {!isLoaded && <Spinner className="size-8 text-primary" />}
-        <Show
-          when="signed-out"
-          fallback={<Spinner className="size-8 text-primary" />}
-        >
-          <SignInScreen />
-        </Show>
-        <SignedInRedirect />
-      </ClerkLoaded>
+      <Show when="signed-out">
+        <SignInScreen />
+      </Show>
+      <Show when="signed-in">
+        <Navigate to={cameBack ? '/' : '/admin'} replace />
+      </Show>
     </>
-  )
-}
-
-// Going back here after signing in leads to the home page. Finishing sign-in, or
-// opening /login directly while signed in, leads to the admin area.
-function SignedInRedirect() {
-  const { isSignedIn } = useAuth()
-  const router = useRouter()
-  const index = router.history.location.state.__TSR_index
-  const [cameBack] = useState(() => isSignedIn === true && index > 0)
-
-  return (
-    <Show when="signed-in">
-      <Navigate to={cameBack ? '/' : '/admin'} replace />
-    </Show>
   )
 }
 
