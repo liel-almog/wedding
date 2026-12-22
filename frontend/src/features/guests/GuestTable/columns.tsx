@@ -43,7 +43,7 @@ function AffiliationBadge({ side }: AffiliationBadgeProps) {
   return (
     <Badge
       variant="ghost"
-      className={`${badgeSize} w-full capitalize ${affiliationColors[side]}`}
+      className={`${badgeSize} capitalize ${affiliationColors[side]}`}
     >
       {side}
     </Badge>
@@ -117,7 +117,9 @@ export const columns = helper.columns([
   helper.accessor('plusOneAllowed', {
     header: 'Plus one allowed',
     enableSorting: true,
-    cell: ({ getValue }) => (getValue() ? 'Yes' : 'No'),
+    cell: ({ getValue }) => (
+      <div className="text-left">{getValue() ? 'Yes' : 'No'}</div>
+    ),
   }),
   helper.accessor('notes', {
     header: 'Notes',

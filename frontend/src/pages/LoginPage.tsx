@@ -1,9 +1,10 @@
 import { ClerkStatusNotice } from '#/components/auth/ClerkStatusNotice'
-import { ClerkLoaded, ClerkLoading, Show, SignIn } from '@clerk/react'
-import { Link, Navigate } from '@tanstack/react-router'
-import { ArrowLeft } from 'lucide-react'
 import { Logo } from '#/components/layout/Logo'
+import { ClerkLoaded, ClerkLoading, Show, SignIn, useAuth } from '@clerk/react'
 import type { ClerkAppearanceTheme } from '@clerk/shared/types'
+import { Link, Navigate, useLocation } from '@tanstack/react-router'
+import { ArrowLeft } from 'lucide-react'
+import { useState } from 'react'
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
@@ -27,6 +28,15 @@ const appearance: ClerkAppearanceTheme = {
 // No header: just the sign-in card, centred. m-auto inside a scrolling flex
 // column keeps the top reachable when the card is taller than the screen.
 export function LoginPage() {
+  const { isSignedIn } = useAuth()
+  const hasRedirect = useLocation({
+    select: (location) => 'redirect_url' in location.search,
+  })
+
+  // Back can restore a sign-in step after Clerk has finished. Only skip it
+  // if the session was already active when we entered this page.
+  const [skipLogin] = useState(isSignedIn && hasRedirect)
+
   return (
     <main
       id="main"
@@ -50,7 +60,7 @@ export function LoginPage() {
           </ClerkLoading>
           <ClerkLoaded>
             <Show when="signed-in">
-              <Navigate to="/admin" replace />
+              <Navigate to={skipLogin ? '/' : '/admin'} replace />
             </Show>
             <Show when="signed-out">
               <SignIn

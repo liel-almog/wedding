@@ -39,21 +39,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
       publishableKey={publishableKey}
       signInUrl="/login"
       // Signing out from the admin area ends on the sign-in page.
-      afterSignOutUrl="/login"
+      afterSignOutUrl="/"
       appearance={appearance}
-      // Clerk navigates through the router instead of loading a new page.
-      //
-      // Previous version: ClerkProvider without routerPush/routerReplace, and
-      // <RedirectToSignIn /> in AuthenticatedRoute. Clerk then loaded /login as
-      // a new page (history: home → /admin → /login). Pressing Back, or the
-      // previous/next page shortcuts, made the browser restore /admin from its
-      // back/forward cache: a frozen snapshot taken after the redirect had
-      // already run, so the page was blank and never redirected to sign-in.
-      //
-      // Now everything stays in one page, so there is no snapshot to restore
-      // and /admin redirects again. Clerk still pushes /login instead of
-      // replacing /admin, so Back from the sign-in page returns to it.
-
+      // Leaving sign-in should replace the form so Back skips it.
       routerPush={(to) => router.navigate({ href: to })}
       routerReplace={(to) => router.navigate({ href: to, replace: true })}
     >

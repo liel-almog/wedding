@@ -49,7 +49,7 @@ function GuestColumnHeader({ children, header }: GuestColumnHeaderProps) {
         <Button
           type="button"
           variant="ghost"
-          className="min-h-11 cursor-pointer gap-2 border-0"
+          className="min-h-11 cursor-pointer gap-2 border-0 px-0 text-foreground transition-colors duration-200 hover:bg-transparent hover:text-muted-foreground dark:hover:bg-transparent motion-reduce:transition-none"
           onClick={onSort}
         >
           {children}
