@@ -30,10 +30,7 @@ export function NewGuestPage() {
       >
         <form.Subscribe selector={(state) => state.isSubmitting}>
           {(isSubmitting) => (
-            <FieldSet
-              disabled={isSubmitting}
-              className="grid min-w-0 gap-layout-md"
-            >
+            <FieldSet inert={isSubmitting}>
               <FieldLegend className="sr-only">Guest details</FieldLegend>
               <div className="grid items-start gap-layout-md sm:grid-cols-2">
                 <form.AppField
