@@ -19,7 +19,7 @@ type Matcher struct {
 
 type wildcardOrigin struct {
 	scheme string
-	suffix string
+	domain string
 }
 
 func New(origins []string) (*Matcher, error) {
@@ -92,7 +92,7 @@ func (allowed *Matcher) add(origin string) error {
 		return errors.New("use a single leading wildcard under lielalmog.com, e.g. https://*.preview.wedding.lielalmog.com")
 	}
 
-	allowed.wildcards = append(allowed.wildcards, wildcardOrigin{scheme: u.Scheme, suffix: "." + domain})
+	allowed.wildcards = append(allowed.wildcards, wildcardOrigin{scheme: u.Scheme, domain: domain})
 	return nil
 }
 
@@ -116,9 +116,13 @@ func (allowed *Matcher) Matches(origin string) bool {
 		return false
 	}
 
-	host := strings.ToLower(u.Hostname())
+	label, domain, found := strings.Cut(strings.ToLower(u.Hostname()), ".")
+	if !found || label == "" {
+		return false
+	}
+
 	for _, wildcard := range allowed.wildcards {
-		if u.Scheme == wildcard.scheme && strings.HasSuffix(host, wildcard.suffix) {
+		if u.Scheme == wildcard.scheme && domain == wildcard.domain {
 			return true
 		}
 	}
