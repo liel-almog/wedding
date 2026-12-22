@@ -82,7 +82,7 @@ export function GuestTable({ data }: GuestTableProps) {
   })
 
   return (
-    <div>
+    <div className="flex flex-col gap-4">
       <div
         // className="overflow-x-auto rounded-panel border border-divider shadow-panel"
         className="overflow-hidden rounded-md border"

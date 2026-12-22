@@ -6,6 +6,7 @@ import {
   rsvpOptions,
 } from '#/models/guest.model'
 import { createColumnHelper, sortFn_text } from '@tanstack/react-table'
+import { parsePhoneNumberFromString } from 'libphonenumber-js'
 import type { GuestTableFeatures } from './features'
 
 type GuestName = Pick<GuestListItem, 'firstName' | 'lastName'>
@@ -38,7 +39,7 @@ function AffiliationBadge({ side }: AffiliationBadgeProps) {
   return (
     <Badge
       variant="ghost"
-      className={`${badgeSize} capitalize ${affiliationColors[side]}`}
+      className={`${badgeSize} w-full capitalize ${affiliationColors[side]}`}
     >
       {side}
     </Badge>
@@ -77,11 +78,16 @@ export const columns = helper.columns([
   helper.accessor('phoneNumber', {
     header: 'Phone number',
     enableSorting: false,
-    cell: ({ getValue }) => (
-      <bdi dir="ltr" className="whitespace-nowrap">
-        {getValue()}
-      </bdi>
-    ),
+    cell: ({ getValue }) => {
+      const phoneNumber = parsePhoneNumberFromString(getValue())
+      const formattedNumber = phoneNumber?.formatNational()
+
+      return (
+        <bdi dir="ltr" className="whitespace-nowrap">
+          {formattedNumber}
+        </bdi>
+      )
+    },
   }),
   helper.accessor('rsvp', {
     header: 'RSVP status',
