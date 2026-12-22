@@ -10,13 +10,14 @@ import {
 import type { GuestListItem } from '#/models/guest.model'
 import { useAuth } from '@clerk/react'
 import { useIsFetching } from '@tanstack/react-query'
-import type { SortDirection } from '@tanstack/react-table'
+import type { Header } from '@tanstack/react-table'
 import { useTable } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
-import type { MouseEventHandler, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { guestListQuery } from '../queries'
 import { columns } from './columns'
 import { features } from './features'
+import type { GuestTableFeatures } from './features'
 import { GuestTablePagination } from './pagination'
 
 const sortIndicators = {
@@ -27,15 +28,16 @@ const sortIndicators = {
 
 interface GuestColumnHeaderProps {
   children: ReactNode
-  direction: false | SortDirection
-  onSort?: MouseEventHandler<HTMLButtonElement>
+  header: Header<GuestTableFeatures, GuestListItem>
 }
 
-function GuestColumnHeader({
-  children,
-  direction,
-  onSort,
-}: GuestColumnHeaderProps) {
+function GuestColumnHeader({ children, header }: GuestColumnHeaderProps) {
+  const { column } = header
+  const direction = column.getIsSorted()
+  const onSort = column.getCanSort()
+    ? column.getToggleSortingHandler()
+    : undefined
+
   const { Icon, ariaSort } = sortIndicators[direction || 'none']
   return (
     <TableHead
@@ -47,7 +49,7 @@ function GuestColumnHeader({
         <Button
           type="button"
           variant="ghost"
-          className="min-h-11 cursor-pointer gap-2 px-2 -ml-2 border-0"
+          className="min-h-11 cursor-pointer gap-2 border-0"
           onClick={onSort}
         >
           {children}
@@ -99,15 +101,7 @@ export function GuestTable({ data }: GuestTableProps) {
             {table.getHeaderGroups().map((group) => (
               <TableRow key={group.id}>
                 {group.headers.map((header) => (
-                  <GuestColumnHeader
-                    key={header.id}
-                    direction={header.column.getIsSorted()}
-                    onSort={
-                      header.column.getCanSort()
-                        ? header.column.getToggleSortingHandler()
-                        : undefined
-                    }
-                  >
+                  <GuestColumnHeader key={header.id} header={header}>
                     <table.FlexRender header={header} />
                   </GuestColumnHeader>
                 ))}
