@@ -25,4 +25,9 @@
   "vars": {
     "VITE_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsubGllbGFsbW9nLmNvbSQ",
   },
+  "previews": {
+    "vars": {
+      "VITE_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsubGllbGFsbW9nLmNvbSQ",
+    },
+  },
 }
