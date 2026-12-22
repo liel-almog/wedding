@@ -35,6 +35,11 @@ type Server struct {
 func New() (*Server, error) {
 	env := configs.GetEnv()
 
+	corsMiddleware, err := cors(env.CORSAllowedOrigins)
+	if err != nil {
+		return nil, fmt.Errorf("configure CORS: %w", err)
+	}
+
 	appConfig := echo.Config{
 		Logger:         slog.Default(),
 		JSONSerializer: V2JSONSerializer{},
@@ -47,7 +52,7 @@ func New() (*Server, error) {
 		requestLogger(),
 		translateErrors(),
 		middleware.RecoverWithConfig(middleware.RecoverConfig{DisableStackAll: true}),
-		cors(env.CORSAllowedOrigins),
+		corsMiddleware,
 		rateLimit(),
 		middleware.ContextTimeout(requestTimeout),
 		middleware.BodyLimit(maxBodyBytes),

@@ -3,7 +3,6 @@ package configs
 import (
 	"errors"
 	"fmt"
-	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -69,19 +68,9 @@ func (r *envReader) getStrings(key string, fallback ...string) []string {
 		return nil
 	}
 
-	var values []string
-	for value := range strings.SplitSeq(raw, ",") {
-		value = strings.TrimSpace(value)
-		u, err := url.Parse(value)
-		if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Hostname() == "" ||
-			u.User != nil || value != u.Scheme+"://"+u.Host || strings.Contains(value, "*") {
-			if r.invalid == nil {
-				r.invalid = fmt.Errorf("%w: specify exact frontend origins", apperrors.ErrInvalidEnv)
-			}
-
-			continue
-		}
-		values = append(values, value)
+	values := strings.Split(raw, ",")
+	for i, value := range values {
+		values[i] = strings.TrimSpace(value)
 	}
 	return values
 }
