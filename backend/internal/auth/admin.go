@@ -9,14 +9,18 @@ import (
 	"github.com/labstack/echo/v5"
 	"github.com/liel-almog/wedding/internal/configs"
 	"github.com/liel-almog/wedding/internal/models"
+	"github.com/liel-almog/wedding/internal/origins"
 )
 
-func RequireClerk() echo.MiddlewareFunc {
+func RequireClerk(originMatcher *origins.Matcher) echo.MiddlewareFunc {
 	env := configs.GetEnv()
 
 	clerk.SetKey(env.ClerkSecretKey)
 
-	authorizedParty := clerkhttp.AuthorizedPartyMatches(env.CORSAllowedOrigins...)
+	authorizedParty := clerkhttp.AuthorizedParty(func(azp string) bool {
+		// Preserve Clerk's default behavior when the token omits azp.
+		return azp == "" || originMatcher.Matches(azp)
+	})
 
 	customClaims := clerkhttp.CustomClaimsConstructor(func(context.Context) any {
 		return &models.ClerkCustomClaims{}

@@ -10,8 +10,10 @@ import (
 
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
+	"github.com/liel-almog/wedding/internal/auth"
 	"github.com/liel-almog/wedding/internal/configs"
 	"github.com/liel-almog/wedding/internal/errors/apperrors"
+	"github.com/liel-almog/wedding/internal/origins"
 	"github.com/liel-almog/wedding/internal/routes"
 )
 
@@ -35,6 +37,16 @@ type Server struct {
 func New() (*Server, error) {
 	env := configs.GetEnv()
 
+	originMatcher, err := origins.NewMatcher(env.CORSAllowedOrigins)
+	if err != nil {
+		return nil, err
+	}
+
+	corsMiddleware, err := cors(originMatcher)
+	if err != nil {
+		return nil, fmt.Errorf("configure CORS: %w", err)
+	}
+
 	appConfig := echo.Config{
 		Logger:         slog.Default(),
 		JSONSerializer: V2JSONSerializer{},
@@ -47,7 +59,7 @@ func New() (*Server, error) {
 		requestLogger(),
 		translateErrors(),
 		middleware.RecoverWithConfig(middleware.RecoverConfig{DisableStackAll: true}),
-		cors(env.CORSAllowedOrigins),
+		corsMiddleware,
 		rateLimit(),
 		middleware.ContextTimeout(requestTimeout),
 		middleware.BodyLimit(maxBodyBytes),
@@ -58,7 +70,7 @@ func New() (*Server, error) {
 	})
 
 	api := app.Group("/api")
-	protected := routes.Protected(api)
+	protected := api.Group("", auth.RequireClerk(originMatcher))
 
 	routes.RegisterProtectedGuests(protected)
 	routes.RegisterProtectedAdmin(protected)
