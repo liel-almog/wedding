@@ -37,12 +37,12 @@ type Server struct {
 func New() (*Server, error) {
 	env := configs.GetEnv()
 
-	allowed, err := origins.New(env.CORSAllowedOrigins)
+	originMatcher, err := origins.NewMatcher(env.CORSAllowedOrigins)
 	if err != nil {
 		return nil, err
 	}
 
-	corsMiddleware, err := cors(allowed)
+	corsMiddleware, err := cors(originMatcher)
 	if err != nil {
 		return nil, fmt.Errorf("configure CORS: %w", err)
 	}
@@ -70,7 +70,7 @@ func New() (*Server, error) {
 	})
 
 	api := app.Group("/api")
-	protected := api.Group("", auth.RequireClerk(allowed))
+	protected := api.Group("", auth.RequireClerk(originMatcher))
 
 	routes.RegisterProtectedGuests(protected)
 	routes.RegisterProtectedAdmin(protected)

@@ -22,7 +22,7 @@ type wildcardOrigin struct {
 	domain string
 }
 
-func New(origins []string) (*Matcher, error) {
+func NewMatcher(origins []string) (*Matcher, error) {
 	var allowed Matcher
 	for i, origin := range origins {
 		if err := allowed.add(origin); err != nil {

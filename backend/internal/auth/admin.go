@@ -12,14 +12,14 @@ import (
 	"github.com/liel-almog/wedding/internal/origins"
 )
 
-func RequireClerk(allowed *origins.Matcher) echo.MiddlewareFunc {
+func RequireClerk(originMatcher *origins.Matcher) echo.MiddlewareFunc {
 	env := configs.GetEnv()
 
 	clerk.SetKey(env.ClerkSecretKey)
 
 	authorizedParty := clerkhttp.AuthorizedParty(func(azp string) bool {
 		// Preserve Clerk's default behavior when the token omits azp.
-		return azp == "" || allowed.Matches(azp)
+		return azp == "" || originMatcher.Matches(azp)
 	})
 
 	customClaims := clerkhttp.CustomClaimsConstructor(func(context.Context) any {

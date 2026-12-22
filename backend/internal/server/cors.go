@@ -8,10 +8,10 @@ import (
 	"github.com/liel-almog/wedding/internal/origins"
 )
 
-func cors(allowed *origins.Matcher) (echo.MiddlewareFunc, error) {
+func cors(originMatcher *origins.Matcher) (echo.MiddlewareFunc, error) {
 	config := middleware.CORSConfig{
 		UnsafeAllowOriginFunc: func(_ *echo.Context, origin string) (string, bool, error) {
-			return origin, allowed.Matches(origin), nil
+			return origin, originMatcher.Matches(origin), nil
 		},
 		AllowMethods: []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodOptions},
 		AllowHeaders: []string{echo.HeaderOrigin, echo.HeaderContentType, echo.HeaderAccept, echo.HeaderAuthorization},
