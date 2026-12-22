@@ -5,7 +5,11 @@ import {
   rsvpLabels,
   rsvpOptions,
 } from '#/models/guest.model'
-import { createColumnHelper, sortFn_text } from '@tanstack/react-table'
+import {
+  createColumnHelper,
+  filterFn_includesString,
+  sortFn_text,
+} from '@tanstack/react-table'
 import { parsePhoneNumberFromString } from 'libphonenumber-js'
 import type { GuestTableFeatures } from './features'
 
@@ -67,8 +71,14 @@ function compareGuestNames(a: GuestListItem, b: GuestListItem) {
 
 const helper = createColumnHelper<GuestTableFeatures, GuestListItem>()
 export const columns = helper.columns([
+  helper.display({
+    id: 'rowNumber',
+    header: '#',
+    cell: ({ row }) => row.getDisplayIndex() + 1,
+  }),
   helper.accessor(guestName, {
     id: 'name',
+    filterFn: filterFn_includesString,
     header: 'Name',
     sortFn: (a, b) => compareGuestNames(a.original, b.original),
     cell: ({ getValue }) => (

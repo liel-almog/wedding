@@ -16,8 +16,8 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { guestListQuery } from '../queries'
 import { columns } from './columns'
-import { features } from './features'
 import type { GuestTableFeatures } from './features'
+import { features } from './features'
 import { GuestTablePagination } from './pagination'
 
 const sortIndicators = {
@@ -76,6 +76,8 @@ export function GuestTable({ data }: GuestTableProps) {
     sortDescFirst: false,
   })
 
+  const rows = table.getRowModel().rows
+
   const { sessionId } = useAuth()
   const options = guestListQuery(sessionId)
   const isFetchingGuests = useIsFetching({
@@ -86,7 +88,6 @@ export function GuestTable({ data }: GuestTableProps) {
   return (
     <div className="flex flex-col gap-4">
       <div
-        // className="overflow-x-auto rounded-panel border border-divider shadow-panel"
         className="overflow-hidden rounded-md border"
         role="region"
         aria-labelledby="guest-list"
@@ -109,7 +110,17 @@ export function GuestTable({ data }: GuestTableProps) {
             ))}
           </TableHeader>
           <TableBody>
-            {table.getRowModel().rows.map((row) => (
+            {rows.length === 0 && (
+              <TableRow>
+                <TableCell
+                  colSpan={table.getVisibleLeafColumns().length}
+                  className="py-6 text-center text-muted-foreground"
+                >
+                  No guests found.
+                </TableCell>
+              </TableRow>
+            )}
+            {rows.map((row) => (
               <TableRow
                 key={row.id}
                 data-state={row.getIsSelected() && 'selected'}
@@ -128,7 +139,7 @@ export function GuestTable({ data }: GuestTableProps) {
           </TableBody>
         </Table>
       </div>
-      <GuestTablePagination table={table} />
+      {rows.length > 0 && <GuestTablePagination table={table} />}
     </div>
   )
 }
