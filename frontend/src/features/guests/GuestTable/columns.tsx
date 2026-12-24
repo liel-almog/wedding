@@ -6,7 +6,9 @@ import {
 } from '@tanstack/react-table'
 import { parsePhoneNumberFromString } from 'libphonenumber-js'
 import type { GuestTableFeatures } from './features'
-import { AffiliationBadge, guestName, RsvpBadge } from './GuestDetails'
+import { AffiliationBadge } from './AffiliationBadge'
+import { RsvpBadge } from './RsvpBadge'
+import { GuestActions } from './GuestActions'
 
 export const COLUMN_ID = {
   rowNumber: 'rowNumber',
@@ -28,49 +30,6 @@ type GuestName = Pick<GuestListItem, 'firstName' | 'lastName'>
 
 export function guestName({ firstName, lastName }: GuestName) {
   return lastName ? `${firstName} ${lastName}` : firstName
-}
-
-const rsvpColors: Record<GuestListItem['rsvp'], string> = {
-  [rsvpOptions.AwaitingReply]: 'bg-status-neutral-bg text-status-neutral',
-  [rsvpOptions.Attending]: 'bg-success-bg text-success',
-  [rsvpOptions.Maybe]: 'bg-warning-bg text-warning',
-  [rsvpOptions.Declined]: 'bg-danger-bg text-danger',
-  [rsvpOptions.Cancelled]: 'bg-primary-subtle text-primary-deep',
-}
-
-const affiliationColors: Record<GuestListItem['affiliation'], string> = {
-  [affiliationOptions.Groom]: 'bg-side-groom-bg text-side-groom',
-  [affiliationOptions.Bride]: 'bg-side-bride-bg text-side-bride',
-  [affiliationOptions.Both]: 'bg-status-neutral-bg text-status-neutral',
-}
-
-const badgeSize = 'h-6 px-2.5 text-sm'
-
-interface AffiliationBadgeProps {
-  side: GuestListItem['affiliation']
-}
-
-function AffiliationBadge({ side }: AffiliationBadgeProps) {
-  return (
-    <Badge
-      variant="ghost"
-      className={`${badgeSize} capitalize ${affiliationColors[side]}`}
-    >
-      {side}
-    </Badge>
-  )
-}
-
-interface RsvpBadgeProps {
-  status: GuestListItem['rsvp']
-}
-
-function RsvpBadge({ status }: RsvpBadgeProps) {
-  return (
-    <Badge variant="ghost" className={`${badgeSize} ${rsvpColors[status]}`}>
-      {rsvpLabels[status]}
-    </Badge>
-  )
 }
 
 function compareGuestNames(a: GuestListItem, b: GuestListItem) {
@@ -168,27 +127,6 @@ export const columns = helper.columns([
         'sticky right-0 w-px bg-canvas px-1 py-1 inset-shadow-[0_0_0_100vmax] inset-shadow-transparent transition-shadow group-hover/guest:inset-shadow-muted/80 group-has-aria-expanded/guest:inset-shadow-muted/50',
     },
     header: () => <span className="sr-only">Actions</span>,
-    cell: ({ row }) => {
-      const guestFullName = row.getValue<string>(COLUMN_ID.name)
-
-      return (
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            aria-label={`Actions for ${guestFullName}`}
-            render={<Button variant="ghost" size="icon" className="size-11" />}
-          >
-            <Ellipsis aria-hidden />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>
-                <bdi>{guestFullName}</bdi>
-              </DropdownMenuLabel>
-              <DropdownMenuItem disabled>Actions coming soon</DropdownMenuItem>
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )
-    },
+    cell: ({ row }) => <GuestActions guest={row.original} />,
   }),
 ])
