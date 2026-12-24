@@ -1,4 +1,13 @@
 import { Badge } from '#/components/ui/badge'
+import { Button } from '#/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '#/components/ui/dropdown-menu'
 import type { GuestListItem } from '#/models/guest.model'
 import {
   affiliationOptions,
@@ -11,6 +20,7 @@ import {
   sortFn_text,
 } from '@tanstack/react-table'
 import { parsePhoneNumberFromString } from 'libphonenumber-js'
+import { Ellipsis } from 'lucide-react'
 import type { GuestTableFeatures } from './features'
 
 type GuestName = Pick<GuestListItem, 'firstName' | 'lastName'>
@@ -144,5 +154,36 @@ export const columns = helper.columns([
         {getValue() || '-'}
       </div>
     ),
+  }),
+  helper.display({
+    id: 'actions',
+    meta: {
+      headerClassName: 'w-px px-1',
+      cellClassName:
+        'sticky right-0 w-px bg-canvas px-1 py-1 inset-shadow-[0_0_0_100vmax] inset-shadow-transparent transition-shadow group-hover/guest:inset-shadow-muted/80 group-has-aria-expanded/guest:inset-shadow-muted/50',
+    },
+    header: () => <span className="sr-only">Actions</span>,
+    cell: ({ row }) => {
+      const guestFullName = row.getValue<string>('name')
+
+      return (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            aria-label={`Actions for ${guestFullName}`}
+            render={<Button variant="ghost" size="icon" className="size-11" />}
+          >
+            <Ellipsis aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>
+                <bdi>{guestFullName}</bdi>
+              </DropdownMenuLabel>
+              <DropdownMenuItem disabled>Actions coming soon</DropdownMenuItem>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )
+    },
   }),
 ])
