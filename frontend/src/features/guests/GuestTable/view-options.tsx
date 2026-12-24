@@ -5,7 +5,7 @@ import {
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu'
 import type { GuestListItem } from '#/models/guest.model'
-import type { ReactTable } from '@tanstack/react-table'
+import type { Column, ReactTable } from '@tanstack/react-table'
 import { SettingsIcon } from 'lucide-react'
 import type { GuestTableFeatures } from './features'
 import { Button } from '#/components/ui/button'
@@ -20,6 +20,17 @@ export const defaultColumnVisibility = {
   [COLUMN_ID.notes]: false,
   [COLUMN_ID.allergies]: false,
 } satisfies ColumnVisibility
+
+const getHeaderDisplayName = (
+  column: Column<GuestTableFeatures, GuestListItem>,
+) => {
+  if (typeof column.columnDef.header === 'string') {
+    return column.columnDef.header
+  }
+
+  const displayName = column.columnDef.meta?.displayName
+  return displayName ?? column.columnDef.header?.toString()
+}
 
 export function GuestTableViewOptions({ table }: GuestTableViewOptionsProps) {
   return (
@@ -41,7 +52,8 @@ export function GuestTableViewOptions({ table }: GuestTableViewOptionsProps) {
           .getAllLeafColumns()
           .filter((column) => column.getCanHide())
           .map((column) => {
-            const header = column.columnDef.header
+            const displayName = getHeaderDisplayName(column)
+
             return (
               <DropdownMenuCheckboxItem
                 key={column.id}
@@ -49,11 +61,7 @@ export function GuestTableViewOptions({ table }: GuestTableViewOptionsProps) {
                 checked={column.getIsVisible()}
                 onCheckedChange={(checked) => column.toggleVisibility(checked)}
               >
-                {column.id === COLUMN_ID.rowNumber
-                  ? 'Row number'
-                  : typeof header === 'string'
-                    ? header
-                    : column.id}
+                {displayName}
               </DropdownMenuCheckboxItem>
             )
           })}

@@ -101,6 +101,7 @@ export const columns = helper.columns([
     id: COLUMN_ID.rowNumber,
     enableHiding: false,
     header: '#',
+    meta: { displayName: 'Row number' },
     cell: ({ row }) => row.getDisplayIndex() + 1,
   }),
   helper.accessor(guestName, {
