@@ -50,6 +50,7 @@ func New() (*Server, error) {
 	appConfig := echo.Config{
 		Logger:         slog.Default(),
 		JSONSerializer: V2JSONSerializer{},
+		Validator:      configs.NewCustomValidator(),
 		IPExtractor:    echo.ExtractIPFromRealIPHeader(),
 	}
 

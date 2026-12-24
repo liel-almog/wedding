@@ -6,7 +6,6 @@ import (
 
 	"github.com/labstack/echo/v5"
 	"github.com/liel-almog/wedding/internal/auth"
-	"github.com/liel-almog/wedding/internal/configs"
 	"github.com/liel-almog/wedding/internal/dto"
 	"github.com/liel-almog/wedding/internal/errors/apperrors"
 	"github.com/liel-almog/wedding/internal/request"
@@ -22,16 +21,10 @@ func NewGuestController(guests *services.GuestService) *GuestController {
 }
 
 func (h *GuestController) Create(c *echo.Context) error {
-
 	req := c.Request()
 	var input dto.CreateGuestRequest
 
-	err := request.BindAndValidate(c, &input)
-	if err != nil {
-		return err
-	}
-
-	if err := configs.GetValidator().StructCtx(req.Context(), &input); err != nil {
+	if err := request.BindAndValidate(c, &input); err != nil {
 		return err
 	}
 
@@ -69,10 +62,6 @@ func (h *GuestController) List(c *echo.Context) error {
 func (h *GuestController) RotateInvitation(c *echo.Context) error {
 	var input dto.RotateInvitationRequest
 	if err := request.BindAndValidate(c, &input); err != nil {
-		return err
-	}
-
-	if err := configs.GetValidator().StructCtx(c.Request().Context(), &input); err != nil {
 		return err
 	}
 
