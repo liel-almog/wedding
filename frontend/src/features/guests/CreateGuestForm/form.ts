@@ -26,7 +26,7 @@ export const guestFormSchema = createGuestSchema.extend({
 const defaultValues: z.input<typeof guestFormSchema> = {
   firstName: '',
   lastName: '',
-  phoneNumber: '',
+  phoneNumber: '+972',
   affiliation: '',
   language: languageOptions.Hebrew,
   rsvp: createRsvpOptions.AwaitingReply,

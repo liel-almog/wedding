@@ -63,7 +63,9 @@ export function NewGuestPage() {
                     label="Phone number"
                     type="tel"
                     autoComplete="section-guest tel"
-                    description="Use the international format, for example +972502345678."
+                    required
+                    placeholder="+972 52-731-9494"
+                    description="Example: +972 52-731-9494. Replace +972 for other countries."
                   />
                 )}
               />
