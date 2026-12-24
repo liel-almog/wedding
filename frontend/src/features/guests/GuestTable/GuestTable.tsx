@@ -1,4 +1,10 @@
 import { Button } from '#/components/ui/button'
+import { DebouncedInput } from '#/components/ui/debounced-input'
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from '#/components/ui/input-group'
 import {
   Table,
   TableBody,
@@ -12,8 +18,9 @@ import { useAuth } from '@clerk/react'
 import { useIsFetching } from '@tanstack/react-query'
 import type { Header } from '@tanstack/react-table'
 import { useTable } from '@tanstack/react-table'
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, SearchIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { guestListQuery } from '../queries'
 import { columns } from './columns'
 import type { GuestTableFeatures } from './features'
@@ -76,7 +83,16 @@ export function GuestTable({ data }: GuestTableProps) {
     sortDescFirst: false,
   })
 
+  const nameColumn = table.getColumn('name')
+
   const rows = table.getRowModel().rows
+  const scrollContainer = useRef<HTMLDivElement>(null)
+  const { pageIndex, pageSize } = table.state.pagination
+  const { columnFilters } = table.state
+
+  useLayoutEffect(() => {
+    if (scrollContainer.current) scrollContainer.current.scrollTop = 0
+  }, [pageIndex, pageSize, columnFilters])
 
   const { sessionId } = useAuth()
   const options = guestListQuery(sessionId)
@@ -87,8 +103,24 @@ export function GuestTable({ data }: GuestTableProps) {
 
   return (
     <div className="flex flex-col gap-4 md:min-h-0">
+      <InputGroup className="h-11 shrink-0 border-transparent bg-surface-muted hover:border-divider sm:max-w-64 md:h-9">
+        <DebouncedInput
+          render={<InputGroupInput />}
+          type="search"
+          aria-label="Filter guests by name"
+          placeholder="Search by name"
+          className="h-full"
+          value={(nameColumn?.getFilterValue() as string | undefined) ?? ''}
+          onValueChange={(value) => nameColumn?.setFilterValue(value)}
+        />
+
+        <InputGroupAddon align="inline-start">
+          <SearchIcon className="text-muted-foreground" />
+        </InputGroupAddon>
+      </InputGroup>
+
       <div
-        key={`${table.state.pagination.pageIndex}-${table.state.pagination.pageSize}`}
+        ref={scrollContainer}
         className="overflow-auto rounded-md border md:min-h-40 md:scroll-pt-14 [&>[data-slot=table-container]]:contents"
         role="region"
         aria-labelledby="guest-list"

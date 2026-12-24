@@ -2,6 +2,7 @@ import { useAppForm } from '#/components/form/form'
 
 import { toast } from '#/components/ui/toast'
 import { createGuestSchema } from '#/models/guest.model'
+import { getErrorMessage } from '#/utils/error'
 import { useMutation } from '@tanstack/react-query'
 import type { SubmitEvent } from 'react'
 import { useId } from 'react'
@@ -44,11 +45,14 @@ export const useCreateGuestForm = () => {
 
     try {
       await form.handleSubmit()
-    } catch {
+    } catch (error) {
       toast.add({
         type: 'error',
         title: 'Could not add guest',
-        description: 'Something went wrong. Please try again.',
+        description: getErrorMessage(
+          error,
+          'Something went wrong. Please try again.',
+        ),
         priority: 'high',
       })
     }
