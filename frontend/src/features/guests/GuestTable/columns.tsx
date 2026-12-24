@@ -1,27 +1,12 @@
-import { Badge } from '#/components/ui/badge'
-import { Button } from '#/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from '#/components/ui/dropdown-menu'
 import type { GuestListItem } from '#/models/guest.model'
-import {
-  affiliationOptions,
-  rsvpLabels,
-  rsvpOptions,
-} from '#/models/guest.model'
 import {
   createColumnHelper,
   filterFn_includesString,
   sortFn_text,
 } from '@tanstack/react-table'
 import { parsePhoneNumberFromString } from 'libphonenumber-js'
-import { Ellipsis } from 'lucide-react'
 import type { GuestTableFeatures } from './features'
+import { AffiliationBadge, guestName, RsvpBadge } from './GuestDetails'
 
 export const COLUMN_ID = {
   rowNumber: 'rowNumber',
