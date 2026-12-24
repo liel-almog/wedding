@@ -16,6 +16,7 @@ export const features = tableFeatures({
   columnMeta: metaHelper<{
     headerClassName?: string
     cellClassName?: string
+    displayName?: string
   }>(),
   rowSortingFeature,
   columnFilteringFeature,

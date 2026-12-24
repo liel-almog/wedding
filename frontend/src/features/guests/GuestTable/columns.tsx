@@ -23,6 +23,22 @@ import { parsePhoneNumberFromString } from 'libphonenumber-js'
 import { Ellipsis } from 'lucide-react'
 import type { GuestTableFeatures } from './features'
 
+export const COLUMN_ID = {
+  rowNumber: 'rowNumber',
+  name: 'name',
+  phoneNumber: 'phoneNumber',
+  rsvp: 'rsvp',
+  affiliation: 'affiliation',
+  language: 'language',
+  plusOneAllowed: 'plusOneAllowed',
+  notes: 'notes',
+  allergies: 'allergies',
+  actions: 'actions',
+} as const
+
+export type ColumnId = (typeof COLUMN_ID)[keyof typeof COLUMN_ID]
+export type ColumnVisibility = Partial<Record<ColumnId, boolean>>
+
 type GuestName = Pick<GuestListItem, 'firstName' | 'lastName'>
 
 export function guestName({ firstName, lastName }: GuestName) {
@@ -82,12 +98,15 @@ function compareGuestNames(a: GuestListItem, b: GuestListItem) {
 const helper = createColumnHelper<GuestTableFeatures, GuestListItem>()
 export const columns = helper.columns([
   helper.display({
-    id: 'rowNumber',
+    id: COLUMN_ID.rowNumber,
+    enableHiding: false,
     header: '#',
+    meta: { displayName: 'Row number' },
     cell: ({ row }) => row.getDisplayIndex() + 1,
   }),
   helper.accessor(guestName, {
-    id: 'name',
+    id: COLUMN_ID.name,
+    enableHiding: false,
     filterFn: filterFn_includesString,
     header: 'Name',
     sortFn: (a, b) => compareGuestNames(a.original, b.original),
@@ -95,7 +114,7 @@ export const columns = helper.columns([
       <bdi className="whitespace-nowrap">{getValue()}</bdi>
     ),
   }),
-  helper.accessor('phoneNumber', {
+  helper.accessor(COLUMN_ID.phoneNumber, {
     header: 'Phone number',
     enableSorting: false,
     cell: ({ getValue }) => {
@@ -109,29 +128,29 @@ export const columns = helper.columns([
       )
     },
   }),
-  helper.accessor('rsvp', {
+  helper.accessor(COLUMN_ID.rsvp, {
     header: 'RSVP status',
     sortFn: sortFn_text,
     cell: ({ getValue }) => <RsvpBadge status={getValue()} />,
   }),
-  helper.accessor('affiliation', {
+  helper.accessor(COLUMN_ID.affiliation, {
     header: 'Side',
     enableSorting: true,
     cell: ({ getValue }) => <AffiliationBadge side={getValue()} />,
   }),
-  helper.accessor('language', {
+  helper.accessor(COLUMN_ID.language, {
     header: 'Language',
     enableSorting: false,
     cell: ({ getValue }) => <span className="capitalize">{getValue()}</span>,
   }),
-  helper.accessor('plusOneAllowed', {
+  helper.accessor(COLUMN_ID.plusOneAllowed, {
     header: 'Plus one allowed',
     enableSorting: true,
     cell: ({ getValue }) => (
       <div className="text-left">{getValue() ? 'Yes' : 'No'}</div>
     ),
   }),
-  helper.accessor('notes', {
+  helper.accessor(COLUMN_ID.notes, {
     header: 'Notes',
     enableSorting: false,
     cell: ({ getValue }) => (
@@ -143,7 +162,7 @@ export const columns = helper.columns([
       </div>
     ),
   }),
-  helper.accessor('allergies', {
+  helper.accessor(COLUMN_ID.allergies, {
     header: 'Allergies',
     enableSorting: false,
     cell: ({ getValue }) => (
@@ -156,7 +175,8 @@ export const columns = helper.columns([
     ),
   }),
   helper.display({
-    id: 'actions',
+    id: COLUMN_ID.actions,
+    enableHiding: false,
     meta: {
       headerClassName: 'w-px px-1',
       cellClassName:
@@ -164,7 +184,7 @@ export const columns = helper.columns([
     },
     header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => {
-      const guestFullName = row.getValue<string>('name')
+      const guestFullName = row.getValue<string>(COLUMN_ID.name)
 
       return (
         <DropdownMenu>
