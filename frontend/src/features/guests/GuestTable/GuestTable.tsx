@@ -19,14 +19,20 @@ import { useIsFetching } from '@tanstack/react-query'
 import type { Header } from '@tanstack/react-table'
 import { useTable } from '@tanstack/react-table'
 import { cn } from 'cn'
-import { ArrowDown, ArrowUp, ArrowUpDown, SearchIcon } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  SearchIcon,
+} from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useLayoutEffect, useRef } from 'react'
 import { guestListQuery } from '../queries'
-import { columns } from './columns'
+import { COLUMN_ID, columns } from './columns'
 import type { GuestTableFeatures } from './features'
 import { features } from './features'
 import { GuestTablePagination } from './pagination'
+import { defaultColumnVisibility, GuestTableViewOptions } from './view-options'
 
 const sortIndicators = {
   asc: { Icon: ArrowUp, ariaSort: 'ascending' },
@@ -82,12 +88,15 @@ export function GuestTable({ data }: GuestTableProps) {
     features,
     columns,
     data,
+    initialState: {
+      columnVisibility: defaultColumnVisibility,
+    },
     getRowId: (guest) => String(guest.id),
     enableMultiSort: false,
     sortDescFirst: false,
   })
 
-  const nameColumn = table.getColumn('name')
+  const nameColumn = table.getColumn(COLUMN_ID.name)
 
   const rows = table.getRowModel().rows
   const scrollContainer = useRef<HTMLDivElement>(null)
@@ -107,21 +116,24 @@ export function GuestTable({ data }: GuestTableProps) {
 
   return (
     <div className="flex flex-col gap-4 md:min-h-0">
-      <InputGroup className="h-11 shrink-0 border-transparent bg-surface-muted hover:border-divider sm:max-w-64 md:h-9">
-        <DebouncedInput
-          render={<InputGroupInput />}
-          type="search"
-          aria-label="Filter guests by name"
-          placeholder="Search by name"
-          className="h-full"
-          value={(nameColumn?.getFilterValue() as string | undefined) ?? ''}
-          onValueChange={(value) => nameColumn?.setFilterValue(value)}
-        />
+      <div className="flex shrink-0 items-center justify-between gap-3">
+        <InputGroup className="h-11 border-transparent bg-surface-muted hover:border-divider sm:max-w-64 md:h-9">
+          <DebouncedInput
+            render={<InputGroupInput />}
+            type="search"
+            aria-label="Filter guests by name"
+            placeholder="Search by name"
+            className="h-full"
+            value={(nameColumn?.getFilterValue() as string | undefined) ?? ''}
+            onValueChange={(value) => nameColumn?.setFilterValue(value)}
+          />
 
-        <InputGroupAddon align="inline-start">
-          <SearchIcon className="text-muted-foreground" />
-        </InputGroupAddon>
-      </InputGroup>
+          <InputGroupAddon align="inline-start">
+            <SearchIcon className="text-muted-foreground" />
+          </InputGroupAddon>
+        </InputGroup>
+        <GuestTableViewOptions table={table} />
+      </div>
 
       <div
         ref={scrollContainer}
@@ -131,7 +143,7 @@ export function GuestTable({ data }: GuestTableProps) {
         tabIndex={0}
       >
         <Table
-          className="w-full min-w-[36rem] text-left text-body"
+          className="w-full text-left text-body"
           aria-labelledby="guest-list"
           aria-busy={Boolean(isFetchingGuests)}
         >
