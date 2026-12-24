@@ -31,7 +31,5 @@ func BindAndValidate(c *echo.Context, dst any) error {
 		}
 	}
 
-	// Call the custom validator
-
-	return nil
+	return c.ValidateCtx(dst)
 }

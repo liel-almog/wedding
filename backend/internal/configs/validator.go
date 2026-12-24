@@ -1,6 +1,7 @@
 package configs
 
 import (
+	"context"
 	"reflect"
 	"strings"
 
@@ -98,4 +99,8 @@ func NewCustomValidator() *CustomValidator {
 
 func (v *CustomValidator) Validate(i any) error {
 	return v.Engine.Struct(i)
+}
+
+func (v *CustomValidator) ValidateCtx(ctx context.Context, i any) error {
+	return v.Engine.StructCtx(ctx, i)
 }
