@@ -1,11 +1,10 @@
-import { isValidPhoneNumber } from 'libphonenumber-js/max'
+import { parsePhoneNumberFromString } from 'libphonenumber-js/max'
 import { z } from 'zod'
 
 const customErrorMessages = {
   alphabet: 'Use English or Hebrew letters only.',
   english: 'Use English letters only.',
-  phoneFormat: 'Use international format, for example +972502345678.',
-  phone: 'Enter a valid phone number.',
+  phone: 'Enter a valid phone number, such as +972 52-731-9494.',
   date: 'Enter a valid date.',
   alphanumericHebEn: 'Use English or Hebrew letters and numbers only.',
   enumOption: 'Select a value from the list.',
@@ -31,15 +30,18 @@ export const customValidation = {
   english: stringSchema.regex(/^[a-zA-Z]*$/i, customErrorMessages.english),
 
   url: z.url().trim().max(1000),
-  phone: z
-    .e164({
-      abort: true,
-      error: customErrorMessages.phoneFormat,
+  phone: trimmedString.transform((value, ctx) => {
+    const phone = parsePhoneNumberFromString(value, {
+      extract: false,
     })
-    .refine((number) => isValidPhoneNumber(number), {
-      error: customErrorMessages.phone,
-    }),
 
+    if (!phone || !phone.isValid()) {
+      ctx.addIssue({ code: 'custom', message: customErrorMessages.phone })
+      return z.NEVER
+    }
+
+    return phone.format('E.164')
+  }),
   email: z.email(),
   dateLikeToDate: dateLike.pipe(
     z.coerce.date({ error: customErrorMessages.date }),
