@@ -5,6 +5,7 @@ import {
   createPaginatedRowModel,
   createSortedRowModel,
   filterFn_includesString,
+  metaHelper,
   rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,
@@ -12,6 +13,10 @@ import {
 } from '@tanstack/react-table'
 
 export const features = tableFeatures({
+  columnMeta: metaHelper<{
+    headerClassName?: string
+    cellClassName?: string
+  }>(),
   rowSortingFeature,
   columnFilteringFeature,
   columnVisibilityFeature,

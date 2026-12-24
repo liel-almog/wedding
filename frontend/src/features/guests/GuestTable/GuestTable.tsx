@@ -18,6 +18,7 @@ import { useAuth } from '@clerk/react'
 import { useIsFetching } from '@tanstack/react-query'
 import type { Header } from '@tanstack/react-table'
 import { useTable } from '@tanstack/react-table'
+import { cn } from 'cn'
 import { ArrowDown, ArrowUp, ArrowUpDown, SearchIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useLayoutEffect, useRef } from 'react'
@@ -49,7 +50,10 @@ function GuestColumnHeader({ children, header }: GuestColumnHeaderProps) {
   return (
     <TableHead
       scope="col"
-      className="px-layout-sm py-1 sm:px-layout-md font-semibold whitespace-nowrap"
+      className={cn(
+        'relative py-1 font-semibold whitespace-nowrap after:absolute after:inset-y-0 after:right-0 after:my-auto after:h-5 after:w-px after:bg-ink-muted/50 last:after:hidden',
+        column.columnDef.meta?.headerClassName,
+      )}
       aria-sort={ariaSort}
     >
       {onSort ? (
@@ -157,12 +161,15 @@ export function GuestTable({ data }: GuestTableProps) {
               <TableRow
                 key={row.id}
                 data-state={row.getIsSelected() && 'selected'}
-                className="border-t border-divider"
+                className="group/guest border-t border-divider hover:bg-muted/80"
               >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell
                     key={cell.id}
-                    className="px-layout-sm py-3 sm:px-layout-md first:font-medium first:wrap-anywhere"
+                    className={cn(
+                      'py-3 first:font-medium first:wrap-anywhere',
+                      cell.column.columnDef.meta?.cellClassName,
+                    )}
                   >
                     <table.FlexRender cell={cell} />
                   </TableCell>
