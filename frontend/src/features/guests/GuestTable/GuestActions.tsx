@@ -10,15 +10,13 @@ import {
 import type { GuestListItem } from '#/models/guest.model'
 import { Ellipsis } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { ChangeRsvpDialog } from './ChangeRsvpDialog'
-import { guestName } from './columns'
+import { EditRsvpDialog } from './EditRsvpDialog'
 
 interface GuestActionsProps {
   guest: GuestListItem
 }
 
 export function GuestActions({ guest }: GuestActionsProps) {
-  const name = guestName(guest)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const [isRsvpOpen, setIsRsvpOpen] = useState(false)
 
@@ -27,7 +25,7 @@ export function GuestActions({ guest }: GuestActionsProps) {
       <DropdownMenu>
         <DropdownMenuTrigger
           ref={triggerRef}
-          aria-label={`Actions for ${name}`}
+          aria-label={`Actions for ${guest.fullName}`}
           render={<Button variant="ghost" size="icon" className="size-11" />}
         >
           <Ellipsis aria-hidden />
@@ -38,18 +36,15 @@ export function GuestActions({ guest }: GuestActionsProps) {
         >
           <DropdownMenuGroup>
             <DropdownMenuLabel className="wrap-anywhere">
-              <bdi>{name}</bdi>
+              <bdi>{guest.fullName}</bdi>
             </DropdownMenuLabel>
-            <DropdownMenuItem
-              className="min-h-11"
-              onClick={() => setIsRsvpOpen(true)}
-            >
-              Change RSVP status
+            <DropdownMenuItem onClick={() => setIsRsvpOpen(true)}>
+              Edit RSVP
             </DropdownMenuItem>
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
-      <ChangeRsvpDialog
+      <EditRsvpDialog
         guest={guest}
         open={isRsvpOpen}
         onOpenChange={setIsRsvpOpen}

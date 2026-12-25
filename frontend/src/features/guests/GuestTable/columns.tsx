@@ -26,12 +26,6 @@ export const COLUMN_ID = {
 export type ColumnId = (typeof COLUMN_ID)[keyof typeof COLUMN_ID]
 export type ColumnVisibility = Partial<Record<ColumnId, boolean>>
 
-type GuestName = Pick<GuestListItem, 'firstName' | 'lastName'>
-
-export function guestName({ firstName, lastName }: GuestName) {
-  return lastName ? `${firstName} ${lastName}` : firstName
-}
-
 function compareGuestNames(a: GuestListItem, b: GuestListItem) {
   return (
     (a.lastName || a.firstName).localeCompare(b.lastName || b.firstName) ||
@@ -48,7 +42,7 @@ export const columns = helper.columns([
     meta: { displayName: 'Row number' },
     cell: ({ row }) => row.getDisplayIndex() + 1,
   }),
-  helper.accessor(guestName, {
+  helper.accessor('fullName', {
     id: COLUMN_ID.name,
     enableHiding: false,
     filterFn: filterFn_includesString,

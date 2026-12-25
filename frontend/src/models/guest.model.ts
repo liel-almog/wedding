@@ -113,6 +113,10 @@ export const guestListSchema = guestResponseSchema
     notes: true,
     allergies: true,
   })
+  .transform((guest) => ({
+    ...guest,
+    fullName: [guest.firstName, guest.lastName].filter(Boolean).join(' '),
+  }))
   .array()
 
 export type GuestListItem = z.output<typeof guestListSchema>[number]
