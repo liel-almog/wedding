@@ -1,6 +1,8 @@
 package dto
 
 import (
+	"strings"
+
 	"github.com/liel-almog/wedding/internal/models"
 	"github.com/nyaruka/phonenumbers/v2"
 )
@@ -31,7 +33,11 @@ func (input *UpdateGuestRequest) Normalize() error {
 		input.FirstName.Value, input.LastName.Value, input.PhoneNumber.Value,
 		input.Notes.Value, input.Allergies.Value, input.CustomMessage.Value,
 	} {
-		trimSpace(value)
+		// Trim in place: trimSpace returns nil for a blank string, which here
+		// would mean unchanged instead of clear.
+		if value != nil {
+			*value = strings.TrimSpace(*value)
+		}
 	}
 
 	// Leave unparseable input for the phone validator to report.

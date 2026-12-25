@@ -38,9 +38,9 @@ func (input *CreateGuestRequest) Normalize() error {
 	input.PhoneNumber = strings.TrimSpace(input.PhoneNumber)
 	input.CustomMessage = strings.TrimSpace(input.CustomMessage)
 
-	trimSpace(input.LastName)
-	trimSpace(input.Notes)
-	trimSpace(input.Allergies)
+	input.LastName = trimSpace(input.LastName)
+	input.Notes = trimSpace(input.Notes)
+	input.Allergies = trimSpace(input.Allergies)
 
 	// Leave unparseable input for the required and phone validators to report by field.
 	if phone, err := phonenumbers.Parse(input.PhoneNumber, ""); err == nil {

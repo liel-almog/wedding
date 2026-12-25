@@ -86,8 +86,10 @@ func (r *GuestRepository) Update(ctx context.Context, update models.GuestUpdate)
 		rsvp      = `COALESCE(@rsvp::text, rsvp)`
 		notes     = `CASE WHEN @notes::text IS NULL THEN notes ELSE NULLIF(@notes::text, '') END`
 		allergies = `CASE WHEN @allergies::text IS NULL THEN allergies ELSE NULLIF(@allergies::text, '') END`
-		changed   = `(rsvp, notes, allergies) IS DISTINCT FROM (` + rsvp + `, ` + notes + `, ` + allergies + `)`
-		query     = `
+		// A stored '' and NULL both mean empty, so neither side tells them apart.
+		changed = `(rsvp, NULLIF(notes, ''), NULLIF(allergies, ''))
+			IS DISTINCT FROM (` + rsvp + `, NULLIF(` + notes + `, ''), NULLIF(` + allergies + `, ''))`
+		query = `
 		UPDATE guests SET
 			first_name = COALESCE(@first_name::text, first_name),
 			last_name = CASE WHEN @last_name::text IS NULL THEN last_name ELSE NULLIF(@last_name::text, '') END,
