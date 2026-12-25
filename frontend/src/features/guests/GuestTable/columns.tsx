@@ -118,7 +118,7 @@ export const columns = helper.columns([
     meta: {
       headerClassName: 'w-px px-1',
       cellClassName:
-        'sticky right-0 w-px bg-canvas px-1 py-1 inset-shadow-[0_0_0_100vmax] inset-shadow-transparent transition-shadow group-hover/guest:inset-shadow-muted/80 group-has-aria-expanded/guest:inset-shadow-muted/50',
+        'sticky right-0 w-px bg-canvas px-1 py-1 max-md:pl-6 max-md:mask-l-from-[calc(100%-1.5rem)] inset-shadow-[0_0_0_100vmax] inset-shadow-transparent transition-shadow group-hover/guest:inset-shadow-muted/80 group-has-aria-expanded/guest:inset-shadow-muted/50',
     },
     header: () => <span className="sr-only">Actions</span>,
     cell: ({ row }) => <GuestActions guest={row.original} />,
