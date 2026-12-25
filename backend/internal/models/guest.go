@@ -81,4 +81,5 @@ type Guest struct {
 	ID int64
 	GuestFields
 	InvitationUUID uuid.UUID
+	Revision       int64
 }
