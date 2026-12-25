@@ -13,7 +13,7 @@ func cors(originMatcher *origins.Matcher) (echo.MiddlewareFunc, error) {
 		UnsafeAllowOriginFunc: func(_ *echo.Context, origin string) (string, bool, error) {
 			return origin, originMatcher.Matches(origin), nil
 		},
-		AllowMethods: []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodOptions},
+		AllowMethods: []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodOptions},
 		AllowHeaders: []string{echo.HeaderOrigin, echo.HeaderContentType, echo.HeaderAccept, echo.HeaderAuthorization},
 	}
 
