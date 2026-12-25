@@ -94,6 +94,8 @@ export function GuestTable({ data }: GuestTableProps) {
     getRowId: (guest) => String(guest.id),
     enableMultiSort: false,
     sortDescFirst: false,
+    // Saving a guest refreshes the data, which must not jump back to page one.
+    autoResetPageIndex: false,
   })
 
   const nameColumn = table.getColumn(COLUMN_ID.name)
@@ -125,7 +127,10 @@ export function GuestTable({ data }: GuestTableProps) {
             placeholder="Search by name"
             className="h-full"
             value={(nameColumn?.getFilterValue() as string | undefined) ?? ''}
-            onValueChange={(value) => nameColumn?.setFilterValue(value)}
+            onValueChange={(value) => {
+              nameColumn?.setFilterValue(value)
+              table.setPageIndex(0)
+            }}
           />
 
           <InputGroupAddon align="inline-start">

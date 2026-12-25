@@ -1,5 +1,4 @@
 import { mutationOptions } from '@tanstack/react-query'
-import type { GuestListItem } from '#/models/guest.model'
 import { guestService } from '#/services/guest.service'
 
 export function createGuestMutation() {
@@ -11,18 +10,13 @@ export function createGuestMutation() {
   })
 }
 
-export interface UpdateRsvpInput {
-  guestId: number
-  rsvp: GuestListItem['rsvp']
-}
-
 export function updateRsvpMutation() {
   return mutationOptions({
     mutationKey: ['guests', 'update-rsvp'],
     retry: false,
-    // TODO(#54): call the API with the invitation revision.
-    mutationFn: async (_input: UpdateRsvpInput): Promise<void> => {
-      throw new Error('Saving is not available yet.')
-    },
+    mutationFn: guestService.updateRsvp,
+    // Refresh after failures too, so a conflict shows the latest saved reply.
+    onSettled: (_data, _error, _input, _result, { client }) =>
+      client.invalidateQueries({ queryKey: ['guests', 'list'] }),
   })
 }

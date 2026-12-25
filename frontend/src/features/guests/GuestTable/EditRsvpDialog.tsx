@@ -8,11 +8,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '#/components/ui/dialog'
-import { Field, FieldLabel } from '#/components/ui/field'
+import { Field, FieldError, FieldLabel } from '#/components/ui/field'
 import { RadioGroup, RadioGroupItem } from '#/components/ui/radio-group'
 import { toast } from '#/components/ui/toast'
 import type { GuestListItem } from '#/models/guest.model'
-import { rsvpOptions } from '#/models/guest.model'
+import { rsvpLabels, rsvpOptions } from '#/models/guest.model'
+import { RevisionConflictError } from '#/services/guest.service'
 import { getErrorMessage } from '#/utils/error'
 import { useMutation } from '@tanstack/react-query'
 import type { ComponentProps, SubmitEvent } from 'react'
@@ -35,7 +36,7 @@ function EditRsvpForm({ guest, onSaved }: EditRsvpFormProps) {
     event.preventDefault()
 
     mutation.mutate(
-      { guestId: guest.id, rsvp: status },
+      { guestId: guest.id, revision: guest.revision, rsvp: status },
       {
         onSuccess: () => {
           toast.add({ type: 'success', title: 'RSVP saved' })
@@ -76,6 +77,13 @@ function EditRsvpForm({ guest, onSaved }: EditRsvpFormProps) {
           </FieldLabel>
         ))}
       </RadioGroup>
+      {mutation.error instanceof RevisionConflictError && (
+        <FieldError>
+          This guest was changed by someone else. The latest saved reply is{' '}
+          {rsvpLabels[guest.rsvp]}. To replace it, choose a status and save
+          again.
+        </FieldError>
+      )}
       <DialogFooter>
         <DialogClose render={<Button variant="outline" className="min-h-11" />}>
           Cancel
