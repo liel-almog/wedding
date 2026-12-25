@@ -61,21 +61,8 @@ func (h *GuestController) List(c *echo.Context) error {
 
 func (h *GuestController) Update(c *echo.Context) error {
 	req := c.Request()
-	id, err := echo.PathParam[int64](c, "id")
-	if err != nil {
-		return echo.ErrBadRequest.Wrap(err)
-	}
+	var input dto.UpdateGuestRequest
 
-	current, err := h.guestService.Get(req.Context(), id)
-	if err != nil {
-		if errors.Is(err, apperrors.ErrGuestNotFound) {
-			return echo.ErrNotFound.Wrap(err)
-		}
-
-		return err
-	}
-
-	input := dto.NewUpdateGuestRequest(current)
 	if err := request.BindAndValidate(c, &input); err != nil {
 		return err
 	}
@@ -85,9 +72,11 @@ func (h *GuestController) Update(c *echo.Context) error {
 		return err
 	}
 
-	guest, err := h.guestService.Update(req.Context(), input.ToGuest(current), editor)
+	guest, err := h.guestService.Update(req.Context(), input.ToGuestUpdate(editor))
 	if err != nil {
 		switch {
+		case errors.Is(err, apperrors.ErrGuestNotFound):
+			return echo.ErrNotFound.Wrap(err)
 		case errors.Is(err, apperrors.ErrRevisionConflict):
 			return apperrors.ErrGuestRevisionConflict.Wrap(err)
 		case errors.Is(err, apperrors.ErrGuestPhoneAlreadyExists):
