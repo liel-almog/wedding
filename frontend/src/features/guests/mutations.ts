@@ -9,3 +9,14 @@ export function createGuestMutation() {
     mutationFn: guestService.createGuest,
   })
 }
+
+export function updateRsvpMutation() {
+  return mutationOptions({
+    mutationKey: ['guests', 'update-rsvp'],
+    retry: false,
+    mutationFn: guestService.updateRsvp,
+    // Refresh after failures too, so a conflict shows the latest saved reply.
+    onSettled: (_data, _error, _input, _result, { client }) =>
+      client.invalidateQueries({ queryKey: ['guests', 'list'] }),
+  })
+}

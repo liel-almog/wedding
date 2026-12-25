@@ -23,7 +23,7 @@ func NewGuestRepository(pool *pgxpool.Pool) *GuestRepository {
 }
 
 const guestColumns = `id, first_name, last_name, phone_number, rsvp, notes,
-	allergies, affiliation, language, custom_message, plus_one_allowed, invitation_uuid`
+	allergies, affiliation, language, custom_message, plus_one_allowed, invitation_uuid, revision`
 
 func (r *GuestRepository) List(ctx context.Context) ([]models.Guest, error) {
 	rows, err := r.pool.Query(ctx, "SELECT "+guestColumns+" FROM guests ORDER BY COALESCE(last_name, first_name), first_name, id")
@@ -67,23 +67,96 @@ func (r *GuestRepository) Insert(ctx context.Context, guest models.NewGuest, inv
 		"editor":           guest.Editor,
 	})
 	if err != nil {
-		return models.Guest{}, insertGuestError(err)
+		return models.Guest{}, guestWriteError("insert guest", err)
 	}
 
 	inserted, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[models.Guest])
 	if err != nil {
-		return models.Guest{}, insertGuestError(err)
+		return models.Guest{}, guestWriteError("insert guest", err)
 	}
 	return inserted, nil
 }
 
-func insertGuestError(err error) error {
-	if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok &&
-		pgErr.Code == pgerrors.UniqueViolation && pgErr.ConstraintName == "guests_phone_number_uidx" {
-		return fmt.Errorf("insert guest: %w: %w", apperrors.ErrGuestPhoneAlreadyExists, err)
+// Update applies a partial edit if the guest is still at the given revision.
+func (r *GuestRepository) Update(ctx context.Context, update models.GuestUpdate) (models.Guest, error) {
+	// NULL keeps a column and an empty string clears an optional one. SET
+	// expressions read the old row, so the response columns only move when the
+	// reply itself changes.
+	const (
+		rsvp      = `COALESCE(@rsvp::text, rsvp)`
+		notes     = `CASE WHEN @notes::text IS NULL THEN notes ELSE NULLIF(@notes::text, '') END`
+		allergies = `CASE WHEN @allergies::text IS NULL THEN allergies ELSE NULLIF(@allergies::text, '') END`
+		// A stored '' and NULL both mean empty, so neither side tells them apart.
+		changed = `(rsvp, NULLIF(notes, ''), NULLIF(allergies, ''))
+			IS DISTINCT FROM (` + rsvp + `, NULLIF(` + notes + `, ''), NULLIF(` + allergies + `, ''))`
+		query = `
+		UPDATE guests SET
+			first_name = COALESCE(@first_name::text, first_name),
+			last_name = CASE WHEN @last_name::text IS NULL THEN last_name ELSE NULLIF(@last_name::text, '') END,
+			phone_number = COALESCE(@phone_number::text, phone_number),
+			affiliation = COALESCE(@affiliation::text, affiliation),
+			language = COALESCE(@language::text, language),
+			rsvp = ` + rsvp + `,
+			plus_one_allowed = COALESCE(@plus_one_allowed::boolean, plus_one_allowed),
+			notes = ` + notes + `,
+			allergies = ` + allergies + `,
+			custom_message = COALESCE(@custom_message::text, custom_message),
+			response_changed_at = CASE WHEN ` + changed + ` THEN now() ELSE response_changed_at END,
+			response_edited_by = CASE WHEN ` + changed + ` THEN @editor::text ELSE response_edited_by END,
+			revision = revision + 1
+		WHERE id = @id AND revision = @revision
+		RETURNING ` + guestColumns
+	)
+
+	rows, err := r.pool.Query(ctx, query, pgx.StrictNamedArgs{
+		"id":               update.ID,
+		"revision":         update.Revision,
+		"editor":           update.Editor,
+		"first_name":       update.FirstName,
+		"last_name":        update.LastName,
+		"phone_number":     update.PhoneNumber,
+		"affiliation":      update.Affiliation,
+		"language":         update.Language,
+		"rsvp":             update.RSVP,
+		"plus_one_allowed": update.PlusOneAllowed,
+		"notes":            update.Notes,
+		"allergies":        update.Allergies,
+		"custom_message":   update.CustomMessage,
+	})
+	if err != nil {
+		return models.Guest{}, guestWriteError("update guest", err)
 	}
 
-	return fmt.Errorf("insert guest: %w", err)
+	updated, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[models.Guest])
+	if errors.Is(err, pgx.ErrNoRows) {
+		return models.Guest{}, r.missedUpdateError(ctx, update.ID)
+	}
+	if err != nil {
+		return models.Guest{}, guestWriteError("update guest", err)
+	}
+	return updated, nil
+}
+
+// missedUpdateError tells an unknown guest apart from a stale revision.
+func (r *GuestRepository) missedUpdateError(ctx context.Context, id int64) error {
+	var exists bool
+	if err := r.pool.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM guests WHERE id = $1)", id).Scan(&exists); err != nil {
+		return fmt.Errorf("update guest: %w", err)
+	}
+
+	if !exists {
+		return apperrors.ErrGuestNotFound
+	}
+	return apperrors.ErrRevisionConflict
+}
+
+func guestWriteError(operation string, err error) error {
+	if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok &&
+		pgErr.Code == pgerrors.UniqueViolation && pgErr.ConstraintName == "guests_phone_number_uidx" {
+		return fmt.Errorf("%s: %w: %w", operation, apperrors.ErrGuestPhoneAlreadyExists, err)
+	}
+
+	return fmt.Errorf("%s: %w", operation, err)
 }
 
 func (r *GuestRepository) UpdateInvitationUUID(ctx context.Context, id int64, invitationUUID uuid.UUID) error {

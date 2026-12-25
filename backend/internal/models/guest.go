@@ -81,4 +81,24 @@ type Guest struct {
 	ID int64
 	GuestFields
 	InvitationUUID uuid.UUID
+	Revision       int64
+}
+
+// GuestUpdate is a partial edit. A nil field keeps the stored value, and an empty
+// string clears an optional one.
+type GuestUpdate struct {
+	ID       int64
+	Revision int64
+	Editor   string
+
+	FirstName      *string
+	LastName       *string
+	PhoneNumber    *string
+	Affiliation    *GuestAffiliation
+	Language       *GuestLanguage
+	RSVP           *GuestRSVP
+	PlusOneAllowed *bool
+	Notes          *string
+	Allergies      *string
+	CustomMessage  *string
 }

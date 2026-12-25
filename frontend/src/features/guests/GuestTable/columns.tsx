@@ -1,27 +1,14 @@
-import { Badge } from '#/components/ui/badge'
-import { Button } from '#/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from '#/components/ui/dropdown-menu'
 import type { GuestListItem } from '#/models/guest.model'
-import {
-  affiliationOptions,
-  rsvpLabels,
-  rsvpOptions,
-} from '#/models/guest.model'
 import {
   createColumnHelper,
   filterFn_includesString,
   sortFn_text,
 } from '@tanstack/react-table'
 import { parsePhoneNumberFromString } from 'libphonenumber-js'
-import { Ellipsis } from 'lucide-react'
 import type { GuestTableFeatures } from './features'
+import { AffiliationBadge } from './AffiliationBadge'
+import { RsvpBadge } from './RsvpBadge'
+import { GuestActions } from './GuestActions'
 
 export const COLUMN_ID = {
   rowNumber: 'rowNumber',
@@ -39,55 +26,6 @@ export const COLUMN_ID = {
 export type ColumnId = (typeof COLUMN_ID)[keyof typeof COLUMN_ID]
 export type ColumnVisibility = Partial<Record<ColumnId, boolean>>
 
-type GuestName = Pick<GuestListItem, 'firstName' | 'lastName'>
-
-export function guestName({ firstName, lastName }: GuestName) {
-  return lastName ? `${firstName} ${lastName}` : firstName
-}
-
-const rsvpColors: Record<GuestListItem['rsvp'], string> = {
-  [rsvpOptions.AwaitingReply]: 'bg-status-neutral-bg text-status-neutral',
-  [rsvpOptions.Attending]: 'bg-success-bg text-success',
-  [rsvpOptions.Maybe]: 'bg-warning-bg text-warning',
-  [rsvpOptions.Declined]: 'bg-danger-bg text-danger',
-  [rsvpOptions.Cancelled]: 'bg-primary-subtle text-primary-deep',
-}
-
-const affiliationColors: Record<GuestListItem['affiliation'], string> = {
-  [affiliationOptions.Groom]: 'bg-side-groom-bg text-side-groom',
-  [affiliationOptions.Bride]: 'bg-side-bride-bg text-side-bride',
-  [affiliationOptions.Both]: 'bg-status-neutral-bg text-status-neutral',
-}
-
-const badgeSize = 'h-6 px-2.5 text-sm'
-
-interface AffiliationBadgeProps {
-  side: GuestListItem['affiliation']
-}
-
-function AffiliationBadge({ side }: AffiliationBadgeProps) {
-  return (
-    <Badge
-      variant="ghost"
-      className={`${badgeSize} capitalize ${affiliationColors[side]}`}
-    >
-      {side}
-    </Badge>
-  )
-}
-
-interface RsvpBadgeProps {
-  status: GuestListItem['rsvp']
-}
-
-function RsvpBadge({ status }: RsvpBadgeProps) {
-  return (
-    <Badge variant="ghost" className={`${badgeSize} ${rsvpColors[status]}`}>
-      {rsvpLabels[status]}
-    </Badge>
-  )
-}
-
 function compareGuestNames(a: GuestListItem, b: GuestListItem) {
   return (
     (a.lastName || a.firstName).localeCompare(b.lastName || b.firstName) ||
@@ -104,7 +42,7 @@ export const columns = helper.columns([
     meta: { displayName: 'Row number' },
     cell: ({ row }) => row.getDisplayIndex() + 1,
   }),
-  helper.accessor(guestName, {
+  helper.accessor('fullName', {
     id: COLUMN_ID.name,
     enableHiding: false,
     filterFn: filterFn_includesString,
@@ -180,30 +118,9 @@ export const columns = helper.columns([
     meta: {
       headerClassName: 'w-px px-1',
       cellClassName:
-        'sticky right-0 w-px bg-canvas px-1 py-1 inset-shadow-[0_0_0_100vmax] inset-shadow-transparent transition-shadow group-hover/guest:inset-shadow-muted/80 group-has-aria-expanded/guest:inset-shadow-muted/50',
+        'sticky right-0 w-px bg-canvas px-1 py-1 max-md:pl-6 max-md:mask-l-from-[calc(100%-1.5rem)] inset-shadow-[0_0_0_100vmax] inset-shadow-transparent transition-shadow group-hover/guest:inset-shadow-muted/80 group-has-aria-expanded/guest:inset-shadow-muted/50',
     },
     header: () => <span className="sr-only">Actions</span>,
-    cell: ({ row }) => {
-      const guestFullName = row.getValue<string>(COLUMN_ID.name)
-
-      return (
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            aria-label={`Actions for ${guestFullName}`}
-            render={<Button variant="ghost" size="icon" className="size-11" />}
-          >
-            <Ellipsis aria-hidden />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>
-                <bdi>{guestFullName}</bdi>
-              </DropdownMenuLabel>
-              <DropdownMenuItem disabled>Actions coming soon</DropdownMenuItem>
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )
-    },
+    cell: ({ row }) => <GuestActions guest={row.original} />,
   }),
 ])
