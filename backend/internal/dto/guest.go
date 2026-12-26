@@ -38,9 +38,9 @@ func (input *CreateGuestRequest) Normalize() error {
 	input.PhoneNumber = strings.TrimSpace(input.PhoneNumber)
 	input.CustomMessage = strings.TrimSpace(input.CustomMessage)
 
-	trimSpace(input.LastName)
-	trimSpace(input.Notes)
-	trimSpace(input.Allergies)
+	input.LastName = trimSpace(input.LastName)
+	input.Notes = trimSpace(input.Notes)
+	input.Allergies = trimSpace(input.Allergies)
 
 	// Leave unparseable input for the required and phone validators to report by field.
 	if phone, err := phonenumbers.Parse(input.PhoneNumber, ""); err == nil {
@@ -89,11 +89,13 @@ type GuestResponse struct {
 	Notes          *string                 `json:"notes"`
 	Allergies      *string                 `json:"allergies"`
 	InvitationUUID uuid.UUID               `json:"invitationUuid"`
+	Revision       int64                   `json:"revision"`
 }
 
 func ToGuestResponse(guest models.Guest) GuestResponse {
 	return GuestResponse{
 		InvitationUUID: guest.InvitationUUID,
+		Revision:       guest.Revision,
 		Affiliation:    guest.Affiliation,
 		ID:             guest.ID,
 		Language:       guest.Language,

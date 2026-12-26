@@ -59,6 +59,36 @@ func (h *GuestController) List(c *echo.Context) error {
 	return c.JSON(http.StatusOK, response)
 }
 
+func (h *GuestController) Update(c *echo.Context) error {
+	req := c.Request()
+	var input dto.UpdateGuestRequest
+
+	if err := request.BindAndValidate(c, &input); err != nil {
+		return err
+	}
+
+	editor, err := auth.UserID(req.Context())
+	if err != nil {
+		return err
+	}
+
+	guest, err := h.guestService.Update(req.Context(), input.ToGuestUpdate(editor))
+	if err != nil {
+		switch {
+		case errors.Is(err, apperrors.ErrGuestNotFound):
+			return echo.ErrNotFound.Wrap(err)
+		case errors.Is(err, apperrors.ErrRevisionConflict):
+			return apperrors.ErrGuestRevisionConflict.Wrap(err)
+		case errors.Is(err, apperrors.ErrGuestPhoneAlreadyExists):
+			return apperrors.ErrGuestPhoneConflict.Wrap(err)
+		default:
+			return err
+		}
+	}
+
+	return c.JSON(http.StatusOK, dto.ToGuestResponse(guest))
+}
+
 func (h *GuestController) RotateInvitation(c *echo.Context) error {
 	var input dto.RotateInvitationRequest
 	if err := request.BindAndValidate(c, &input); err != nil {
