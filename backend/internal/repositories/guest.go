@@ -79,20 +79,20 @@ func (r *GuestRepository) Insert(ctx context.Context, guest models.NewGuest, inv
 
 // Update applies a partial edit if the guest is still at the given revision.
 func (r *GuestRepository) Update(ctx context.Context, update models.GuestUpdate) (models.Guest, error) {
-	// NULL keeps a column and an empty string clears an optional one. SET
+	// A NULL parameter keeps a column, except where a set_ flag stores it. SET
 	// expressions read the old row, so the response columns only move when the
 	// reply itself changes.
 	const (
 		rsvp      = `COALESCE(@rsvp::text, rsvp)`
-		notes     = `CASE WHEN @notes::text IS NULL THEN notes ELSE NULLIF(@notes::text, '') END`
-		allergies = `CASE WHEN @allergies::text IS NULL THEN allergies ELSE NULLIF(@allergies::text, '') END`
+		notes     = `CASE WHEN @set_notes::boolean THEN @notes::text ELSE notes END`
+		allergies = `CASE WHEN @set_allergies::boolean THEN @allergies::text ELSE allergies END`
 		// A stored '' and NULL both mean empty, so neither side tells them apart.
 		changed = `(rsvp, NULLIF(notes, ''), NULLIF(allergies, ''))
 			IS DISTINCT FROM (` + rsvp + `, NULLIF(` + notes + `, ''), NULLIF(` + allergies + `, ''))`
 		query = `
 		UPDATE guests SET
 			first_name = COALESCE(@first_name::text, first_name),
-			last_name = CASE WHEN @last_name::text IS NULL THEN last_name ELSE NULLIF(@last_name::text, '') END,
+			last_name = CASE WHEN @set_last_name::boolean THEN @last_name::text ELSE last_name END,
 			phone_number = COALESCE(@phone_number::text, phone_number),
 			affiliation = COALESCE(@affiliation::text, affiliation),
 			language = COALESCE(@language::text, language),
@@ -113,14 +113,17 @@ func (r *GuestRepository) Update(ctx context.Context, update models.GuestUpdate)
 		"revision":         update.Revision,
 		"editor":           update.Editor,
 		"first_name":       update.FirstName,
-		"last_name":        update.LastName,
+		"set_last_name":    update.LastName.Set,
+		"last_name":        update.LastName.Value,
 		"phone_number":     update.PhoneNumber,
 		"affiliation":      update.Affiliation,
 		"language":         update.Language,
 		"rsvp":             update.RSVP,
 		"plus_one_allowed": update.PlusOneAllowed,
-		"notes":            update.Notes,
-		"allergies":        update.Allergies,
+		"set_notes":        update.Notes.Set,
+		"notes":            update.Notes.Value,
+		"set_allergies":    update.Allergies.Set,
+		"allergies":        update.Allergies.Value,
 		"custom_message":   update.CustomMessage,
 	})
 	if err != nil {

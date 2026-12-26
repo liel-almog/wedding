@@ -84,21 +84,27 @@ type Guest struct {
 	Revision       int64
 }
 
-// GuestUpdate is a partial edit. A nil field keeps the stored value, and an empty
-// string clears an optional one.
+// NullableChange updates a nullable column. When Set, a nil Value stores NULL.
+type NullableChange struct {
+	Set   bool
+	Value *string
+}
+
+// GuestUpdate is a partial edit. A nil pointer or an unset change keeps the
+// stored value.
 type GuestUpdate struct {
 	ID       int64
 	Revision int64
 	Editor   string
 
 	FirstName      *string
-	LastName       *string
+	LastName       NullableChange
 	PhoneNumber    *string
 	Affiliation    *GuestAffiliation
 	Language       *GuestLanguage
 	RSVP           *GuestRSVP
 	PlusOneAllowed *bool
-	Notes          *string
-	Allergies      *string
+	Notes          NullableChange
+	Allergies      NullableChange
 	CustomMessage  *string
 }
