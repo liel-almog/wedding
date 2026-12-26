@@ -1,6 +1,10 @@
 package dto
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/nyaruka/phonenumbers/v2"
+)
 
 func trimSpace[T ~string](value *T) *T {
 	if value == nil {
@@ -8,14 +12,20 @@ func trimSpace[T ~string](value *T) *T {
 	}
 
 	trimmed := T(strings.TrimSpace(string(*value)))
-	if trimmed == "" {
-		return nil
-	}
 
 	return &trimmed
 }
 
-// to implement
 func normalizePhoneNumber(value *string) (*string, error) {
-	return nil, nil
+	if value == nil {
+		return nil, nil
+	}
+
+	phone, err := phonenumbers.Parse(*value, "")
+	if err != nil {
+		return nil, err
+	}
+
+	normalized := phonenumbers.Format(phone, phonenumbers.E164)
+	return &normalized, nil
 }

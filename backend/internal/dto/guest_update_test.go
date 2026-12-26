@@ -125,13 +125,36 @@ func TestUpdateGuestRejectsBadBodies(t *testing.T) {
 	}
 }
 
-func TestCreateGuestTrimsOptionalText(t *testing.T) {
-	text := func(value string) *string { return &value }
-	input := CreateGuestRequest{LastName: text("   "), Notes: text("  note "), Allergies: text("")}
-	if err := input.Normalize(); err != nil {
-		t.Fatal(err)
+func TestCreateGuestOptionalText(t *testing.T) {
+	create := func(field, value string) (CreateGuestRequest, error) {
+		t.Helper()
+		input := CreateGuestRequest{}
+		body := `{"firstName":"Test","phoneNumber":"+972502345678","affiliation":"both","` + field + `":` + value + `}`
+		if err := json.Unmarshal([]byte(body), &input, json.RejectUnknownMembers(true)); err != nil {
+			t.Fatal(err)
+		}
+		if err := input.Normalize(); err != nil {
+			t.Fatal(err)
+		}
+		return input, configs.GetValidator().Struct(&input)
 	}
-	if input.LastName != nil || input.Allergies != nil || input.Notes == nil || *input.Notes != "note" {
-		t.Errorf("got lastName=%v notes=%v allergies=%v", input.LastName, input.Notes, input.Allergies)
+
+	fields := map[string]func(CreateGuestRequest) *string{
+		"lastName":  func(r CreateGuestRequest) *string { return r.LastName },
+		"notes":     func(r CreateGuestRequest) *string { return r.Notes },
+		"allergies": func(r CreateGuestRequest) *string { return r.Allergies },
+	}
+	for name, field := range fields {
+		for _, blank := range []string{`""`, `"   "`} {
+			if _, err := create(name, blank); err == nil {
+				t.Errorf("%s: accepted %s", name, blank)
+			}
+		}
+		if input, err := create(name, "null"); err != nil || field(input) != nil {
+			t.Errorf("%s: null: got %v, %v", name, field(input), err)
+		}
+		if input, err := create(name, `"  value "`); err != nil || field(input) == nil || *field(input) != "value" {
+			t.Errorf("%s: text: got %v, %v", name, field(input), err)
+		}
 	}
 }

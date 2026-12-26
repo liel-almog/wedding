@@ -5,7 +5,6 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/liel-almog/wedding/internal/models"
-	"github.com/nyaruka/phonenumbers/v2"
 )
 
 type CreateGuestRequest struct {
@@ -13,11 +12,11 @@ type CreateGuestRequest struct {
 	CustomMessage  string                  `json:"customMessage,omitempty" validate:"max=1000,excludesrune=\x00"`
 	PlusOneAllowed bool                    `json:"plusOneAllowed,omitempty"`
 	FirstName      string                  `json:"firstName" validate:"required,max=100,min=1,excludesrune=\x00"`
-	LastName       *string                 `json:"lastName" validate:"omitempty,max=100,excludesrune=\x00"`
+	LastName       *string                 `json:"lastName" validate:"omitempty,max=100,min=1,excludesrune=\x00"`
 	PhoneNumber    string                  `json:"phoneNumber" validate:"required,phone"`
 	RSVP           models.GuestRSVP        `json:"rsvp" validate:"omitempty,validateFn=ValidForCreate"`
-	Notes          *string                 `json:"notes,omitempty" validate:"omitempty,max=1000,excludesrune=\x00"`
-	Allergies      *string                 `json:"allergies,omitempty" validate:"omitempty,max=1000,excludesrune=\x00"`
+	Notes          *string                 `json:"notes,omitempty" validate:"omitempty,max=1000,min=1,excludesrune=\x00"`
+	Allergies      *string                 `json:"allergies,omitempty" validate:"omitempty,max=1000,min=1,excludesrune=\x00"`
 	Affiliation    models.GuestAffiliation `json:"affiliation" validate:"required,validateFn=Valid"`
 }
 
@@ -43,8 +42,8 @@ func (input *CreateGuestRequest) Normalize() error {
 	input.Allergies = trimSpace(input.Allergies)
 
 	// Leave unparseable input for the required and phone validators to report by field.
-	if phone, err := phonenumbers.Parse(input.PhoneNumber, ""); err == nil {
-		input.PhoneNumber = phonenumbers.Format(phone, phonenumbers.E164)
+	if phone, err := normalizePhoneNumber(&input.PhoneNumber); err == nil {
+		input.PhoneNumber = *phone
 	}
 
 	return nil

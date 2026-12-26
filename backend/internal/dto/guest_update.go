@@ -1,11 +1,8 @@
 package dto
 
 import (
-	"strings"
-
 	"github.com/liel-almog/wedding/internal/models"
 	"github.com/liel-almog/wedding/internal/modules/optional"
-	"github.com/nyaruka/phonenumbers/v2"
 )
 
 // UpdateGuestRequest changes only the fields that are sent. Text is trimmed and
@@ -28,32 +25,22 @@ type UpdateGuestRequest struct {
 }
 
 func (input *UpdateGuestRequest) Normalize() error {
-	trimInPlace(input.FirstName.Value)
-	trimInPlace(input.LastName.Value)
-	trimInPlace(input.PhoneNumber.Value)
-	trimInPlace(input.Affiliation.Value)
-	trimInPlace(input.Language.Value)
-	trimInPlace(input.RSVP.Value)
-	trimInPlace(input.Notes.Value)
-	trimInPlace(input.Allergies.Value)
-	trimInPlace(input.CustomMessage.Value)
+	input.FirstName.Value = trimSpace(input.FirstName.Value)
+	input.LastName.Value = trimSpace(input.LastName.Value)
+	input.PhoneNumber.Value = trimSpace(input.PhoneNumber.Value)
+	input.Affiliation.Value = trimSpace(input.Affiliation.Value)
+	input.Language.Value = trimSpace(input.Language.Value)
+	input.RSVP.Value = trimSpace(input.RSVP.Value)
+	input.Notes.Value = trimSpace(input.Notes.Value)
+	input.Allergies.Value = trimSpace(input.Allergies.Value)
+	input.CustomMessage.Value = trimSpace(input.CustomMessage.Value)
 
 	// Leave unparseable input for the phone validator to report.
-	if value := input.PhoneNumber.Value; value != nil {
-		if phone, err := phonenumbers.Parse(*value, ""); err == nil {
-			*value = phonenumbers.Format(phone, phonenumbers.E164)
-		}
+	if phone, err := normalizePhoneNumber(input.PhoneNumber.Value); err == nil {
+		input.PhoneNumber.Value = phone
 	}
 
 	return nil
-}
-
-// trimInPlace keeps a blank string as "", for min=1 to reject. trimSpace would
-// turn it into nil, which here means null.
-func trimInPlace[T ~string](value *T) {
-	if value != nil {
-		*value = T(strings.TrimSpace(string(*value)))
-	}
 }
 
 func (input *UpdateGuestRequest) ToGuestUpdate(editor string) models.GuestUpdate {
