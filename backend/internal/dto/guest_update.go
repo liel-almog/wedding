@@ -4,27 +4,27 @@ import (
 	"strings"
 
 	"github.com/liel-almog/wedding/internal/models"
+	"github.com/liel-almog/wedding/internal/modules/optional"
 	"github.com/nyaruka/phonenumbers/v2"
 )
 
-// UpdateGuestRequest changes only the fields that are sent. null sets a Nullable
-// field to NULL and is rejected for a NotNull one. Text is trimmed and cannot be
-// blank.
+// UpdateGuestRequest changes only the fields that are sent. Text is trimmed and
+// cannot be blank. See optional.Optional for how the tags treat null.
 type UpdateGuestRequest struct {
 	ID int64 `param:"id" json:"-" validate:"gt=0"`
 	// Revision is the one the client's copy of the guest had.
 	Revision int64 `json:"revision" validate:"required,gt=0"`
 
-	FirstName      NotNull[string]                  `json:"firstName" validate:"omitnil,required,min=1,max=100,excludesrune=\x00"`
-	LastName       Nullable[string]                 `json:"lastName" validate:"omitnil,min=1,max=100,excludesrune=\x00"`
-	PhoneNumber    NotNull[string]                  `json:"phoneNumber" validate:"omitnil,required,phone"`
-	Affiliation    NotNull[models.GuestAffiliation] `json:"affiliation" validate:"omitnil,required,validateFn=Valid"`
-	Language       NotNull[models.GuestLanguage]    `json:"language" validate:"omitnil,required,validateFn=Valid"`
-	RSVP           NotNull[models.GuestRSVP]        `json:"rsvp" validate:"omitnil,required,validateFn=Valid"`
-	PlusOneAllowed NotNull[bool]                    `json:"plusOneAllowed" validate:"omitnil,required"`
-	Notes          Nullable[string]                 `json:"notes" validate:"omitnil,min=1,max=1000,excludesrune=\x00"`
-	Allergies      Nullable[string]                 `json:"allergies" validate:"omitnil,min=1,max=1000,excludesrune=\x00"`
-	CustomMessage  NotNull[string]                  `json:"customMessage" validate:"omitnil,required,min=1,max=1000,excludesrune=\x00"`
+	FirstName      optional.Optional[string]                  `json:"firstName" validate:"omitnil,required,min=1,max=100,excludesrune=\x00"`
+	LastName       optional.Optional[string]                  `json:"lastName" validate:"omitempty,min=1,max=100,excludesrune=\x00"`
+	PhoneNumber    optional.Optional[string]                  `json:"phoneNumber" validate:"omitnil,required,phone"`
+	Affiliation    optional.Optional[models.GuestAffiliation] `json:"affiliation" validate:"omitnil,required,validateFn=Valid"`
+	Language       optional.Optional[models.GuestLanguage]    `json:"language" validate:"omitnil,required,validateFn=Valid"`
+	RSVP           optional.Optional[models.GuestRSVP]        `json:"rsvp" validate:"omitnil,required,validateFn=Valid"`
+	PlusOneAllowed optional.Optional[bool]                    `json:"plusOneAllowed" validate:"omitnil,required"`
+	Notes          optional.Optional[string]                  `json:"notes" validate:"omitempty,min=1,max=1000,excludesrune=\x00"`
+	Allergies      optional.Optional[string]                  `json:"allergies" validate:"omitempty,min=1,max=1000,excludesrune=\x00"`
+	CustomMessage  optional.Optional[string]                  `json:"customMessage" validate:"omitnil,required,min=1,max=1000,excludesrune=\x00"`
 }
 
 func (input *UpdateGuestRequest) Normalize() error {
@@ -61,15 +61,15 @@ func (input *UpdateGuestRequest) ToGuestUpdate(editor string) models.GuestUpdate
 		ID:             input.ID,
 		Revision:       input.Revision,
 		Editor:         editor,
-		FirstName:      input.FirstName.Value,
-		LastName:       models.NullableChange{Set: input.LastName.Set, Value: input.LastName.Value},
-		PhoneNumber:    input.PhoneNumber.Value,
-		Affiliation:    input.Affiliation.Value,
-		Language:       input.Language.Value,
-		RSVP:           input.RSVP.Value,
-		PlusOneAllowed: input.PlusOneAllowed.Value,
-		Notes:          models.NullableChange{Set: input.Notes.Set, Value: input.Notes.Value},
-		Allergies:      models.NullableChange{Set: input.Allergies.Set, Value: input.Allergies.Value},
-		CustomMessage:  input.CustomMessage.Value,
+		FirstName:      input.FirstName,
+		LastName:       input.LastName,
+		PhoneNumber:    input.PhoneNumber,
+		Affiliation:    input.Affiliation,
+		Language:       input.Language,
+		RSVP:           input.RSVP,
+		PlusOneAllowed: input.PlusOneAllowed,
+		Notes:          input.Notes,
+		Allergies:      input.Allergies,
+		CustomMessage:  input.CustomMessage,
 	}
 }

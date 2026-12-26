@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -79,53 +80,8 @@ func (r *GuestRepository) Insert(ctx context.Context, guest models.NewGuest, inv
 
 // Update applies a partial edit if the guest is still at the given revision.
 func (r *GuestRepository) Update(ctx context.Context, update models.GuestUpdate) (models.Guest, error) {
-	// A NULL parameter keeps a column, except where a set_ flag stores it. SET
-	// expressions read the old row, so the response columns only move when the
-	// reply itself changes.
-	const (
-		rsvp      = `COALESCE(@rsvp::text, rsvp)`
-		notes     = `CASE WHEN @set_notes::boolean THEN @notes::text ELSE notes END`
-		allergies = `CASE WHEN @set_allergies::boolean THEN @allergies::text ELSE allergies END`
-		// A stored '' and NULL both mean empty, so neither side tells them apart.
-		changed = `(rsvp, NULLIF(notes, ''), NULLIF(allergies, ''))
-			IS DISTINCT FROM (` + rsvp + `, NULLIF(` + notes + `, ''), NULLIF(` + allergies + `, ''))`
-		query = `
-		UPDATE guests SET
-			first_name = COALESCE(@first_name::text, first_name),
-			last_name = CASE WHEN @set_last_name::boolean THEN @last_name::text ELSE last_name END,
-			phone_number = COALESCE(@phone_number::text, phone_number),
-			affiliation = COALESCE(@affiliation::text, affiliation),
-			language = COALESCE(@language::text, language),
-			rsvp = ` + rsvp + `,
-			plus_one_allowed = COALESCE(@plus_one_allowed::boolean, plus_one_allowed),
-			notes = ` + notes + `,
-			allergies = ` + allergies + `,
-			custom_message = COALESCE(@custom_message::text, custom_message),
-			response_changed_at = CASE WHEN ` + changed + ` THEN now() ELSE response_changed_at END,
-			response_edited_by = CASE WHEN ` + changed + ` THEN @editor::text ELSE response_edited_by END,
-			revision = revision + 1
-		WHERE id = @id AND revision = @revision
-		RETURNING ` + guestColumns
-	)
-
-	rows, err := r.pool.Query(ctx, query, pgx.StrictNamedArgs{
-		"id":               update.ID,
-		"revision":         update.Revision,
-		"editor":           update.Editor,
-		"first_name":       update.FirstName,
-		"set_last_name":    update.LastName.Set,
-		"last_name":        update.LastName.Value,
-		"phone_number":     update.PhoneNumber,
-		"affiliation":      update.Affiliation,
-		"language":         update.Language,
-		"rsvp":             update.RSVP,
-		"plus_one_allowed": update.PlusOneAllowed,
-		"set_notes":        update.Notes.Set,
-		"notes":            update.Notes.Value,
-		"set_allergies":    update.Allergies.Set,
-		"allergies":        update.Allergies.Value,
-		"custom_message":   update.CustomMessage,
-	})
+	query, args := updateGuestQuery(update)
+	rows, err := r.pool.Query(ctx, query, args)
 	if err != nil {
 		return models.Guest{}, guestWriteError("update guest", err)
 	}
@@ -138,6 +94,71 @@ func (r *GuestRepository) Update(ctx context.Context, update models.GuestUpdate)
 		return models.Guest{}, guestWriteError("update guest", err)
 	}
 	return updated, nil
+}
+
+// updateGuestQuery sets only the columns that were sent. Column names are fixed
+// here and every value is a parameter.
+func updateGuestQuery(update models.GuestUpdate) (string, pgx.StrictNamedArgs) {
+	args := pgx.StrictNamedArgs{"id": update.ID, "revision": update.Revision}
+	sets := []string{"revision = revision + 1"}
+	var replyChanges []string
+
+	setText := func(column string, value any) {
+		sets = append(sets, column+" = @"+column+"::text")
+		args[column] = value
+	}
+	// setReply also records who changed the reply. A stored '' and NULL both mean
+	// empty, so the comparison does not tell them apart.
+	setReply := func(column string, value any) {
+		setText(column, value)
+		replyChanges = append(replyChanges,
+			fmt.Sprintf("NULLIF(%[1]s, '') IS DISTINCT FROM NULLIF(@%[1]s::text, '')", column))
+	}
+
+	if update.FirstName.Set {
+		setText("first_name", update.FirstName.Value)
+	}
+	if update.LastName.Set {
+		setText("last_name", update.LastName.Value)
+	}
+	if update.PhoneNumber.Set {
+		setText("phone_number", update.PhoneNumber.Value)
+	}
+	if update.Affiliation.Set {
+		setText("affiliation", update.Affiliation.Value)
+	}
+	if update.Language.Set {
+		setText("language", update.Language.Value)
+	}
+	if update.CustomMessage.Set {
+		setText("custom_message", update.CustomMessage.Value)
+	}
+	if update.PlusOneAllowed.Set {
+		sets = append(sets, "plus_one_allowed = @plus_one_allowed")
+		args["plus_one_allowed"] = update.PlusOneAllowed.Value
+	}
+	if update.RSVP.Set {
+		setReply("rsvp", update.RSVP.Value)
+	}
+	if update.Notes.Set {
+		setReply("notes", update.Notes.Value)
+	}
+	if update.Allergies.Set {
+		setReply("allergies", update.Allergies.Value)
+	}
+
+	// SET expressions read the old row, so these only move when the reply differs.
+	if len(replyChanges) > 0 {
+		changed := "CASE WHEN " + strings.Join(replyChanges, " OR ")
+		sets = append(sets,
+			"response_changed_at = "+changed+" THEN now() ELSE response_changed_at END",
+			"response_edited_by = "+changed+" THEN @editor::text ELSE response_edited_by END")
+		args["editor"] = update.Editor
+	}
+
+	query := "UPDATE guests SET " + strings.Join(sets, ", ") +
+		" WHERE id = @id AND revision = @revision RETURNING " + guestColumns
+	return query, args
 }
 
 // missedUpdateError tells an unknown guest apart from a stale revision.
