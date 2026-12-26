@@ -15,6 +15,18 @@ import {
   parseResponse,
 } from './index.service'
 
+export class RevisionConflictError extends Error {
+  constructor() {
+    super('This guest was changed since you opened it.')
+  }
+}
+
+export interface UpdateRsvpInput {
+  guestId: number
+  revision: number
+  rsvp: GuestListItem['rsvp']
+}
+
 export const guestService = {
   async listGuests(signal?: AbortSignal): Promise<GuestListItem[]> {
     const headers = await getAuthHeaders()
@@ -43,5 +55,9 @@ export const guestService = {
       })
 
     return parseResponse(guestResponseSchema, response.data)
+  },
+
+  async updateRsvp(_input: UpdateRsvpInput): Promise<Guest> {
+    throw new Error('Not implemented yet')
   },
 }

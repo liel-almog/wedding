@@ -94,6 +94,7 @@ export const guestResponseSchema = guestSchema
     customMessage: z.string(),
     notes: z.string().nullable(),
     allergies: z.string().nullable(),
+    revision: z.int().positive(),
   })
 
 export type Guest = z.output<typeof guestResponseSchema>
@@ -112,7 +113,12 @@ export const guestListSchema = guestResponseSchema
     plusOneAllowed: true,
     notes: true,
     allergies: true,
+    revision: true,
   })
+  .transform((guest) => ({
+    ...guest,
+    fullName: [guest.firstName, guest.lastName].filter(Boolean).join(' '),
+  }))
   .array()
 
 export type GuestListItem = z.output<typeof guestListSchema>[number]
