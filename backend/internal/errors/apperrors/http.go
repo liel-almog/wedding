@@ -24,11 +24,6 @@ var (
 		http.StatusConflict,
 		ErrGuestPhoneAlreadyExists.Error(),
 	)
-
-	ErrGuestRevisionConflict = echo.NewHTTPError(
-		http.StatusConflict,
-		ErrRevisionConflict.Error(),
-	)
 )
 
 // Examples

@@ -14,8 +14,3 @@ func trimSpace[T ~string](value *T) *T {
 
 	return &trimmed
 }
-
-// to implement
-func normalizePhoneNumber(value *string) (*string, error) {
-	return nil, nil
-}
