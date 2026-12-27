@@ -18,7 +18,7 @@ type UpdateGuestRequest struct {
 	Affiliation    optional.Optional[*models.GuestAffiliation] `json:"affiliation" validate:"omitnil,validateFn=Valid"`
 	Language       optional.Optional[*models.GuestLanguage]    `json:"language" validate:"omitnil,validateFn=Valid"`
 	RSVP           optional.Optional[*models.GuestRSVP]        `json:"rsvp" validate:"omitnil,validateFn=Valid"`
-	PlusOneAllowed optional.Optional[*bool]                    `json:"plusOneAllowed" validate:"omitnil"`
+	PlusOneAllowed optional.Optional[*bool]                    `json:"plusOneAllowed" validate:"omitnil,required"`
 	Notes          optional.Optional[*string]                  `json:"notes" validate:"omitempty,min=1,max=1000,excludesrune=\x00"`
 	Allergies      optional.Optional[*string]                  `json:"allergies" validate:"omitempty,min=1,max=1000,excludesrune=\x00"`
 	CustomMessage  optional.Optional[*string]                  `json:"customMessage" validate:"omitempty,min=1,max=1000,excludesrune=\x00"`
