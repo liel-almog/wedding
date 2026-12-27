@@ -16,16 +16,13 @@ func trimSpace[T ~string](value *T) *T {
 	return &trimmed
 }
 
-func normalizePhoneNumber(value *string) (*string, error) {
-	if value == nil {
-		return nil, nil
-	}
-
-	phone, err := phonenumbers.Parse(*value, "")
+// normalizePhoneNumber formats the number as E.164. Input that cannot be parsed
+// is returned as is, for the phone validator to report.
+func normalizePhoneNumber(value string) string {
+	phone, err := phonenumbers.Parse(value, "")
 	if err != nil {
-		return nil, err
+		return value
 	}
 
-	normalized := phonenumbers.Format(phone, phonenumbers.E164)
-	return &normalized, nil
+	return phonenumbers.Format(phone, phonenumbers.E164)
 }

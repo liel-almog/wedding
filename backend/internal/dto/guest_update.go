@@ -35,9 +35,8 @@ func (input *UpdateGuestRequest) Normalize() error {
 	input.Allergies.Value = trimSpace(input.Allergies.Value)
 	input.CustomMessage.Value = trimSpace(input.CustomMessage.Value)
 
-	// Leave unparseable input for the phone validator to report.
-	if phone, err := normalizePhoneNumber(input.PhoneNumber.Value); err == nil {
-		input.PhoneNumber.Value = phone
+	if phone := input.PhoneNumber.Value; phone != nil {
+		*phone = normalizePhoneNumber(*phone)
 	}
 
 	return nil
