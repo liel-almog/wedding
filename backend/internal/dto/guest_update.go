@@ -21,7 +21,7 @@ type UpdateGuestRequest struct {
 	PlusOneAllowed optional.Optional[bool]                    `json:"plusOneAllowed" validate:"omitnil,required"`
 	Notes          optional.Optional[string]                  `json:"notes" validate:"omitempty,min=1,max=1000,excludesrune=\x00"`
 	Allergies      optional.Optional[string]                  `json:"allergies" validate:"omitempty,min=1,max=1000,excludesrune=\x00"`
-	CustomMessage  optional.Optional[string]                  `json:"customMessage" validate:"omitnil,required,min=1,max=1000,excludesrune=\x00"`
+	CustomMessage  optional.Optional[string]                  `json:"customMessage" validate:"omitempty,min=1,max=1000,excludesrune=\x00"`
 }
 
 func (input *UpdateGuestRequest) Normalize() error {

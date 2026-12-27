@@ -33,9 +33,10 @@ func show(set bool, value *string) string {
 
 func TestUpdateGuestNullableStrings(t *testing.T) {
 	fields := map[string]func(UpdateGuestRequest) string{
-		"lastName":  func(r UpdateGuestRequest) string { return show(r.LastName.Set, r.LastName.Value) },
-		"notes":     func(r UpdateGuestRequest) string { return show(r.Notes.Set, r.Notes.Value) },
-		"allergies": func(r UpdateGuestRequest) string { return show(r.Allergies.Set, r.Allergies.Value) },
+		"lastName":      func(r UpdateGuestRequest) string { return show(r.LastName.Set, r.LastName.Value) },
+		"notes":         func(r UpdateGuestRequest) string { return show(r.Notes.Set, r.Notes.Value) },
+		"allergies":     func(r UpdateGuestRequest) string { return show(r.Allergies.Set, r.Allergies.Value) },
+		"customMessage": func(r UpdateGuestRequest) string { return show(r.CustomMessage.Set, r.CustomMessage.Value) },
 	}
 	for name, field := range fields {
 		for body, want := range map[string]string{
@@ -65,7 +66,7 @@ func TestUpdateGuestRejectsBlankText(t *testing.T) {
 }
 
 func TestUpdateGuestRejectsNullForNotNullFields(t *testing.T) {
-	for _, name := range []string{"firstName", "phoneNumber", "affiliation", "language", "rsvp", "plusOneAllowed", "customMessage"} {
+	for _, name := range []string{"firstName", "phoneNumber", "affiliation", "language", "rsvp", "plusOneAllowed"} {
 		body := `{"revision":1,"` + name + `":null}`
 		if _, err := decodeUpdate(t, body); err == nil {
 			t.Errorf("%s: accepted", body)
@@ -140,9 +141,10 @@ func TestCreateGuestOptionalText(t *testing.T) {
 	}
 
 	fields := map[string]func(CreateGuestRequest) *string{
-		"lastName":  func(r CreateGuestRequest) *string { return r.LastName },
-		"notes":     func(r CreateGuestRequest) *string { return r.Notes },
-		"allergies": func(r CreateGuestRequest) *string { return r.Allergies },
+		"lastName":      func(r CreateGuestRequest) *string { return r.LastName },
+		"notes":         func(r CreateGuestRequest) *string { return r.Notes },
+		"allergies":     func(r CreateGuestRequest) *string { return r.Allergies },
+		"customMessage": func(r CreateGuestRequest) *string { return r.CustomMessage },
 	}
 	for name, field := range fields {
 		for _, blank := range []string{`""`, `"   "`} {

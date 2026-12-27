@@ -71,7 +71,7 @@ type GuestFields struct {
 	Notes          *string
 	Allergies      *string
 	Language       GuestLanguage
-	CustomMessage  string
+	CustomMessage  *string
 	PlusOneAllowed bool
 }
 

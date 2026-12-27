@@ -147,7 +147,7 @@ func TestUpdateGuest(t *testing.T) {
 		{`{"revision":1,"notes":""}`, 400, nil},
 		{`{"revision":1,"notes":null}`, 200, reply(changes{"notes": nil})},
 		{`{"revision":1,"allergies":null}`, 200, reply(changes{"allergies": nil})},
-		{`{"revision":1,"customMessage":null}`, 400, nil},
+		{`{"revision":1,"customMessage":null}`, 200, changes{"custom_message": nil}},
 		{`{"revision":1,"customMessage":" yo "}`, 200, changes{"custom_message": "yo"}},
 		{`{"revision":1,"plusOneAllowed":false}`, 200, changes{"plus_one_allowed": false}},
 		{`{"revision":1,"plusOneAllowed":null}`, 400, nil},

@@ -9,7 +9,7 @@ import (
 
 type CreateGuestRequest struct {
 	Language       models.GuestLanguage    `json:"language" validate:"omitempty,validateFn=Valid"`
-	CustomMessage  string                  `json:"customMessage,omitempty" validate:"max=1000,excludesrune=\x00"`
+	CustomMessage  *string                 `json:"customMessage,omitempty" validate:"omitempty,max=1000,min=1,excludesrune=\x00"`
 	PlusOneAllowed bool                    `json:"plusOneAllowed,omitempty"`
 	FirstName      string                  `json:"firstName" validate:"required,max=100,min=1,excludesrune=\x00"`
 	LastName       *string                 `json:"lastName" validate:"omitempty,max=100,min=1,excludesrune=\x00"`
@@ -35,7 +35,7 @@ func (input *CreateGuestRequest) SetDefaults() error {
 func (input *CreateGuestRequest) Normalize() error {
 	input.FirstName = strings.TrimSpace(input.FirstName)
 	input.PhoneNumber = strings.TrimSpace(input.PhoneNumber)
-	input.CustomMessage = strings.TrimSpace(input.CustomMessage)
+	input.CustomMessage = trimSpace(input.CustomMessage)
 
 	input.LastName = trimSpace(input.LastName)
 	input.Notes = trimSpace(input.Notes)
@@ -78,7 +78,7 @@ type RotateInvitationResponse struct {
 type GuestResponse struct {
 	Affiliation    models.GuestAffiliation `json:"affiliation"`
 	Language       models.GuestLanguage    `json:"language"`
-	CustomMessage  string                  `json:"customMessage"`
+	CustomMessage  *string                 `json:"customMessage"`
 	PlusOneAllowed bool                    `json:"plusOneAllowed"`
 	ID             int64                   `json:"id"`
 	FirstName      string                  `json:"firstName"`

@@ -17,6 +17,7 @@ export const guestFormSchema = createGuestSchema.extend({
     fields.affiliation,
   ),
   lastName: guestName,
+  customMessage: customValidation.longText,
   notes: customValidation.longText,
   allergies: customValidation.longText,
   language: fields.language.unwrap(),
