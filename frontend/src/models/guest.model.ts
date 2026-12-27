@@ -62,7 +62,7 @@ export const guestSchema = z.object({
   language: z.enum(languageOptions, {
     error: 'Select an invitation language.',
   }),
-  customMessage: customValidation.longText,
+  customMessage: optionalGuestText,
   rsvp: rsvpSchema,
   plusOneAllowed: z.boolean(),
   notes: optionalGuestText,
@@ -91,7 +91,7 @@ export const guestResponseSchema = guestSchema
     firstName: z.string(),
     lastName: z.string().nullable(),
     phoneNumber: z.string(),
-    customMessage: z.string(),
+    customMessage: z.string().nullable(),
     notes: z.string().nullable(),
     allergies: z.string().nullable(),
     revision: z.int().positive(),

@@ -30,6 +30,10 @@ func (s *GuestService) List(ctx context.Context) ([]models.Guest, error) {
 	return s.guestRepository.List(ctx)
 }
 
+func (s *GuestService) Update(ctx context.Context, update models.GuestUpdate) (models.Guest, error) {
+	return s.guestRepository.Update(ctx, update)
+}
+
 func (s *GuestService) RotateInvitation(ctx context.Context, id int64) (uuid.UUID, error) {
 	invitationUUID, err := uuid.NewV7()
 	if err != nil {

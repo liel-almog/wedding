@@ -1,0 +1,2 @@
+ALTER TABLE guests ALTER COLUMN custom_message DROP NOT NULL;
+ALTER TABLE guests ALTER COLUMN custom_message DROP DEFAULT;

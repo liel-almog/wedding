@@ -1,6 +1,9 @@
 package models
 
-import "github.com/google/uuid"
+import (
+	"github.com/google/uuid"
+	"github.com/liel-almog/wedding/internal/modules/optional"
+)
 
 // Change to stringer
 type GuestRSVP string
@@ -68,7 +71,7 @@ type GuestFields struct {
 	Notes          *string
 	Allergies      *string
 	Language       GuestLanguage
-	CustomMessage  string
+	CustomMessage  *string
 	PlusOneAllowed bool
 }
 
@@ -81,4 +84,22 @@ type Guest struct {
 	ID int64
 	GuestFields
 	InvitationUUID uuid.UUID
+	Revision       int64
+}
+
+type GuestUpdate struct {
+	ID       int64
+	Revision int64
+	Editor   string
+
+	FirstName      optional.Optional[*string]
+	LastName       optional.Optional[*string]
+	PhoneNumber    optional.Optional[*string]
+	Affiliation    optional.Optional[*GuestAffiliation]
+	Language       optional.Optional[*GuestLanguage]
+	RSVP           optional.Optional[*GuestRSVP]
+	PlusOneAllowed optional.Optional[*bool]
+	Notes          optional.Optional[*string]
+	Allergies      optional.Optional[*string]
+	CustomMessage  optional.Optional[*string]
 }
