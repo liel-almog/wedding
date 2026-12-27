@@ -93,14 +93,14 @@ type GuestUpdate struct {
 	Revision int64
 	Editor   string
 
-	FirstName      optional.Optional[string]
-	LastName       optional.Optional[string]
-	PhoneNumber    optional.Optional[string]
-	Affiliation    optional.Optional[GuestAffiliation]
-	Language       optional.Optional[GuestLanguage]
-	RSVP           optional.Optional[GuestRSVP]
-	PlusOneAllowed optional.Optional[bool]
-	Notes          optional.Optional[string]
-	Allergies      optional.Optional[string]
-	CustomMessage  optional.Optional[string]
+	FirstName      optional.Optional[*string]
+	LastName       optional.Optional[*string]
+	PhoneNumber    optional.Optional[*string]
+	Affiliation    optional.Optional[*GuestAffiliation]
+	Language       optional.Optional[*GuestLanguage]
+	RSVP           optional.Optional[*GuestRSVP]
+	PlusOneAllowed optional.Optional[*bool]
+	Notes          optional.Optional[*string]
+	Allergies      optional.Optional[*string]
+	CustomMessage  optional.Optional[*string]
 }

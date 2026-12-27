@@ -77,9 +77,9 @@ func TestUpdateGuestRejectsNullForNotNullFields(t *testing.T) {
 // The guest has no list or number fields yet, so the types are checked directly.
 func TestPatchFieldTypes(t *testing.T) {
 	var input struct {
-		Tags    optional.Optional[[]int] `json:"tags" validate:"omitempty"`
-		Count   optional.Optional[int]   `json:"count" validate:"omitnil,required"`
-		Missing optional.Optional[int]   `json:"missing" validate:"omitnil,required"`
+		Tags    optional.Optional[*[]int] `json:"tags" validate:"omitempty"`
+		Count   optional.Optional[*int]   `json:"count" validate:"omitnil,required"`
+		Missing optional.Optional[*int]   `json:"missing" validate:"omitnil,required"`
 	}
 	if err := json.Unmarshal([]byte(`{"tags":[],"count":0}`), &input); err != nil {
 		t.Fatal(err)
