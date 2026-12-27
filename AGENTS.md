@@ -19,6 +19,8 @@ Keep this in mind for every code change:
 ## Working in this repo
 
 - Before writing custom code, check whether the existing code or library defaults already meet the requirement. Use the defaults when they do. Only customize what is missing.
+- Do not add comments above code unless necessary. Only comment on what the code
+  cannot show by itself, such as why something unexpected is done.
 - Read code from the local checkout, not through the GitHub MCP. The local files
   may have changes that aren't on GitHub yet. Use the MCP for GitHub things such
   as pull requests, issues and CI results.

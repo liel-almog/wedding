@@ -87,7 +87,6 @@ type Guest struct {
 	Revision       int64
 }
 
-// GuestUpdate is a partial edit of the guest at Revision.
 type GuestUpdate struct {
 	ID       int64
 	Revision int64

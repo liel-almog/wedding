@@ -16,8 +16,6 @@ func trimSpace[T ~string](value *T) *T {
 	return &trimmed
 }
 
-// normalizePhoneNumber formats the number as E.164. Input that cannot be parsed
-// is returned as is, for the phone validator to report.
 func normalizePhoneNumber(value string) string {
 	phone, err := phonenumbers.Parse(value, "")
 	if err != nil {
