@@ -78,8 +78,8 @@ func TestUpdateGuestRejectsNullForNotNullFields(t *testing.T) {
 func TestPatchFieldTypes(t *testing.T) {
 	var input struct {
 		Tags    optional.Optional[*[]int] `json:"tags" validate:"omitempty"`
-		Count   optional.Optional[*int]   `json:"count" validate:"omitnil,required"`
-		Missing optional.Optional[*int]   `json:"missing" validate:"omitnil,required"`
+		Count   optional.Optional[*int]   `json:"count" validate:"notnull"`
+		Missing optional.Optional[*int]   `json:"missing" validate:"notnull"`
 	}
 	if err := json.Unmarshal([]byte(`{"tags":[],"count":0}`), &input); err != nil {
 		t.Fatal(err)
@@ -87,7 +87,7 @@ func TestPatchFieldTypes(t *testing.T) {
 	if err := configs.GetValidator().Struct(&input); err != nil {
 		t.Fatal(err)
 	}
-	if !input.Tags.Set || input.Tags.Value == nil || len(*input.Tags.Value) != 0 || input.Missing.Set {
+	if !input.Tags.Set || input.Tags.Value == nil || len(*input.Tags.Value) != 0 || !input.Count.Set || input.Missing.Set {
 		t.Errorf("got %+v", input)
 	}
 }

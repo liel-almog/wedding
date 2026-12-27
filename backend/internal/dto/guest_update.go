@@ -12,13 +12,13 @@ type UpdateGuestRequest struct {
 	// Revision is the one the client's copy of the guest had.
 	Revision int64 `json:"revision" validate:"required,gt=0"`
 
-	FirstName      optional.Optional[*string]                  `json:"firstName" validate:"omitnil,min=1,max=100,excludesrune=\x00"`
+	FirstName      optional.Optional[*string]                  `json:"firstName" validate:"notnull,min=1,max=100,excludesrune=\x00"`
 	LastName       optional.Optional[*string]                  `json:"lastName" validate:"omitempty,min=1,max=100,excludesrune=\x00"`
-	PhoneNumber    optional.Optional[*string]                  `json:"phoneNumber" validate:"omitnil,phone"`
-	Affiliation    optional.Optional[*models.GuestAffiliation] `json:"affiliation" validate:"omitnil,validateFn=Valid"`
-	Language       optional.Optional[*models.GuestLanguage]    `json:"language" validate:"omitnil,validateFn=Valid"`
-	RSVP           optional.Optional[*models.GuestRSVP]        `json:"rsvp" validate:"omitnil,validateFn=Valid"`
-	PlusOneAllowed optional.Optional[*bool]                    `json:"plusOneAllowed" validate:"omitnil,required"`
+	PhoneNumber    optional.Optional[*string]                  `json:"phoneNumber" validate:"notnull,phone"`
+	Affiliation    optional.Optional[*models.GuestAffiliation] `json:"affiliation" validate:"notnull,validateFn=Valid"`
+	Language       optional.Optional[*models.GuestLanguage]    `json:"language" validate:"notnull,validateFn=Valid"`
+	RSVP           optional.Optional[*models.GuestRSVP]        `json:"rsvp" validate:"notnull,validateFn=Valid"`
+	PlusOneAllowed optional.Optional[*bool]                    `json:"plusOneAllowed" validate:"notnull"`
 	Notes          optional.Optional[*string]                  `json:"notes" validate:"omitempty,min=1,max=1000,excludesrune=\x00"`
 	Allergies      optional.Optional[*string]                  `json:"allergies" validate:"omitempty,min=1,max=1000,excludesrune=\x00"`
 	CustomMessage  optional.Optional[*string]                  `json:"customMessage" validate:"omitempty,min=1,max=1000,excludesrune=\x00"`

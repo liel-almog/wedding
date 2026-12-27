@@ -13,7 +13,7 @@ import (
 // Use a pointer as T to distinguish null from a zero value.
 // Its validation tags say whether null is allowed:
 //   - "omitempty,..." for a nullable column.
-//   - "omitnil,required,..." otherwise, where null is rejected.
+//   - "notnull,..." otherwise, where null is rejected.
 type Optional[T any] struct {
 	Set   bool
 	Value T
@@ -27,7 +27,7 @@ func (o *Optional[T]) UnmarshalJSON(data []byte) error {
 
 // ValidatorValue makes validation tags apply to the value. A field that was not
 // sent is a nil pointer. null is a plain zero value, which omitempty skips and
-// required rejects. A sent value is a pointer, so false, 0 and "" are not taken
+// notnull rejects. A sent value is a pointer, so false, 0 and "" are not taken
 // for missing.
 func (o Optional[T]) ValidatorValue() any {
 	value := reflect.ValueOf(o.Value)

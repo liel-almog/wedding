@@ -37,6 +37,9 @@ func newValidator() (*validator.Validate, ut.Translator) {
 	}
 
 	registerPhoneValidator(v, trans)
+	// For optional.Optional: the field may be left out, but not sent as null.
+	v.RegisterAlias("notnull", "omitnil,required")
+	registerTranslation(v, trans, "notnull", "This field cannot be null.")
 	// The default translation would include the forbidden null byte.
 	registerTranslation(v, trans, "excludesrune", "Remove invalid characters from the text.")
 
