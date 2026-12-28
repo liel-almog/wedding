@@ -62,6 +62,10 @@ func (input *CreateGuestRequest) ToNewGuest(editor string) models.NewGuest {
 	}
 }
 
+type GetGuestRequest struct {
+	ID int64 `param:"id" json:"-" validate:"gt=0"`
+}
+
 type RotateInvitationRequest struct {
 	ID int64 `param:"id" validate:"gt=0"`
 }

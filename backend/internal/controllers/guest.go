@@ -59,6 +59,24 @@ func (h *GuestController) List(c *echo.Context) error {
 	return c.JSON(http.StatusOK, response)
 }
 
+func (h *GuestController) Get(c *echo.Context) error {
+	var input dto.GetGuestRequest
+	if err := request.BindAndValidate(c, &input); err != nil {
+		return err
+	}
+
+	guest, err := h.guestService.Get(c.Request().Context(), input.ID)
+	if err != nil {
+		if errors.Is(err, apperrors.ErrGuestNotFound) {
+			return echo.ErrNotFound.Wrap(err)
+		}
+
+		return err
+	}
+
+	return c.JSON(http.StatusOK, dto.ToGuestResponse(guest))
+}
+
 func (h *GuestController) Update(c *echo.Context) error {
 	req := c.Request()
 	var input dto.UpdateGuestRequest

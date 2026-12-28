@@ -20,6 +20,7 @@ func bindGuestHandlers(protected *echo.Group, guestController *controllers.Guest
 	guests := protected.Group("/guests")
 	guests.POST("", guestController.Create, noStore)
 	guests.GET("", guestController.List, noStore)
+	guests.GET("/:id", guestController.Get, noStore)
 	guests.PATCH("/:id", guestController.Update, noStore)
 	guests.POST("/:id/invitation/rotate", guestController.RotateInvitation)
 }
