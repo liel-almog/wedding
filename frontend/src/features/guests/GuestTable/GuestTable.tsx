@@ -23,7 +23,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, SearchIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useLayoutEffect, useRef } from 'react'
 import { guestListQuery } from '../queries'
-import { COLUMN_ID, columns } from './columns'
+import { columns } from './columns'
 import type { GuestTableFeatures } from './features'
 import { features } from './features'
 import { GuestTablePagination } from './pagination'
@@ -87,22 +87,21 @@ export function GuestTable({ data }: GuestTableProps) {
       columnVisibility: defaultColumnVisibility,
     },
     getRowId: (guest) => String(guest.id),
+    globalFilterFn: 'fuzzy',
     enableMultiSort: false,
     sortDescFirst: false,
     // Saving a guest refreshes the data, which must not jump back to page one.
     autoResetPageIndex: false,
   })
 
-  const nameColumn = table.getColumn(COLUMN_ID.name)
-
   const rows = table.getRowModel().rows
   const scrollContainer = useRef<HTMLDivElement>(null)
   const { pageIndex, pageSize } = table.state.pagination
-  const { columnFilters } = table.state
+  const { globalFilter } = table.state
 
   useLayoutEffect(() => {
     if (scrollContainer.current) scrollContainer.current.scrollTop = 0
-  }, [pageIndex, pageSize, columnFilters])
+  }, [pageIndex, pageSize, globalFilter])
 
   const { sessionId } = useAuth()
   const options = guestListQuery(sessionId)
@@ -118,12 +117,12 @@ export function GuestTable({ data }: GuestTableProps) {
           <DebouncedInput
             render={<InputGroupInput />}
             type="search"
-            aria-label="Filter guests by name"
-            placeholder="Search by name"
+            aria-label="Search guests"
+            placeholder="Search guests"
             className="h-full"
-            value={(nameColumn?.getFilterValue() as string | undefined) ?? ''}
+            value={globalFilter ?? ''}
             onValueChange={(value) => {
-              nameColumn?.setFilterValue(value)
+              table.setGlobalFilter(value)
               table.setPageIndex(0)
             }}
           />
