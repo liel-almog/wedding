@@ -1,3 +1,4 @@
+import { focusFirstInvalid } from '#/components/form/focusFirstInvalid'
 import { useAppForm } from '#/components/form/form'
 
 import { toast } from '#/components/ui/toast'
@@ -15,15 +16,7 @@ export const useCreateGuestForm = () => {
 
   const form = useAppForm({
     ...createGuestFormOptions,
-    onSubmitInvalid: () => {
-      // Wait for the controls to be enabled and their errors to render.
-      requestAnimationFrame(() => {
-        document
-          .getElementById(formId)
-          ?.querySelector<HTMLElement>('[aria-invalid="true"]')
-          ?.focus()
-      })
-    },
+    onSubmitInvalid: () => focusFirstInvalid(formId),
     onSubmit: async ({ value, formApi }) => {
       const guest = await mutation.mutateAsync(createGuestSchema.parse(value))
       formApi.reset()
