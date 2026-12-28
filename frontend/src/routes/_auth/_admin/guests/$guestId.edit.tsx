@@ -1,6 +1,6 @@
 import { PageSpinner } from '#/components/layout/PageSpinner'
 import { GuestNotFound } from '#/features/guests/GuestNotFound'
-import { guestQuery } from '#/features/guests/queries'
+import { guestByIdQuery } from '#/features/guests/queries'
 import { guestSchema } from '#/models/guest/guest.model'
 import { EditGuestErrorPage } from '#/pages/EditGuestErrorPage'
 import { EditGuestPage } from '#/pages/EditGuestPage'
@@ -18,7 +18,7 @@ export const Route = createFileRoute('/_auth/_admin/guests/$guestId/edit')({
     try {
       // Always fetch, so the form never opens with an outdated revision.
       await context.queryClient.query({
-        ...guestQuery(params.guestId),
+        ...guestByIdQuery(params.guestId),
         staleTime: 0,
       })
     } catch (error) {

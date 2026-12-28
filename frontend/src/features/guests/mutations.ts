@@ -18,7 +18,7 @@ export function updateRsvpMutation() {
     mutationFn: guestService.updateRsvp,
     // Refresh after failures too, so a conflict shows the latest saved reply.
     onSettled: (_data, _error, _input, _result, { client }) =>
-      client.invalidateQueries({ queryKey: guestKeys.lists() }),
+      client.invalidateQueries({ queryKey: guestKeys.list() }),
   })
 }
 
@@ -28,6 +28,6 @@ export function updateGuestMutation() {
     retry: false,
     mutationFn: guestService.updateGuest,
     onSettled: (_data, _error, _input, _result, { client }) =>
-      client.invalidateQueries({ queryKey: guestKeys.lists() }),
+      client.invalidateQueries({ queryKey: guestKeys.list() }),
   })
 }

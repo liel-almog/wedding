@@ -53,7 +53,7 @@ export function GuestList() {
     isFetching,
     refetch,
     isError,
-  } = useQuery(guestListQuery(sessionId))
+  } = useQuery(guestListQuery())
 
   if (isError) {
     return (

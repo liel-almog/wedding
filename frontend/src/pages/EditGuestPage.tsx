@@ -1,6 +1,6 @@
 import { Separator } from '#/components/ui/separator'
 import { EditGuestForm } from '#/features/guests/EditGuestForm/EditGuestForm'
-import { guestQuery } from '#/features/guests/queries'
+import { guestByIdQuery } from '#/features/guests/queries'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 
@@ -13,7 +13,7 @@ export function EditGuestPage() {
     error,
     isFetching,
     refetch,
-  } = useSuspenseQuery(guestQuery(guestId))
+  } = useSuspenseQuery(guestByIdQuery(guestId))
 
   return (
     <section className="mx-auto flex max-w-[42rem] flex-col gap-layout-lg py-[clamp(2rem,5vw,var(--spacing-layout-xxl))]">

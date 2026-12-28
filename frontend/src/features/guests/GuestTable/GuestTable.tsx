@@ -103,8 +103,7 @@ export function GuestTable({ data }: GuestTableProps) {
     if (scrollContainer.current) scrollContainer.current.scrollTop = 0
   }, [pageIndex, pageSize, globalFilter])
 
-  const { sessionId } = useAuth()
-  const options = guestListQuery(sessionId)
+  const options = guestListQuery()
   const isFetchingGuests = useIsFetching({
     queryKey: options.queryKey,
     exact: true,

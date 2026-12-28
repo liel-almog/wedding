@@ -85,7 +85,10 @@ export const guestService = {
     return parseResponse(guestListSchema, response.data)
   },
 
-  async getGuest(guestId: number, signal?: AbortSignal): Promise<GuestDetails> {
+  async getGuestById(
+    guestId: number,
+    signal?: AbortSignal,
+  ): Promise<GuestDetails> {
     const headers = await getAuthHeaders()
     const response = await apiInstance
       .get<unknown>(`/guests/${guestId}`, { headers, signal })
