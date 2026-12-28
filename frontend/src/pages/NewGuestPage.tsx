@@ -1,15 +1,15 @@
 import { Button, buttonVariants } from '#/components/ui/button'
-import { FieldLegend, FieldSet } from '#/components/ui/field'
+import { FieldGroup } from '#/components/ui/field'
+import { Separator } from '#/components/ui/separator'
 import { Spinner } from '#/components/ui/spinner'
 import { useCreateGuestForm } from '#/features/guests/CreateGuestForm/useCreateGuestForm'
+import { GuestFormCard } from '#/features/guests/GuestFormCard'
 import {
   GuestDetailsFields,
-  guestDetailsFields,
   GuestInvitationFields,
-  guestInvitationFields,
   GuestNotesFields,
-  guestNotesFields,
 } from '#/features/guests/GuestFormFields'
+import { guestFormFields } from '#/features/guests/guestForm'
 import { createRsvpOptions } from '#/models/guest/create-guest.model'
 import { Link } from '@tanstack/react-router'
 
@@ -17,30 +17,57 @@ export function NewGuestPage() {
   const { form, formId, handleSubmit } = useCreateGuestForm()
 
   return (
-    <section className="mx-auto max-w-[42rem] py-[clamp(2rem,5vw,var(--spacing-layout-xxl))]">
-      <h1>Add guest</h1>
+    <section className="mx-auto flex max-w-[42rem] flex-col gap-layout-lg py-[clamp(2rem,5vw,var(--spacing-layout-xxl))]">
+      <header className="flex flex-col gap-layout-xs">
+        <h1>Add guest</h1>
+        <p>Enter the guest's details, invitation and reply.</p>
+      </header>
+      <Separator />
       <form
         id={formId}
-        className="mt-layout-lg"
+        className="flex flex-col gap-layout-lg"
         noValidate
         onSubmit={handleSubmit}
       >
         <form.Subscribe selector={(state) => state.isSubmitting}>
           {(isSubmitting) => (
-            <FieldSet inert={isSubmitting}>
-              <FieldLegend className="sr-only">Guest details</FieldLegend>
-              <GuestDetailsFields form={form} fields={guestDetailsFields} />
-              <GuestInvitationFields
-                form={form}
-                fields={guestInvitationFields}
-                rsvpOptions={createRsvpOptions}
-                disabled={isSubmitting}
-              />
-              <GuestNotesFields form={form} fields={guestNotesFields} />
-            </FieldSet>
+            <FieldGroup inert={isSubmitting}>
+              <GuestFormCard
+                title="Guest details"
+                description="The guest's name and phone number."
+              >
+                <GuestDetailsFields form={form} fields={guestFormFields} />
+              </GuestFormCard>
+              <GuestFormCard
+                title="Invitation and RSVP"
+                description="How the guest is invited, and their reply."
+              >
+                <GuestInvitationFields
+                  form={form}
+                  fields={guestFormFields}
+                  rsvpOptions={createRsvpOptions}
+                  disabled={isSubmitting}
+                />
+              </GuestFormCard>
+              <GuestFormCard
+                title="Notes and allergies"
+                description="Anything to keep in mind for this guest."
+              >
+                <GuestNotesFields form={form} fields={guestFormFields} />
+              </GuestFormCard>
+            </FieldGroup>
           )}
         </form.Subscribe>
-        <div className="mt-layout-lg flex flex-wrap gap-layout-xs">
+        <div className="flex items-center justify-between gap-layout-xs">
+          <Link
+            to="/admin"
+            className={buttonVariants({
+              variant: 'outline',
+              className: 'min-h-11',
+            })}
+          >
+            Cancel
+          </Link>
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(isSubmitting) => (
               <Button
@@ -48,20 +75,11 @@ export function NewGuestPage() {
                 className="min-h-11"
                 disabled={isSubmitting}
               >
-                {isSubmitting ? 'Adding guest…' : 'Add guest'}
                 {isSubmitting && <Spinner data-icon="inline-start" />}
+                {isSubmitting ? 'Adding guest…' : 'Add guest'}
               </Button>
             )}
           </form.Subscribe>
-          <Link
-            to="/admin"
-            className={buttonVariants({
-              variant: 'ghost',
-              className: 'min-h-11',
-            })}
-          >
-            Back to guest list
-          </Link>
         </div>
       </form>
     </section>

@@ -7,9 +7,9 @@ import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import type { SubmitEvent } from 'react'
 import { useId } from 'react'
-import { createGuestFormOptions } from '../CreateGuestForm/form'
+import { guestFormOptions } from '../guestForm'
 import { updateGuestMutation } from '../mutations'
-import { editGuestFormSchema, getGuestChanges, toFormValues } from './form'
+import { getGuestChanges, toFormValues } from './form'
 
 export const useEditGuestForm = (guest: GuestDetails) => {
   const formId = useId()
@@ -17,9 +17,8 @@ export const useEditGuestForm = (guest: GuestDetails) => {
   const mutation = useMutation(updateGuestMutation())
 
   const form = useAppForm({
-    ...createGuestFormOptions,
+    ...guestFormOptions,
     defaultValues: toFormValues(guest),
-    validators: { onDynamic: editGuestFormSchema },
     onSubmitInvalid: () => focusFirstInvalid(formId),
     onSubmit: async ({ value }) => {
       const changes = getGuestChanges(value, guest)

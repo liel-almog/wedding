@@ -1,16 +1,9 @@
 import type { GuestDetails } from '#/models/guest/guest-response.model'
 import type { GuestChanges } from '#/models/guest/update-guest.model'
 import { updateGuestSchema } from '#/models/guest/update-guest.model'
-import type { z } from 'zod'
-import { guestFormSchema } from '../CreateGuestForm/form'
+import type { GuestFormValues } from '../guestForm'
 
-export const editGuestFormSchema = guestFormSchema.extend({
-  rsvp: updateGuestSchema.shape.rsvp,
-})
-
-export type EditGuestFormValues = z.input<typeof editGuestFormSchema>
-
-export function toFormValues(guest: GuestDetails): EditGuestFormValues {
+export function toFormValues(guest: GuestDetails): GuestFormValues {
   return {
     firstName: guest.firstName,
     lastName: guest.lastName ?? '',
@@ -26,7 +19,7 @@ export function toFormValues(guest: GuestDetails): EditGuestFormValues {
 }
 
 export function getGuestChanges(
-  values: EditGuestFormValues,
+  values: GuestFormValues,
   guest: GuestDetails,
 ): GuestChanges {
   const parsed = updateGuestSchema.parse(values)

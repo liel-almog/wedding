@@ -5,38 +5,11 @@ import {
   rsvpLabels,
   rsvpOptions,
 } from '#/models/guest/guest-options.model'
-import { createFieldMap } from '@tanstack/react-form'
-import type { EditGuestFormValues } from './EditGuestForm/form'
-
-type RsvpOptions = Record<string, EditGuestFormValues['rsvp']>
-
-const detailsValues: Pick<
-  EditGuestFormValues,
-  'firstName' | 'lastName' | 'phoneNumber'
-> = { firstName: '', lastName: '', phoneNumber: '' }
-
-const invitationValues: Pick<
-  EditGuestFormValues,
-  'affiliation' | 'language' | 'rsvp' | 'plusOneAllowed' | 'customMessage'
-> = {
-  affiliation: '',
-  language: languageOptions.Hebrew,
-  rsvp: rsvpOptions.AwaitingReply,
-  plusOneAllowed: false,
-  customMessage: '',
-}
-
-const notesValues: Pick<EditGuestFormValues, 'notes' | 'allergies'> = {
-  notes: '',
-  allergies: '',
-}
-
-export const guestDetailsFields = createFieldMap(detailsValues)
-export const guestInvitationFields = createFieldMap(invitationValues)
-export const guestNotesFields = createFieldMap(notesValues)
+import type { GuestFormValues } from './guestForm'
+import { guestFormDefaults } from './guestForm'
 
 export const GuestDetailsFields = withFieldGroup({
-  defaultValues: detailsValues,
+  defaultValues: guestFormDefaults,
   render: ({ group }) => (
     <>
       <div className="grid items-start gap-layout-md sm:grid-cols-2">
@@ -81,7 +54,7 @@ export const GuestDetailsFields = withFieldGroup({
 })
 
 interface GuestInvitationFieldsProps {
-  rsvpOptions: RsvpOptions
+  rsvpOptions: Record<string, GuestFormValues['rsvp']>
   disabled: boolean
 }
 
@@ -91,7 +64,7 @@ const invitationProps: GuestInvitationFieldsProps = {
 }
 
 export const GuestInvitationFields = withFieldGroup({
-  defaultValues: invitationValues,
+  defaultValues: guestFormDefaults,
   props: invitationProps,
   render: ({ group, rsvpOptions: options, disabled }) => (
     <>
@@ -156,7 +129,7 @@ export const GuestInvitationFields = withFieldGroup({
 })
 
 export const GuestNotesFields = withFieldGroup({
-  defaultValues: notesValues,
+  defaultValues: guestFormDefaults,
   render: ({ group }) => (
     <>
       <group.AppField
