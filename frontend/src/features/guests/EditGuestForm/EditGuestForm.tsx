@@ -1,3 +1,4 @@
+import { UnsavedChangesDialog } from '#/components/form/UnsavedChangesDialog'
 import { Alert, AlertDescription, AlertTitle } from '#/components/ui/alert'
 import { Button, buttonVariants } from '#/components/ui/button'
 import { FieldGroup } from '#/components/ui/field'
@@ -136,9 +137,10 @@ export function EditGuestForm({
               disabled={isSubmitting || isReloading || isDefaultValue}
             >
               {isSubmitting && <Spinner data-icon="inline-start" />}
-              {isSubmitting ? 'Saving…' : 'Save'}
+              {!isSubmitting && 'Save'}
             </Button>
           </div>
+          <UnsavedChangesDialog hasChanges={() => !form.state.isDefaultValue} />
         </form>
       )}
     </form.Subscribe>

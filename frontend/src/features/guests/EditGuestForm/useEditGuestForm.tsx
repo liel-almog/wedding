@@ -26,14 +26,14 @@ export const useEditGuestForm = (guest: GuestDetails) => {
       const before = updateGuestSchema.safeParse(guest).data
       const after = updateGuestSchema.parse(value)
       if (isEqual(before, after)) {
-        await navigate({ to: '/admin' })
+        await navigate({ to: '/admin', ignoreBlocker: true })
         return
       }
 
       try {
         await mutation.mutateAsync(
           { guestId: guest.id, revision: guest.revision, changes: after },
-          { onSuccess: () => navigate({ to: '/admin' }) },
+          { onSuccess: () => navigate({ to: '/admin', ignoreBlocker: true }) },
         )
         toast.add({ type: 'success', title: 'Guest saved' })
       } catch (error) {
