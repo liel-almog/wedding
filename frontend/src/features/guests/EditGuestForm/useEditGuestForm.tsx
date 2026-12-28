@@ -2,14 +2,16 @@ import { focusFirstInvalid } from '#/components/form/focusFirstInvalid'
 import { useAppForm } from '#/components/form/form'
 import { toast } from '#/components/ui/toast'
 import type { GuestDetails } from '#/models/guest/guest-response.model'
+import { updateGuestSchema } from '#/models/guest/update-guest.model'
 import { PhoneAlreadyExistsError } from '#/services/guest.service'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import isEqual from 'fast-deep-equal'
 import type { SubmitEvent } from 'react'
 import { useId } from 'react'
 import { guestFormOptions } from '../guestForm'
 import { updateGuestMutation } from '../mutations'
-import { getGuestChanges, toFormValues } from './form'
+import { toFormValues } from './form'
 
 export const useEditGuestForm = (guest: GuestDetails) => {
   const formId = useId()
@@ -21,27 +23,26 @@ export const useEditGuestForm = (guest: GuestDetails) => {
     defaultValues: toFormValues(guest),
     onSubmitInvalid: () => focusFirstInvalid(formId),
     onSubmit: async ({ value }) => {
-      const changes = getGuestChanges(value, guest)
-      if (Object.keys(changes).length === 0) {
+      const before = updateGuestSchema.safeParse(guest).data
+      const after = updateGuestSchema.parse(value)
+      if (isEqual(before, after)) {
         await navigate({ to: '/admin' })
         return
       }
 
       try {
         await mutation.mutateAsync(
-          { guestId: guest.id, revision: guest.revision, changes },
-          // Skipped after unmount, so a slow save cannot pull the admin off
-          // another page.
+          { guestId: guest.id, revision: guest.revision, changes: after },
           { onSuccess: () => navigate({ to: '/admin' }) },
         )
         toast.add({ type: 'success', title: 'Guest saved' })
       } catch (error) {
-        // The form shows every other error from the mutation state.
-        if (!(error instanceof PhoneAlreadyExistsError)) return
+        if (error instanceof PhoneAlreadyExistsError) {
+          form.setErrorMap({
+            onDynamic: { fields: { phoneNumber: { message: error.message } } },
+          })
+        }
 
-        form.setErrorMap({
-          onDynamic: { fields: { phoneNumber: { message: error.message } } },
-        })
         focusFirstInvalid(formId)
       }
     },
