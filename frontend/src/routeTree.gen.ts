@@ -17,6 +17,7 @@ import { Route as SiteIndexRouteImport } from './routes/_site/index'
 import { Route as AuthAdminAdminIndexRouteImport } from './routes/_auth/_admin/admin/index'
 import { Route as AuthAdminAdminSplatRouteImport } from './routes/_auth/_admin/admin/$'
 import { Route as AuthAdminGuestsNewRouteImport } from './routes/_auth/_admin/guests/new'
+import { Route as AuthAdminGuestsGuestIdEditRouteImport } from './routes/_auth/_admin/guests/$guestId.edit'
 
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/_auth',
@@ -55,6 +56,12 @@ const AuthAdminGuestsNewRoute = AuthAdminGuestsNewRouteImport.update({
   path: '/guests/new',
   getParentRoute: () => AuthAdminRouteRoute,
 } as any)
+const AuthAdminGuestsGuestIdEditRoute =
+  AuthAdminGuestsGuestIdEditRouteImport.update({
+    id: '/guests/$guestId/edit',
+    path: '/guests/$guestId/edit',
+    getParentRoute: () => AuthAdminRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof SiteIndexRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/admin/$': typeof AuthAdminAdminSplatRoute
   '/guests/new': typeof AuthAdminGuestsNewRoute
   '/admin/': typeof AuthAdminAdminIndexRoute
+  '/guests/$guestId/edit': typeof AuthAdminGuestsGuestIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof SiteIndexRoute
@@ -69,6 +77,7 @@ export interface FileRoutesByTo {
   '/admin/$': typeof AuthAdminAdminSplatRoute
   '/guests/new': typeof AuthAdminGuestsNewRoute
   '/admin': typeof AuthAdminAdminIndexRoute
+  '/guests/$guestId/edit': typeof AuthAdminGuestsGuestIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,12 +89,25 @@ export interface FileRoutesById {
   '/_auth/_admin/admin/$': typeof AuthAdminAdminSplatRoute
   '/_auth/_admin/guests/new': typeof AuthAdminGuestsNewRoute
   '/_auth/_admin/admin/': typeof AuthAdminAdminIndexRoute
+  '/_auth/_admin/guests/$guestId/edit': typeof AuthAdminGuestsGuestIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/admin/$' | '/guests/new' | '/admin/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/admin/$'
+    | '/guests/new'
+    | '/admin/'
+    | '/guests/$guestId/edit'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/admin/$' | '/guests/new' | '/admin'
+  to:
+    | '/'
+    | '/login'
+    | '/admin/$'
+    | '/guests/new'
+    | '/admin'
+    | '/guests/$guestId/edit'
   id:
     | '__root__'
     | '/_auth'
@@ -96,6 +118,7 @@ export interface FileRouteTypes {
     | '/_auth/_admin/admin/$'
     | '/_auth/_admin/guests/new'
     | '/_auth/_admin/admin/'
+    | '/_auth/_admin/guests/$guestId/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -162,6 +185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthAdminGuestsNewRouteImport
       parentRoute: typeof AuthAdminRouteRoute
     }
+    '/_auth/_admin/guests/$guestId/edit': {
+      id: '/_auth/_admin/guests/$guestId/edit'
+      path: '/guests/$guestId/edit'
+      fullPath: '/guests/$guestId/edit'
+      preLoaderRoute: typeof AuthAdminGuestsGuestIdEditRouteImport
+      parentRoute: typeof AuthAdminRouteRoute
+    }
   }
 }
 
@@ -169,12 +199,14 @@ interface AuthAdminRouteRouteChildren {
   AuthAdminAdminSplatRoute: typeof AuthAdminAdminSplatRoute
   AuthAdminGuestsNewRoute: typeof AuthAdminGuestsNewRoute
   AuthAdminAdminIndexRoute: typeof AuthAdminAdminIndexRoute
+  AuthAdminGuestsGuestIdEditRoute: typeof AuthAdminGuestsGuestIdEditRoute
 }
 
 const AuthAdminRouteRouteChildren: AuthAdminRouteRouteChildren = {
   AuthAdminAdminSplatRoute: AuthAdminAdminSplatRoute,
   AuthAdminGuestsNewRoute: AuthAdminGuestsNewRoute,
   AuthAdminAdminIndexRoute: AuthAdminAdminIndexRoute,
+  AuthAdminGuestsGuestIdEditRoute: AuthAdminGuestsGuestIdEditRoute,
 }
 
 const AuthAdminRouteRouteWithChildren = AuthAdminRouteRoute._addFileChildren(

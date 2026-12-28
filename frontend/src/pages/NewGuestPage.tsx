@@ -3,18 +3,15 @@ import { FieldLegend, FieldSet } from '#/components/ui/field'
 import { Spinner } from '#/components/ui/spinner'
 import { useCreateGuestForm } from '#/features/guests/CreateGuestForm/useCreateGuestForm'
 import {
-  affiliationOptions,
-  createRsvpOptions,
-  languageOptions,
-  rsvpLabels,
-} from '#/models/guest.model'
+  GuestDetailsFields,
+  guestDetailsFields,
+  GuestInvitationFields,
+  guestInvitationFields,
+  GuestNotesFields,
+  guestNotesFields,
+} from '#/features/guests/GuestFormFields'
+import { createRsvpOptions } from '#/models/guest/create-guest.model'
 import { Link } from '@tanstack/react-router'
-
-const optionalFields = [
-  { name: 'customMessage', label: 'Custom invitation message (optional)' },
-  { name: 'notes', label: 'Notes (optional)' },
-  { name: 'allergies', label: 'Allergies (optional)' },
-] as const
 
 export function NewGuestPage() {
   const { form, formId, handleSubmit } = useCreateGuestForm()
@@ -32,98 +29,14 @@ export function NewGuestPage() {
           {(isSubmitting) => (
             <FieldSet inert={isSubmitting}>
               <FieldLegend className="sr-only">Guest details</FieldLegend>
-              <div className="grid items-start gap-layout-md sm:grid-cols-2">
-                <form.AppField
-                  name="firstName"
-                  children={(field) => (
-                    <field.InputField
-                      field={field}
-                      label="First name"
-                      autoComplete="section-guest given-name"
-                      required
-                    />
-                  )}
-                />
-                <form.AppField
-                  name="lastName"
-                  children={(field) => (
-                    <field.InputField
-                      field={field}
-                      label="Last name (optional)"
-                      autoComplete="section-guest family-name"
-                    />
-                  )}
-                />
-              </div>
-              <form.AppField
-                name="phoneNumber"
-                children={(field) => (
-                  <field.InputField
-                    field={field}
-                    label="Phone number"
-                    type="tel"
-                    autoComplete="section-guest tel"
-                    required
-                    placeholder="+972 52-731-9494"
-                    description="Example: +972 52-731-9494. Replace +972 for other countries."
-                  />
-                )}
+              <GuestDetailsFields form={form} fields={guestDetailsFields} />
+              <GuestInvitationFields
+                form={form}
+                fields={guestInvitationFields}
+                rsvpOptions={createRsvpOptions}
+                disabled={isSubmitting}
               />
-              <div className="grid items-start gap-layout-md sm:grid-cols-3">
-                <form.AppField
-                  name="affiliation"
-                  children={(field) => (
-                    <field.SelectField
-                      field={field}
-                      label="Guest affiliation"
-                      options={affiliationOptions}
-                      placeholder="Select affiliation"
-                      required
-                    />
-                  )}
-                />
-                <form.AppField
-                  name="language"
-                  children={(field) => (
-                    <field.SelectField
-                      field={field}
-                      label="Invitation language"
-                      options={languageOptions}
-                      required
-                    />
-                  )}
-                />
-                <form.AppField
-                  name="rsvp"
-                  children={(field) => (
-                    <field.SelectField
-                      field={field}
-                      label="RSVP"
-                      options={createRsvpOptions}
-                      labels={rsvpLabels}
-                      required
-                    />
-                  )}
-                />
-              </div>
-              <form.AppField
-                name="plusOneAllowed"
-                children={(field) => (
-                  <field.CheckboxField
-                    disabled={isSubmitting}
-                    field={field}
-                    label="Allow this guest to bring a plus-one"
-                  />
-                )}
-              />
-
-              {optionalFields.map(({ name, label }) => (
-                <form.AppField key={name} name={name}>
-                  {(field) => (
-                    <field.TextareaField field={field} label={label} />
-                  )}
-                </form.AppField>
-              ))}
+              <GuestNotesFields form={form} fields={guestNotesFields} />
             </FieldSet>
           )}
         </form.Subscribe>

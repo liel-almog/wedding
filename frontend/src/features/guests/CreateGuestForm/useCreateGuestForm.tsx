@@ -2,7 +2,7 @@ import { focusFirstInvalid } from '#/components/form/focusFirstInvalid'
 import { useAppForm } from '#/components/form/form'
 
 import { toast } from '#/components/ui/toast'
-import { createGuestSchema } from '#/models/guest.model'
+import { createGuestSchema } from '#/models/guest/create-guest.model'
 import { getErrorMessage } from '#/utils/error'
 import { useMutation } from '@tanstack/react-query'
 import type { SubmitEvent } from 'react'

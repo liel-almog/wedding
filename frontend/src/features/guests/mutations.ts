@@ -1,5 +1,6 @@
 import { mutationOptions } from '@tanstack/react-query'
 import { guestService } from '#/services/guest.service'
+import { guestKeys } from './queries'
 
 export function createGuestMutation() {
   return mutationOptions({
@@ -17,6 +18,16 @@ export function updateRsvpMutation() {
     mutationFn: guestService.updateRsvp,
     // Refresh after failures too, so a conflict shows the latest saved reply.
     onSettled: (_data, _error, _input, _result, { client }) =>
-      client.invalidateQueries({ queryKey: ['guests', 'list'] }),
+      client.invalidateQueries({ queryKey: guestKeys.lists() }),
+  })
+}
+
+export function updateGuestMutation() {
+  return mutationOptions({
+    mutationKey: ['guests', 'update'],
+    retry: false,
+    mutationFn: guestService.updateGuest,
+    onSettled: (_data, _error, _input, _result, { client }) =>
+      client.invalidateQueries({ queryKey: guestKeys.lists() }),
   })
 }

@@ -1,9 +1,9 @@
 import {
   createGuestSchema,
   createRsvpOptions,
-  guestName,
-  languageOptions,
-} from '#/models/guest.model'
+} from '#/models/guest/create-guest.model'
+import { languageOptions } from '#/models/guest/guest-options.model'
+import { guestName } from '#/models/guest/guest.model'
 import { customValidation } from '#/utils/zodValidation'
 import { formOptions, revalidateLogic } from '@tanstack/react-form'
 import { z } from 'zod'

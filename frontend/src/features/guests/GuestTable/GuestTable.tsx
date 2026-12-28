@@ -13,18 +13,13 @@ import {
   TableHeader,
   TableRow,
 } from '#/components/ui/table'
-import type { GuestListItem } from '#/models/guest.model'
+import type { GuestListItem } from '#/models/guest/guest-response.model'
 import { useAuth } from '@clerk/react'
 import { useIsFetching } from '@tanstack/react-query'
 import type { Header } from '@tanstack/react-table'
 import { useTable } from '@tanstack/react-table'
 import { cn } from 'cn'
-import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
-  SearchIcon,
-} from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, SearchIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useLayoutEffect, useRef } from 'react'
 import { guestListQuery } from '../queries'

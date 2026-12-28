@@ -8,7 +8,7 @@ import {
   DropdownMenuLinkItem,
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu'
-import type { GuestListItem } from '#/models/guest.model'
+import type { GuestListItem } from '#/models/guest/guest-response.model'
 import { Link } from '@tanstack/react-router'
 import { Ellipsis } from 'lucide-react'
 import { useRef, useState } from 'react'

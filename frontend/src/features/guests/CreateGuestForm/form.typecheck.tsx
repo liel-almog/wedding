@@ -1,7 +1,10 @@
 import { createGuestFormOptions } from './form'
 import { useAppForm } from '#/components/form/form'
 import type { ControlField } from '#/components/form/form-context'
-import { affiliationOptions, languageOptions } from '#/models/guest.model'
+import {
+  affiliationOptions,
+  languageOptions,
+} from '#/models/guest/guest-options.model'
 
 // Compile only. This component is never imported by the application.
 interface GuestFieldChecksProps {
