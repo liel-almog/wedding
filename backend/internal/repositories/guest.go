@@ -39,6 +39,24 @@ func (r *GuestRepository) List(ctx context.Context) ([]models.Guest, error) {
 	return guests, nil
 }
 
+func (r *GuestRepository) Get(ctx context.Context, id int64) (models.Guest, error) {
+	rows, err := r.pool.Query(ctx, "SELECT "+guestColumns+" FROM guests WHERE id = $1", id)
+	if err != nil {
+		return models.Guest{}, fmt.Errorf("get guest: %w", err)
+	}
+
+	guest, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[models.Guest])
+	if errors.Is(err, pgx.ErrNoRows) {
+		return models.Guest{}, apperrors.ErrGuestNotFound
+	}
+
+	if err != nil {
+		return models.Guest{}, fmt.Errorf("get guest: %w", err)
+	}
+
+	return guest, nil
+}
+
 func (r *GuestRepository) Insert(ctx context.Context, guest models.NewGuest, invitationUUID uuid.UUID) (models.Guest, error) {
 	const query = `
 		INSERT INTO guests (

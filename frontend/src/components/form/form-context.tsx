@@ -37,8 +37,8 @@ export function fieldErrors(
 // Keep the field value typed without requiring the entire form-specific API.
 export type ControlField<T> = Pick<
   ReturnType<typeof useFieldContext<T>>,
-  'name' | 'state' | 'handleBlur' | 'handleChange' | 'form'
->
+  'name' | 'state' | 'handleBlur' | 'handleChange'
+> & { form: { state: { submissionAttempts: number } } }
 
 // Will be changed in `https://github.com/liel-almog/wedding/issues/52`, accessability is not a concern right now
 export const useFormIds = () => {

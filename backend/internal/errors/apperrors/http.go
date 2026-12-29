@@ -20,15 +20,15 @@ var (
 	ErrConflict            = toEchoError(http.StatusConflict)
 	ErrUnprocessableEntity = toEchoError(http.StatusUnprocessableEntity)
 
-	ErrGuestPhoneConflict = echo.NewHTTPError(
-		http.StatusConflict,
-		ErrGuestPhoneAlreadyExists.Error(),
-	)
+	ErrGuestPhoneConflict = &ConflictError{
+		code:    "phone_already_exists",
+		message: ErrGuestPhoneAlreadyExists.Error(),
+	}
 
-	ErrGuestRevisionConflict = echo.NewHTTPError(
-		http.StatusConflict,
-		ErrRevisionConflict.Error(),
-	)
+	ErrGuestRevisionConflict = &ConflictError{
+		code:    "revision_conflict",
+		message: ErrRevisionConflict.Error(),
+	}
 )
 
 // Examples

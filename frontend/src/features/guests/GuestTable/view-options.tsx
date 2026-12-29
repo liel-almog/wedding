@@ -4,7 +4,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu'
-import type { GuestListItem } from '#/models/guest.model'
+import type { GuestListItem } from '#/models/guest/guest-response.model'
 import type { Column, ReactTable } from '@tanstack/react-table'
 import { SettingsIcon } from 'lucide-react'
 import type { GuestTableFeatures } from './features'

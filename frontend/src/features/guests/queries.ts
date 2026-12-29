@@ -1,12 +1,16 @@
 import { queryOptions } from '@tanstack/react-query'
-import type { GuestListItem } from '#/models/guest.model'
+import type { GuestListItem } from '#/models/guest/guest-response.model'
 import { guestService } from '#/services/guest.service'
 import { AuthError } from '#/services/index.service'
 
-export function guestListQuery(sessionId: string | null | undefined) {
+export const guestKeys = {
+  list: () => ['guests', 'list'] as const,
+  detail: (guestId: number) => ['guests', 'detail', guestId] as const,
+}
+
+export function guestListQuery() {
   return queryOptions({
-    queryKey: ['guests', 'list', sessionId],
-    enabled: !!sessionId,
+    queryKey: guestKeys.list(),
     networkMode: 'always',
     gcTime: 0,
     staleTime: 0,
@@ -25,5 +29,16 @@ export function guestListQuery(sessionId: string | null | undefined) {
         throw error
       }
     },
+  })
+}
+
+export function guestByIdQuery(guestId: number) {
+  return queryOptions({
+    queryKey: guestKeys.detail(guestId),
+    networkMode: 'always',
+    // A background refresh with a newer revision would reset the edit form and
+    // lose what the admin typed.
+    staleTime: 'static',
+    queryFn: ({ signal }) => guestService.getGuestById(guestId, signal),
   })
 }

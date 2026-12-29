@@ -1,9 +1,6 @@
-import type { GuestListItem } from '#/models/guest.model'
-import {
-  createColumnHelper,
-  filterFn_includesString,
-  sortFn_text,
-} from '@tanstack/react-table'
+import { rsvpLabels } from '#/models/guest/guest-options.model'
+import type { GuestListItem } from '#/models/guest/guest-response.model'
+import { createColumnHelper, sortFn_text } from '@tanstack/react-table'
 import { parsePhoneNumberFromString } from 'libphonenumber-js'
 import type { GuestTableFeatures } from './features'
 import { AffiliationBadge } from './AffiliationBadge'
@@ -33,6 +30,12 @@ function compareGuestNames(a: GuestListItem, b: GuestListItem) {
   )
 }
 
+function formatPhoneNumber(phoneNumber: string) {
+  return (
+    parsePhoneNumberFromString(phoneNumber)?.formatNational() ?? phoneNumber
+  )
+}
+
 const helper = createColumnHelper<GuestTableFeatures, GuestListItem>()
 export const columns = helper.columns([
   helper.display({
@@ -45,7 +48,6 @@ export const columns = helper.columns([
   helper.accessor('fullName', {
     id: COLUMN_ID.name,
     enableHiding: false,
-    filterFn: filterFn_includesString,
     header: 'Name',
     sortFn: (a, b) => compareGuestNames(a.original, b.original),
     cell: ({ getValue }) => (
@@ -55,19 +57,16 @@ export const columns = helper.columns([
   helper.accessor(COLUMN_ID.phoneNumber, {
     header: 'Phone number',
     enableSorting: false,
-    cell: ({ getValue }) => {
-      const phoneNumber = parsePhoneNumberFromString(getValue())
-      const formattedNumber = phoneNumber?.formatNational()
-
-      return (
-        <bdi dir="ltr" className="whitespace-nowrap">
-          {formattedNumber}
-        </bdi>
-      )
-    },
+    meta: { searchValue: (guest) => formatPhoneNumber(guest.phoneNumber) },
+    cell: ({ getValue }) => (
+      <bdi dir="ltr" className="whitespace-nowrap">
+        {formatPhoneNumber(getValue())}
+      </bdi>
+    ),
   }),
   helper.accessor(COLUMN_ID.rsvp, {
     header: 'RSVP status',
+    meta: { searchValue: (guest) => rsvpLabels[guest.rsvp] },
     sortFn: sortFn_text,
     cell: ({ getValue }) => <RsvpBadge status={getValue()} />,
   }),

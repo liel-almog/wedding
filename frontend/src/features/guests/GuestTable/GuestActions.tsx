@@ -5,9 +5,11 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuLinkItem,
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu'
-import type { GuestListItem } from '#/models/guest.model'
+import type { GuestListItem } from '#/models/guest/guest-response.model'
+import { Link } from '@tanstack/react-router'
 import { Ellipsis } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { EditRsvpDialog } from './EditRsvpDialog'
@@ -38,6 +40,16 @@ export function GuestActions({ guest }: GuestActionsProps) {
             <DropdownMenuLabel className="wrap-anywhere">
               <bdi>{guest.fullName}</bdi>
             </DropdownMenuLabel>
+            <DropdownMenuLinkItem
+              render={
+                <Link
+                  to="/guests/$guestId/edit"
+                  params={{ guestId: guest.id }}
+                />
+              }
+            >
+              Edit
+            </DropdownMenuLinkItem>
             <DropdownMenuItem onClick={() => setIsRsvpOpen(true)}>
               Edit RSVP
             </DropdownMenuItem>

@@ -11,8 +11,8 @@ import {
 import { Field, FieldError, FieldLabel } from '#/components/ui/field'
 import { RadioGroup, RadioGroupItem } from '#/components/ui/radio-group'
 import { toast } from '#/components/ui/toast'
-import type { GuestListItem } from '#/models/guest.model'
-import { rsvpLabels, rsvpOptions } from '#/models/guest.model'
+import { rsvpLabels, rsvpOptions } from '#/models/guest/guest-options.model'
+import type { GuestListItem } from '#/models/guest/guest-response.model'
 import { RevisionConflictError } from '#/services/guest.service'
 import { getErrorMessage } from '#/utils/error'
 import { useMutation } from '@tanstack/react-query'
@@ -39,8 +39,8 @@ function EditRsvpForm({ guest, onSaved }: EditRsvpFormProps) {
       { guestId: guest.id, revision: guest.revision, rsvp: status },
       {
         onSuccess: () => {
-          toast.add({ type: 'success', title: 'RSVP saved' })
           onSaved()
+          toast.add({ type: 'success', title: 'RSVP saved' })
         },
         onError: (error) => {
           toast.add({

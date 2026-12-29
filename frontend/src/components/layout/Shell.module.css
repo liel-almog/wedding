@@ -19,6 +19,8 @@ body:has(.shell) {
   padding-inline: clamp(1rem, 5vw, 3rem);
 }
 .main {
+  /* Keeps the selects' hidden inputs inside this scroll area. */
+  position: relative;
   overflow-y: auto;
   scroll-padding-block: 1rem;
 }

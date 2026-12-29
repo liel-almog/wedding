@@ -30,6 +30,10 @@ func (s *GuestService) List(ctx context.Context) ([]models.Guest, error) {
 	return s.guestRepository.List(ctx)
 }
 
+func (s *GuestService) Get(ctx context.Context, id int64) (models.Guest, error) {
+	return s.guestRepository.Get(ctx, id)
+}
+
 func (s *GuestService) Update(ctx context.Context, update models.GuestUpdate) (models.Guest, error) {
 	return s.guestRepository.Update(ctx, update)
 }

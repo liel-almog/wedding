@@ -1,6 +1,6 @@
 import { Badge } from '#/components/ui/badge'
-import type { GuestListItem } from '#/models/guest.model'
-import { rsvpLabels, rsvpOptions } from '#/models/guest.model'
+import type { GuestListItem } from '#/models/guest/guest-response.model'
+import { rsvpLabels, rsvpOptions } from '#/models/guest/guest-options.model'
 
 const rsvpColors: Record<GuestListItem['rsvp'], string> = {
   [rsvpOptions.AwaitingReply]: 'bg-status-neutral-bg text-status-neutral',

@@ -24,38 +24,38 @@ type UpdateGuestRequest struct {
 	CustomMessage  optional.Optional[*string]                  `json:"customMessage" validate:"omitempty,min=1,max=1000,excludesrune=\x00"`
 }
 
-func (input *UpdateGuestRequest) Normalize() error {
-	input.FirstName.Value = trimSpace(input.FirstName.Value)
-	input.LastName.Value = trimSpace(input.LastName.Value)
-	input.PhoneNumber.Value = trimSpace(input.PhoneNumber.Value)
-	input.Affiliation.Value = trimSpace(input.Affiliation.Value)
-	input.Language.Value = trimSpace(input.Language.Value)
-	input.RSVP.Value = trimSpace(input.RSVP.Value)
-	input.Notes.Value = trimSpace(input.Notes.Value)
-	input.Allergies.Value = trimSpace(input.Allergies.Value)
-	input.CustomMessage.Value = trimSpace(input.CustomMessage.Value)
+func (r *UpdateGuestRequest) Normalize() error {
+	r.FirstName.Value = trimSpace(r.FirstName.Value)
+	r.LastName.Value = trimSpace(r.LastName.Value)
+	r.PhoneNumber.Value = trimSpace(r.PhoneNumber.Value)
+	r.Affiliation.Value = trimSpace(r.Affiliation.Value)
+	r.Language.Value = trimSpace(r.Language.Value)
+	r.RSVP.Value = trimSpace(r.RSVP.Value)
+	r.Notes.Value = trimSpace(r.Notes.Value)
+	r.Allergies.Value = trimSpace(r.Allergies.Value)
+	r.CustomMessage.Value = trimSpace(r.CustomMessage.Value)
 
-	if phone := input.PhoneNumber.Value; phone != nil {
+	if phone := r.PhoneNumber.Value; phone != nil {
 		*phone = normalizePhoneNumber(*phone)
 	}
 
 	return nil
 }
 
-func (input *UpdateGuestRequest) ToGuestUpdate(editor string) models.GuestUpdate {
+func (r *UpdateGuestRequest) ToGuestUpdate(editor string) models.GuestUpdate {
 	return models.GuestUpdate{
-		ID:             input.ID,
-		Revision:       input.Revision,
+		ID:             r.ID,
+		Revision:       r.Revision,
 		Editor:         editor,
-		FirstName:      input.FirstName,
-		LastName:       input.LastName,
-		PhoneNumber:    input.PhoneNumber,
-		Affiliation:    input.Affiliation,
-		Language:       input.Language,
-		RSVP:           input.RSVP,
-		PlusOneAllowed: input.PlusOneAllowed,
-		Notes:          input.Notes,
-		Allergies:      input.Allergies,
-		CustomMessage:  input.CustomMessage,
+		FirstName:      r.FirstName,
+		LastName:       r.LastName,
+		PhoneNumber:    r.PhoneNumber,
+		Affiliation:    r.Affiliation,
+		Language:       r.Language,
+		RSVP:           r.RSVP,
+		PlusOneAllowed: r.PlusOneAllowed,
+		Notes:          r.Notes,
+		Allergies:      r.Allergies,
+		CustomMessage:  r.CustomMessage,
 	}
 }

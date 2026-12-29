@@ -1,4 +1,4 @@
-import { Spinner } from '#/components/ui/spinner'
+import { PageSpinner } from '#/components/layout/PageSpinner'
 import { AuthUnavailablePage } from '#/pages/AuthUnavailablePage'
 import {
   ClerkFailed,
@@ -18,7 +18,7 @@ export function AuthenticatedRoute() {
         <AuthUnavailablePage />
       </ClerkFailed>
       <ClerkLoading>
-        <Spinner className="size-8 text-primary" />
+        <PageSpinner />
       </ClerkLoading>
       <ClerkLoaded>
         <SessionGuard />
