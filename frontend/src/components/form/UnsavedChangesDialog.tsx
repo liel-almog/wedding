@@ -17,7 +17,7 @@ interface UnsavedChangesDialogProps {
 export function UnsavedChangesDialog({
   hasChanges,
 }: UnsavedChangesDialogProps) {
-    const { status, proceed, reset } = useBlocker({
+  const { status, proceed, reset } = useBlocker({
     shouldBlockFn: ({ current, next }) =>
       current.pathname !== next.pathname && hasChanges(),
     enableBeforeUnload: hasChanges,
@@ -25,12 +25,7 @@ export function UnsavedChangesDialog({
   })
 
   return (
-    <AlertDialog
-      open={status === 'blocked'}
-      onOpenChange={(open) => {
-        if (!open) reset?.()
-      }}
-    >
+    <AlertDialog open={status === 'blocked'}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Leave this page?</AlertDialogTitle>
@@ -39,7 +34,9 @@ export function UnsavedChangesDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="min-h-11">Stay</AlertDialogCancel>
+          <AlertDialogCancel onClick={reset} className="min-h-11">
+            Stay
+          </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             className="min-h-11"
